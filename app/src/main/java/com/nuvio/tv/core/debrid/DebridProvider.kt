@@ -8,6 +8,8 @@ data class DebridProvider(
     val shortName: String,
     val visibleInUi: Boolean = true,
     val authMethod: DebridProviderAuthMethod = DebridProviderAuthMethod.ApiKey,
+    /** Offers pasting an API key as an alternative to the device code sign-in. */
+    val allowsApiKeyEntry: Boolean = false,
     val capabilities: Set<DebridProviderCapability> = emptySet()
 )
 
@@ -38,6 +40,7 @@ object DebridProviders {
         displayName = "Torbox",
         shortName = "TB",
         authMethod = DebridProviderAuthMethod.DeviceCode,
+        allowsApiKeyEntry = true,
         capabilities = setOf(
             DebridProviderCapability.ClientResolve,
             DebridProviderCapability.LocalTorrentCacheCheck,
