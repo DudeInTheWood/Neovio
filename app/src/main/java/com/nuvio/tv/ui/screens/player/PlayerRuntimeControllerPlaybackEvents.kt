@@ -301,26 +301,27 @@ internal fun PlayerRuntimeController.updateAudioControlAvailability(
 }
 
 internal fun PlayerRuntimeController.resetPostPlayStateAfterPlaybackEnded() {
-    if (!shouldResetPostPlayStateAfterPlaybackEnded(
-            state = _uiState.value,
-            hasInFlightNextEpisodeAutoPlay = nextEpisodeAutoPlayJob?.isActive == true
-        )
-    ) {
-        return
-    }
-
-    // If auto-play is enabled and the user dismissed the card earlier,
-    // still auto-play the next episode when playback ends naturally.
     val state = _uiState.value
-    val autoPlayEligible = streamAutoPlayNextEpisodeEnabledSetting &&
-        state.nextEpisode?.hasAired == true &&
-        nextEpisodeVideo != null
-    if (autoPlayEligible && (state.postPlayDismissedForCurrentEpisode || state.postPlayMode == null)) {
-        playNextEpisode()
-        return
+    val action = NextEpisodeHandoff.actionAtEpisodeEnd(
+        state = state,
+        hasInFlightNextEpisode = nextEpisodeAutoPlayJob?.isActive == true,
+        autoPlayNextEpisodeEnabled = streamAutoPlayNextEpisodeEnabledSetting,
+        canPlayNextEpisode = state.nextEpisode?.hasAired == true && nextEpisodeVideo != null
+    )
+    when (action) {
+        EpisodeEndAction.KEEP_WAITING -> markEpisodeEndedForNextEpisode()
+        EpisodeEndAction.STOP -> Unit
+        EpisodeEndAction.PLAY_NEXT -> {
+            playNextEpisode()
+            markEpisodeEndedForNextEpisode()
+        }
+        EpisodeEndAction.RESET -> resetPostPlayOverlayState(clearEpisode = false)
     }
+}
 
-    resetPostPlayOverlayState(clearEpisode = false)
+/** The credits are over, so a next episode that is ready, or gets ready from here on, starts. */
+private fun PlayerRuntimeController.markEpisodeEndedForNextEpisode() {
+    nextEpisodeStart.compareAndSet(NextEpisodeStart.WHEN_EPISODE_ENDS, NextEpisodeStart.EPISODE_ENDED)
 }
 
 internal fun shouldResetPostPlayStateAfterPlaybackEnded(
@@ -2281,6 +2282,7 @@ fun PlayerRuntimeController.onEvent(
                 it.copy(
                     postPlayMode = null,
                     postPlayDismissedForCurrentEpisode = true,
+                    nextEpisodeDeclined = streamAutoPlayNextEpisodeEnabledSetting,
                 )
             }
         }

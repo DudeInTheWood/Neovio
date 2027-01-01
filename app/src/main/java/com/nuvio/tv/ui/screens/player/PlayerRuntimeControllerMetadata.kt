@@ -319,6 +319,13 @@ private fun PlayerRuntimeController.applyRecomputedNextEpisode(
         resetPostPlayOverlayState(clearEpisode = true)
         return
     }
+    if (previousMode is PostPlayMode.AutoPlay &&
+        (resetVisibility || previousNextEpisode?.videoId != nextInfo.videoId)
+    ) {
+        // What was prepared belongs to another episode.
+        nextEpisodeAutoPlayJob?.cancel()
+        nextEpisodeAutoPlayJob = null
+    }
     _uiState.update { state ->
         val sameEpisode = state.nextEpisode?.videoId == nextInfo.videoId
         val shouldResetVisibility = resetVisibility || !sameEpisode
@@ -347,6 +354,7 @@ internal fun PlayerRuntimeController.resetPostPlayOverlayState(clearEpisode: Boo
             nextEpisode = if (clearEpisode) null else state.nextEpisode,
             postPlayMode = null,
             postPlayDismissedForCurrentEpisode = false,
+            nextEpisodeDeclined = false,
         )
     }
     if (clearEpisode) {
@@ -385,7 +393,23 @@ internal fun PlayerRuntimeController.evaluatePostPlayOverlayVisibility(positionM
         }
         return
     }
-    if (state.postPlayMode != null || state.postPlayDismissedForCurrentEpisode) return
+    if (state.postPlayMode is PostPlayMode.AutoPlay &&
+        nextEpisodeAutoPlayJob?.isActive == true &&
+        nextEpisodeStart.value != NextEpisodeStart.NOW &&
+        PlayerNextEpisodeRules.isAwayFromEnd(
+            positionMs = positionMs + NextEpisodeHandoff.REWIND_MARGIN_MS,
+            durationMs = effectiveDurationEarly,
+            skipIntervals = skipIntervals,
+            thresholdMode = nextEpisodeThresholdModeSetting,
+            thresholdPercent = nextEpisodeThresholdPercentSetting,
+            thresholdMinutesBeforeEnd = nextEpisodeThresholdMinutesBeforeEndSetting
+        )
+    ) {
+        // Rewound into the episode: take the card away until the credits come around again.
+        resetPostPlayOverlayState(clearEpisode = false)
+        return
+    }
+    if (state.postPlayMode != null || state.postPlayDismissedForCurrentEpisode || state.nextEpisodeDeclined) return
 
     val effectiveDuration = effectiveDurationEarly
 

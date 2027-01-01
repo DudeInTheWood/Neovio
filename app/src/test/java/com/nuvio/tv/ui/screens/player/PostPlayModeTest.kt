@@ -85,6 +85,13 @@ class PostPlayModeTest {
     }
 
     @Test
+    fun `blocksNaturalCompletion is true while the next episode waits for the credits`() {
+        assertTrue(
+            PostPlayMode.AutoPlay(nextEpisode = episodeA, waitingForEnd = true).blocksNaturalCompletion()
+        )
+    }
+
+    @Test
     fun `blocksNaturalCompletion is false for passive AutoPlay card`() {
         assertFalse(PostPlayMode.AutoPlay(nextEpisode = episodeA).blocksNaturalCompletion())
     }

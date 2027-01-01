@@ -24,6 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
@@ -1819,6 +1820,7 @@ internal fun PlayerRuntimeController.switchToEpisodeStream(
             skipIntervalDismissed = false,
             postPlayMode = null,
             postPlayDismissedForCurrentEpisode = true,
+            nextEpisodeDeclined = false,
             playbackEnded = false,
             isNextEpisodeMetadataResolved = false,
         )
@@ -1942,6 +1944,7 @@ private fun PlayerRuntimeController.switchToEpisodeStreamCommon(
             skipIntervalDismissed = false,
             postPlayMode = null,
             postPlayDismissedForCurrentEpisode = true,
+            nextEpisodeDeclined = false,
             playbackEnded = false,
             isNextEpisodeMetadataResolved = false,
         )
@@ -2086,13 +2089,18 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
     }
     val activeAutoPlay = state.postPlayMode as? PostPlayMode.AutoPlay
     if (activeAutoPlay != null &&
-        (activeAutoPlay.searching || activeAutoPlay.countdownSec != null)
+        activeAutoPlay.blocksNaturalCompletion() &&
+        nextEpisodeAutoPlayJob?.isActive == true
     ) {
+        // Already being prepared. Pressing Play only says not to wait for the credits.
+        if (userInitiated) nextEpisodeStart.value = NextEpisodeStart.NOW
         return
     }
+    nextEpisodeStart.value =
+        if (userInitiated) NextEpisodeStart.NOW else NextEpisodeStart.WHEN_EPISODE_ENDS
 
     if (type.equals("cloud", ignoreCase = true)) {
-        playNextCloudLibraryFile(nextVideo = nextVideo, userInitiated = userInitiated)
+        playNextCloudLibraryFile(nextVideo = nextVideo)
         return
     }
 
@@ -2103,12 +2111,14 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 nextEpisode = episodeForMode,
                 searching = true,
             ),
+            nextEpisodeDeclined = false,
             playbackEnded = false,
         )
     }
 
     nextEpisodeAutoPlayJob?.cancel()
     nextEpisodeAutoPlayJob = scope.launch {
+        var startReason: NextEpisodeStart? = null
         try {
             streamRepository.setLocalPluginSearchPaused(false)
             val playerSettings = if (hasObservedPlayerSettings) {
@@ -2388,7 +2398,10 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 innerJob.cancel()
             }
 
-            val resolveRun = selectedStream?.let { selected ->
+            // The credits may play for minutes from here: leave the device to the player.
+            streamRepository.setLocalPluginSearchPaused(true)
+
+            suspend fun prepareSelected() = selectedStream?.let { selected ->
                 resolveNextEpisodeStream(
                     selected = selected,
                     nextVideo = nextVideo,
@@ -2397,23 +2410,23 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                     ).flattenInSearchOrder()
                 )
             }
+
+            var resolveRun = prepareSelected()
+            val preparedAtMs = android.os.SystemClock.elapsedRealtime()
+            // Without a source the list opens, and that waits for the end of the credits too.
+            startReason = awaitNextEpisodeStart(
+                nextInfo = nextInfo,
+                sourceName = resolveRun?.resolved?.let { stream ->
+                    (stream.name?.takeIf { it.isNotBlank() } ?: stream.addonName).trim()
+                }
+            )
+            if (resolveRun?.resolved != null &&
+                android.os.SystemClock.elapsedRealtime() - preparedAtMs > NextEpisodeHandoff.MAX_PREPARED_AGE_MS
+            ) {
+                resolveRun = prepareSelected()
+            }
             val streamToPlay = resolveRun?.resolved
             if (streamToPlay != null) {
-                val sourceName = (streamToPlay.name?.takeIf { it.isNotBlank() } ?: streamToPlay.addonName).trim()
-                for (remaining in 3 downTo 1) {
-                    _uiState.update { current ->
-                        val episodeForMode = current.nextEpisode ?: nextInfo
-                        current.copy(
-                            postPlayMode = PostPlayMode.AutoPlay(
-                                nextEpisode = episodeForMode,
-                                searching = false,
-                                sourceName = sourceName,
-                                countdownSec = remaining,
-                            ),
-                        )
-                    }
-                    delay(1000)
-                }
                 _uiState.update {
                     it.copy(
                         postPlayMode = null,
@@ -2424,7 +2437,7 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                 switchToEpisodeStream(
                     stream = streamToPlay,
                     forcedTargetVideo = nextVideo,
-                    isAutoPlay = !userInitiated,
+                    isAutoPlay = startReason != NextEpisodeStart.NOW,
                     fallbackStreams = StreamAutoPlaySelector.orderAddonStreams(
                         lastSuccessData.orEmpty(), sourceOrder, firstAddonName = watchedAddonName
                     ).flattenInSearchOrder(),
@@ -2435,30 +2448,66 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                     )
                 )
             } else {
-                _uiState.update {
-                    it.copy(
-                        postPlayMode = null,
-                        postPlayDismissedForCurrentEpisode = true,
-                    )
-                }
-                showEpisodeStreamPicker(
-                    video = nextVideo,
+                openNextEpisodeSources(
+                    nextVideo = nextVideo,
+                    reason = startReason,
                     forceRefresh = lastError != null || selectedStream != null
                 )
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _uiState.update {
-                it.copy(
-                    postPlayMode = null,
-                    postPlayDismissedForCurrentEpisode = true,
-                )
-            }
-            showEpisodeStreamPicker(video = nextVideo, forceRefresh = false)
+            openNextEpisodeSources(
+                nextVideo = nextVideo,
+                reason = startReason ?: awaitNextEpisodeStart(nextInfo = nextInfo, sourceName = null),
+                forceRefresh = false
+            )
         }
     }
 }
+
+/**
+ * No source could be picked. Over a playing video the in-player list opens. Once the episode has
+ * ended, its normal end opens the next episode's source screen instead, so nothing starts over here.
+ */
+private fun PlayerRuntimeController.openNextEpisodeSources(
+    nextVideo: Video,
+    reason: NextEpisodeStart,
+    forceRefresh: Boolean
+) {
+    val ended = reason == NextEpisodeStart.EPISODE_ENDED || _uiState.value.playbackEnded
+    _uiState.update {
+        it.copy(
+            postPlayMode = null,
+            postPlayDismissedForCurrentEpisode = true,
+            playbackEnded = ended,
+        )
+    }
+    if (!ended) showEpisodeStreamPicker(video = nextVideo, forceRefresh = forceRefresh)
+}
+
+/** Lets the credits play on, with the card saying what happens next, until the switch is due. */
+private suspend fun PlayerRuntimeController.awaitNextEpisodeStart(
+    nextInfo: NextEpisodeInfo,
+    sourceName: String?
+): NextEpisodeStart = NextEpisodeHandoff.awaitStart(
+    readings = combine(_playbackTimeline, _uiState) { timeline, state ->
+        CreditsReading(timeline.currentPosition, timeline.duration, state.playbackSpeed)
+    },
+    start = nextEpisodeStart,
+    onCountdown = { seconds ->
+        _uiState.update { current ->
+            current.copy(
+                postPlayMode = PostPlayMode.AutoPlay(
+                    nextEpisode = current.nextEpisode ?: nextInfo,
+                    sourceName = sourceName,
+                    countdownSec = seconds,
+                    waitingForEnd = true,
+                )
+            )
+        }
+    }
+)
 
 /**
  * Resolves the stream auto-play picked for the next episode.
@@ -2515,8 +2564,7 @@ private suspend fun PlayerRuntimeController.resolveNextEpisodeStream(
 }
 
 private fun PlayerRuntimeController.playNextCloudLibraryFile(
-    nextVideo: Video,
-    userInitiated: Boolean
+    nextVideo: Video
 ) {
     val playbackContext = cloudPlaybackContext ?: return
     val nextFile = playbackContext.nextFile ?: return
@@ -2528,9 +2576,29 @@ private fun PlayerRuntimeController.playNextCloudLibraryFile(
     nextEpisodeAutoPlayJob?.cancel()
     nextEpisodeAutoPlayJob = scope.launch {
         try {
-            when (val result = withTimeoutOrNull(CLOUD_LIBRARY_AUTO_NEXT_TIMEOUT_MS) {
-                cloudLibraryRepository.resolvePlayback(playbackContext.item, nextFile)
-            }) {
+            suspend fun prepare() = try {
+                withTimeoutOrNull(CLOUD_LIBRARY_AUTO_NEXT_TIMEOUT_MS) {
+                    cloudLibraryRepository.resolvePlayback(playbackContext.item, nextFile)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Reported once the credits are over, not over them.
+                null
+            }
+
+            var prepared = prepare()
+            val preparedAtMs = android.os.SystemClock.elapsedRealtime()
+            val startReason = awaitNextEpisodeStart(
+                nextInfo = nextInfo,
+                sourceName = playbackContext.item.providerName.takeIf {
+                    prepared is com.nuvio.tv.core.cloud.CloudLibraryPlaybackResult.Success
+                }
+            )
+            if (android.os.SystemClock.elapsedRealtime() - preparedAtMs > NextEpisodeHandoff.MAX_PREPARED_AGE_MS) {
+                prepared = prepare()
+            }
+            when (val result = prepared) {
                 is com.nuvio.tv.core.cloud.CloudLibraryPlaybackResult.Success -> {
                     val filename = result.filename ?: nextFile.name
                     val stream = Stream(
@@ -2560,7 +2628,7 @@ private fun PlayerRuntimeController.playNextCloudLibraryFile(
                     switchToEpisodeStream(
                         stream = stream,
                         forcedTargetVideo = nextVideo,
-                        isAutoPlay = !userInitiated
+                        isAutoPlay = startReason != NextEpisodeStart.NOW
                     )
                 }
                 else -> {
