@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.detail
 import com.nuvio.tv.core.tracking.providerId
 import com.nuvio.tv.ui.util.isRtlLayout
 import com.nuvio.tv.ui.components.LocalPlaybackAvailability
+import com.nuvio.tv.ui.components.unavailableMessage
 import com.nuvio.tv.ui.navigation.DetailEntryEpisodeFocus
 import com.nuvio.tv.ui.navigation.LocalDetailChildClosedEpoch
 import com.nuvio.tv.ui.navigation.LocalDetailChildOverlayVisible
@@ -486,6 +487,7 @@ fun MetaDetailsScreen(
     onNavigateToCastDetail: (personId: Int, personName: String, preferCrew: Boolean) -> Unit = { _, _, _ -> },
     onNavigateToTmdbEntityBrowse: (entityKind: String, entityId: Int, entityName: String, sourceType: String) -> Unit = { _, _, _, _ -> },
     onNavigateToDetail: (itemId: String, itemType: String, addonBaseUrl: String?) -> Unit = { _, _, _ -> },
+    onAddSourceClick: () -> Unit = {},
     onPlayClick: (
         videoId: String,
         contentType: String,
@@ -877,7 +879,7 @@ fun MetaDetailsScreen(
                 }
                 val playEpisode: (Video) -> Unit = playEpisode@{ video ->
                     if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@playEpisode
                     }
                     onPlayClick(
@@ -899,7 +901,7 @@ fun MetaDetailsScreen(
                 }
                 val playEpisodeManually: (Video) -> Unit = playEpisodeManually@{ video ->
                     if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@playEpisodeManually
                     }
                     onPlayManuallyClick(
@@ -921,7 +923,7 @@ fun MetaDetailsScreen(
                 }
                 val playTitle: (String) -> Unit = playTitle@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@playTitle
                     }
                     onPlayClick(
@@ -943,7 +945,7 @@ fun MetaDetailsScreen(
                 }
                 val playTitleManually: (String) -> Unit = playTitleManually@{ videoId ->
                     if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@playTitleManually
                     }
                     onPlayManuallyClick(
@@ -994,7 +996,7 @@ fun MetaDetailsScreen(
                     }
                     if (!playbackAvailability.canStream(meta.apiType, playOnLoadVideo?.id ?: meta.id, meta.id, playOnLoadVideo)) {
                         playOnLoadReturnObserved.value = true
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@LaunchedEffect
                     }
                     playOnLoadHandoffDispatched.value = true
@@ -1026,6 +1028,7 @@ fun MetaDetailsScreen(
                     drawBackground = playOnLoad && !playOnLoadReturnContentRevealed,
                     heroBackdropUrl = heroBackdropUrl,
                     meta = meta,
+                    onAddSourceClick = onAddSourceClick,
                     entryEpisodeFocus = entryEpisodeFocus,
                     detailReturnEpisodeFocusRequest = DetailReturnEpisodeFocusRequest(
                         season = returnFocusSeason,
@@ -1088,7 +1091,7 @@ fun MetaDetailsScreen(
                     onPlayManuallyClick = playTitleManually,
                     onEpisodeStartFromBeginningClick = onEpisodeStartFromBeginningClick@{ video ->
                         if (!playbackAvailability.canStream(meta.apiType, video.id, meta.id, video)) {
-                            Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                             return@onEpisodeStartFromBeginningClick
                         }
                         onPlayStartFromBeginningClick(
@@ -1110,7 +1113,7 @@ fun MetaDetailsScreen(
                     },
                     onPlayStartFromBeginningClick = onPlayStartFromBeginningClick@{ videoId ->
                         if (!playbackAvailability.canStream(meta.apiType, videoId, meta.id)) {
-                            Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                             return@onPlayStartFromBeginningClick
                         }
                         onPlayStartFromBeginningClick(
@@ -1380,6 +1383,7 @@ private fun MetaDetailsContent(
     drawBackground: Boolean = false,
     heroBackdropUrl: String? = null,
     meta: Meta,
+    onAddSourceClick: () -> Unit,
     entryEpisodeFocus: DetailEntryEpisodeFocus? = null,
     detailReturnEpisodeFocusRequest: DetailReturnEpisodeFocusRequest? = null,
     onDetailReturnEpisodeFocusConsumed: () -> Unit,
@@ -1553,7 +1557,7 @@ private fun MetaDetailsContent(
     val selectedSeasonFocusRequester = remember { FocusRequester() }
     val heroPlayButtonFocusRequester = remember { FocusRequester() }
     var synopsisTruncated by remember(meta.id, meta.description) { mutableStateOf(false) }
-    val heroPlayFocusRequester = if (synopsisTruncated || !(shufflePoolEmpty || isPlayEnabled)) null else heroPlayButtonFocusRequester
+    val heroPlayFocusRequester = if (synopsisTruncated || !(shufflePoolEmpty || isPlayEnabled || playbackAvailability.needsStreamSource)) null else heroPlayButtonFocusRequester
     val randomEpisodeFocusRequester = remember { FocusRequester() }
     val castTabFocusRequester = remember { FocusRequester() }
     val moreLikeTabFocusRequester = remember { FocusRequester() }
@@ -2811,6 +2815,7 @@ private fun MetaDetailsContent(
                         nextToWatch = nextToWatch,
                         onPlayClick = { if (shufflePoolEmpty) showRandomEpisodeOverlay = true else heroPlayClick() },
                         isPlayEnabled = shufflePoolEmpty || isPlayEnabled,
+                        onAddSourceClick = onAddSourceClick.takeIf { playbackAvailability.needsStreamSource },
                         onPlayLongPress = if (!shufflePoolEmpty && isPlayEnabled && (showManualPlayOption || nextToWatch?.isResume == true)) {
                             { showHeroPlayOptionsDialog = true }
                         } else {

@@ -155,8 +155,8 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
                 return cached.value
             }
             val parsed: List<CachedNextUpItem> =
-                gson.fromJson(file.readText(), object : TypeToken<List<CachedNextUpItem>>() {}.type)
-                    ?: emptyList()
+                gson.fromJson<List<CachedNextUpItem>>(file.readText(), object : TypeToken<List<CachedNextUpItem>>() {}.type)
+                    .orEmpty().readable { it.contentId }
             nextUpMemoryCache = CachedSnapshot(profileId, lastModified, length, parsed)
             parsed
         } catch (e: Exception) {
@@ -230,8 +230,8 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
                 return cached.value
             }
             val parsed: List<CachedInProgressItem> =
-                gson.fromJson(file.readText(), object : TypeToken<List<CachedInProgressItem>>() {}.type)
-                    ?: emptyList()
+                gson.fromJson<List<CachedInProgressItem>>(file.readText(), object : TypeToken<List<CachedInProgressItem>>() {}.type)
+                    .orEmpty().readable { it.contentId }
             inProgressMemoryCache = CachedSnapshot(profileId, lastModified, length, parsed)
             parsed
         } catch (e: Exception) {
@@ -379,7 +379,7 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
                 val parsed: List<CachedPremiereEnrichment> = gson.fromJson<List<CachedPremiereEnrichment>>(
                     file.readText(),
                     object : TypeToken<List<CachedPremiereEnrichment>>() {}.type
-                ) ?: emptyList()
+                ).orEmpty().readable { it.key }
                 premiereMemoryCache = CachedSnapshot(profileId, lastModified, length, parsed)
                 parsed
             } catch (e: Exception) {
@@ -443,3 +443,10 @@ class ContinueWatchingEnrichmentCache @Inject constructor(
     }
 
 }
+
+/**
+ * Drops entries Gson could not fill in. Builds before the keep rules for these classes wrote renamed
+ * fields, and Gson reads those back as nulls in fields that are declared non-null.
+ */
+private fun <T> List<T>.readable(id: (T & Any) -> String?): List<T> =
+    filter { item -> item != null && id(item) != null }

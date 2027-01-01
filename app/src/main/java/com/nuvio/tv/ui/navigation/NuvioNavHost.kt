@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.navigation
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.components.PlaybackAvailabilityProvider
 import com.nuvio.tv.ui.components.LocalPlaybackAvailability
+import com.nuvio.tv.ui.components.unavailableMessage
 import com.nuvio.tv.ui.components.canStream
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -324,14 +325,14 @@ private fun PlaybackNavHost(
                 },
                 onContinueWatchingClick = onContinueWatchingClick@{ item ->
                     if (!playbackAvailability.canStream(item)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@onContinueWatchingClick
                     }
                     navController.navigate(createContinueWatchingRoute(item))
                 },
                 onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning@{ item ->
                     if (!playbackAvailability.canStream(item)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@onContinueWatchingStartFromBeginning
                     }
                     navController.navigate(
@@ -340,7 +341,7 @@ private fun PlaybackNavHost(
                 },
                 onContinueWatchingPlayManually = onContinueWatchingPlayManually@{ item ->
                     if (!playbackAvailability.canStream(item)) {
-                        Toast.makeText(context, R.string.playback_unavailable_message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, playbackAvailability.unavailableMessage, Toast.LENGTH_SHORT).show()
                         return@onContinueWatchingPlayManually
                     }
                     navController.navigate(
@@ -474,6 +475,7 @@ private fun PlaybackNavHost(
                         navController.popBackStack()
                     }
                 },
+                onAddSourceClick = { navController.navigate(Screen.AddonManager.route) },
                 onNavigateToCastDetail = { personId, personName, preferCrew ->
                     childNav.navigate(Screen.CastDetail.createRoute(personId, personName, preferCrew))
                 },
