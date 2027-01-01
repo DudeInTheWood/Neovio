@@ -71,6 +71,7 @@ import com.nuvio.tv.core.debrid.DebridProviderAuthMethod
 import com.nuvio.tv.core.debrid.DebridProviders
 import com.nuvio.tv.core.qr.QrCodeGenerator
 import com.nuvio.tv.ui.components.LoadingIndicator
+import com.nuvio.tv.ui.components.LocalPlaybackAvailability
 import com.nuvio.tv.domain.model.DebridStreamAudioChannel
 import com.nuvio.tv.domain.model.DebridStreamAudioTag
 import com.nuvio.tv.domain.model.DebridStreamEncode
@@ -93,6 +94,7 @@ fun DebridSettingsContent(
     initialFocusRequester: FocusRequester? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val needsStreamSource = LocalPlaybackAvailability.current.needsStreamSource
     // The first two rows are gated on a connected provider and cannot take focus without one,
     // so the entry requester goes to the first row that can accept it. Left on a gated row the
     // request is declined, focus stays on the category rail, and the next press walks the rail
@@ -190,6 +192,12 @@ fun DebridSettingsContent(
                                     onClick = { showResolverPicker = true },
                                     enabled = true
                                 )
+                            }
+                        }
+
+                        if (uiState.hasResolverProvider && needsStreamSource) {
+                            item(key = "debrid_add_source_first") {
+                                DebridInfoText(text = stringResource(R.string.debrid_add_source_first))
                             }
                         }
 

@@ -185,12 +185,16 @@ class WatchStateMutationStore @Inject constructor(
     private fun parseProgressUpserts(raw: Set<String>?): Map<String, WatchProgress> {
         return raw.orEmpty().mapNotNull { json ->
             runCatching { gson.fromJson(json, PendingProgressUpsert::class.java) }.getOrNull()
+                // Older builds wrote renamed fields, which read back as nulls.
+                ?.takeIf { (it.key as Any?) != null && (it.progress as Any?) != null }
         }.associate { it.key to it.progress }
     }
 
     private fun parseWatchedUpserts(raw: Set<String>?): Map<WatchedMutationKey, WatchedItem> {
         return raw.orEmpty().mapNotNull { json ->
             runCatching { gson.fromJson(json, PendingWatchedUpsert::class.java) }.getOrNull()
+                // Older builds wrote renamed fields, which read back as nulls.
+                ?.takeIf { (it.key as Any?) != null && (it.item as Any?) != null }
         }.associate { it.key to it.item }
     }
 

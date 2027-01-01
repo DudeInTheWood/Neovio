@@ -237,6 +237,8 @@
     <string name="detail_marked_previous_watched">Previous episodes marked as watched: %1$d</string>
 
     <string name="playback_unavailable">Playback unavailable</string>
+    <string name="playback_add_source">Add a source to play</string>
+    <string name="playback_add_source_message">No stream source is installed. Add a stream addon in Addons first.</string>
     <string name="playback_unavailable_message">Playback isn’t available for this title with your current setup.</string>
     <string name="detail_btn_play">Play</string>
     <string name="detail_btn_resume">Resume</string>
@@ -1433,6 +1435,7 @@
     <string name="debrid_resolve_with">Resolve with</string>
     <string name="debrid_resolve_with_description">Choose which connected account handles playable links.</string>
     <string name="debrid_add_key_first">Connect an account first.</string>
+    <string name="debrid_add_source_first">Your account is connected, but it can only play what a stream addon finds, and none is installed. Add one in Addons.</string>
     <string name="debrid_section_account">Accounts</string>
     <string name="debrid_section_instant_playback">Link Preparation</string>
     <string name="debrid_section_filters">Filters &amp; Sorting</string>
