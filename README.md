@@ -1,32 +1,86 @@
-<div align="center">
+# Neovio
 
-  <img src="assets/brand/app_logo_wordmark.png" alt="Nuvio" width="300" />
+An open-source media app for Android TV. Neovio is a modified version of [NuvioTV](https://github.com/NuvioMedia/NuvioTV) that focuses on getting you to your Home screen and your video with less waiting.
 
-  <p>
-    A free, open-source media app for your phone, your desktop, and the TV you already own.
-    <br />
-    Bring your own sources. Nuvio turns them into a library with artwork, ratings, subtitles, and your place saved on every screen.
-  </p>
+Bring your own sources. Neovio turns them into a library with artwork, ratings, subtitles, and your place saved.
 
-  [Website](https://nuvio.tv) · [GitHub releases](https://github.com/NuvioMedia/NuvioTV/releases/latest) · [Support Nuvio](https://nuvio.tv/support)
+> Neovio is an independent project. It is not made, supported, or endorsed by the Nuvio team.
 
-</div>
+## What's different from NuvioTV
 
-## Get Nuvio TV
+Neovio starts from NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364)) and changes the following.
 
-- [Android TV on Google Play](https://play.google.com/store/apps/details?id=com.nuvio.app)
-- [Android TV APK](https://github.com/NuvioMedia/NuvioTV/releases/latest)
+| Area | NuvioTV 1.2.0 | Neovio |
+| --- | --- | --- |
+| **Torbox** | Connect by device sign-in | Connect by device sign-in or with your API key |
+| **Opening the app** | Home waits for your addons to answer | Home shows your last saved rows, then updates them |
+| **Continue Watching** | Can hold Home back for up to 5 seconds | Holds ready rows back for at most 1 second |
+| **Launch animation** | Plays to the end | Ends as soon as Home is ready |
+| **Scrolling Home** (Modern layout) | Loads one poster, one row ahead | Loads a screen's width of posters, two rows ahead (one on low-memory devices) |
+| **Starting a video** | Always pauses for 120 ms first | Pauses only if another player has just closed |
+
+The first launch has no saved rows yet, so the faster start applies from the second launch on.
+
+The speed changes come from reading the code and removing waits. They have not been timed on a TV yet, so this page gives no speed figures. See the [changelog](./CHANGELOG.md) for the details.
+
+## Everything else from NuvioTV
+
+Neovio keeps NuvioTV's features, including:
+
+- Addon catalogs and streams
+- Torbox and Premiumize
+- Plex, Jellyfin, and Emby libraries
+- Torrent and Usenet playback
+- Trakt, Simkl, and MDBList
+
+Some of these services need their own keys at build time. See [Build from source](#build-from-source).
+
+## Connect Torbox with an API key
+
+1. Copy your API key from your Torbox account settings.
+2. In Neovio, open **Settings > Integrations > Connected Services > Torbox**.
+3. Choose **Use API key** and enter the key.
+
+Neovio checks the key with Torbox before saving it.
+
+## Known limitations
+
+- The app still shows the name and logo "Nuvio" on your TV.
+- It uses the same app ID as the NuvioTV APK (`com.nuvio.tv`), so the two can't be installed side by side. Uninstall one before installing the other, which also removes its data.
+- The built-in updater still looks for NuvioTV releases, and those can't install over Neovio. Ignore its update prompts.
 
 ## Build from source
 
+You need JDK 17 and the Android SDK (platform 36), with NDK 29.0.14206865 and CMake 3.22.1. Neovio runs on Android 7.0 or later.
+
 ```bash
-git clone https://github.com/NuvioMedia/NuvioTV.git
-cd NuvioTV
-./gradlew :app:assembleFullDebug
+git clone https://github.com/DudeInTheWood/Neovio.git
+cd Neovio
+cp local.example.properties local.properties
 ```
 
-Nuvio TV is built with Kotlin, Jetpack Compose, TV Material 3, and Media3. Development requires Android Studio, a JDK, and the Android SDK.
+Edit `local.properties` and replace the placeholder values with your own service keys, or leave them empty. Features that depend on a missing key won't work.
+
+To build an APK for your own device, sign it with your own key:
+
+```bash
+export NUVIO_RELEASE_STORE_FILE=/path/to/your.jks
+export NUVIO_RELEASE_KEY_ALIAS=your_alias
+export NUVIO_RELEASE_KEY_PASSWORD=your_key_password
+export NUVIO_RELEASE_STORE_PASSWORD=your_store_password
+./gradlew :app:assembleFullRelease
+```
+
+The APKs are written to `app/build/outputs/apk/full/release/`. Most newer TV boxes use the `arm64-v8a` one, and older ones use `armeabi-v7a`. Keep your signing key, because updates only install over an app signed with the same key.
+
+## Planned
+
+- Smarter source picking: press play, get the best working source, and fall back automatically if it fails
+
+## Credits
+
+Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio team and its contributors. Their full commit history is kept in this repository. If you like the app, consider [supporting Nuvio](https://nuvio.tv/support).
 
 ## License
 
-[GNU General Public License v3.0](./LICENSE)
+[GNU General Public License v3.0](./LICENSE), the same as NuvioTV.
