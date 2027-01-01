@@ -111,7 +111,7 @@ import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.EpisodeOptionsOverlayStyle
 import com.nuvio.tv.ui.components.FocusMarqueeText
-import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
+import com.nuvio.tv.ui.components.RatingStarLabel
 import com.nuvio.tv.ui.components.LightweightCard
 import com.nuvio.tv.ui.components.MonochromePosterPlaceholder
 import com.nuvio.tv.ui.components.NuvioDialog
@@ -1231,10 +1231,7 @@ private fun EpisodeCard(
                                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                ImdbRatingSourceLabel(
-                                    logoModifier = Modifier
-                                        .width(cardMetrics.imdbLogoWidth)
-                                        .height(cardMetrics.imdbLogoHeight),
+                                RatingStarLabel(
                                     textStyle = metaLabelStyle,
                                     textColor = textSecondary
                                 )
@@ -1429,8 +1426,6 @@ private data class EpisodeCardMetrics(
     val descriptionLineHeight: androidx.compose.ui.unit.TextUnit,
     val descriptionMaxLines: Int,
     val metadataIconSize: Dp,
-    val imdbLogoWidth: Dp,
-    val imdbLogoHeight: Dp,
     val progressBarHeight: Dp,
     val statusBadgeSize: Dp,
     val statusIconSize: Dp,
@@ -1461,8 +1456,6 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
                 descriptionLineHeight = 22.sp,
                 descriptionMaxLines = 4,
                 metadataIconSize = NuvioTheme.spacing.lg,
-                imdbLogoWidth = 28.dp,
-                imdbLogoHeight = 14.dp,
                 progressBarHeight = NuvioTheme.spacing.xs,
                 statusBadgeSize = NuvioTheme.spacing.xxl,
                 statusIconSize = 23.dp,
@@ -1487,8 +1480,6 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
                 descriptionLineHeight = 20.sp,
                 descriptionMaxLines = 4,
                 metadataIconSize = 15.dp,
-                imdbLogoWidth = 26.dp,
-                imdbLogoHeight = 13.dp,
                 progressBarHeight = NuvioTheme.spacing.xs,
                 statusBadgeSize = 28.dp,
                 statusIconSize = 20.dp,
@@ -1513,8 +1504,6 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
                 descriptionLineHeight = 18.sp,
                 descriptionMaxLines = 3,
                 metadataIconSize = 14.dp,
-                imdbLogoWidth = NuvioTheme.spacing.xl,
-                imdbLogoHeight = NuvioTheme.spacing.md,
                 progressBarHeight = NuvioTheme.spacing.xs,
                 statusBadgeSize = NuvioTheme.spacing.xl,
                 statusIconSize = 17.dp,
@@ -1539,8 +1528,6 @@ private fun rememberEpisodeCardMetrics(posterCardCornerRadiusDp: Int = 12): Epis
                 descriptionLineHeight = 16.sp,
                 descriptionMaxLines = 3,
                 metadataIconSize = 13.dp,
-                imdbLogoWidth = 22.dp,
-                imdbLogoHeight = 11.dp,
                 progressBarHeight = NuvioTheme.spacing.xs,
                 statusBadgeSize = 22.dp,
                 statusIconSize = 16.dp,

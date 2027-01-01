@@ -3,7 +3,7 @@ package com.nuvio.tv.ui.screens.player.autosync
 /**
  * Applies an AutoSync timeline to a subtitle file's text by rewriting only its timestamps, for
  * players that load the subtitle file themselves (mpv). Styling, positioning and markup stay
- * untouched, so ASS/SSA keeps rendering through libass.
+ * untouched, so ASS/SSA keeps its styles.
  *
  * Handles SRT, WebVTT and ASS/SSA. Returns null for any other format, or when the text has no
  * timing to rewrite.

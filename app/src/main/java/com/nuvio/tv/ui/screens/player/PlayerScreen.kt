@@ -9,7 +9,6 @@ import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.layout.boundsInWindow
-import android.graphics.RectF
 import com.nuvio.tv.ui.screens.detail.formatPlaybackTime
 import com.nuvio.tv.ui.theme.NuvioMotion
 import kotlinx.coroutines.delay
@@ -150,7 +149,6 @@ import androidx.tv.material3.Text
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nuvio.tv.R
-import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.party.PartyAction
 import com.nuvio.tv.core.party.PartyMedia
 import com.nuvio.tv.core.party.PartyNotice
@@ -163,7 +161,6 @@ import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.util.keepLtr
 import com.nuvio.tv.ui.util.localizeEpisodeTitle
 import com.nuvio.tv.data.local.InternalPlayerEngine
-import com.nuvio.tv.data.local.LibassRenderMode
 import com.nuvio.tv.data.local.SubtitleStyleSettings
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.domain.model.StreamBadge
@@ -182,7 +179,6 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.media3.exoplayer.ExoPlayer
-import com.nuvio.tv.libass.media.widget.AssSubtitleSurfaceView
 import kotlin.math.abs
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
@@ -1214,10 +1210,6 @@ fun PlayerScreen(
                             aspectMode = uiState.aspectMode,
                             tunnelingEnabled = uiState.tunnelingEnabled,
                             tunneledSurfaceFill = uiState.tunneledSurfaceFill,
-                            useLibass = uiState.useLibass,
-                            libassRenderMode = uiState.libassRenderMode,
-                            libassOverlayHidden = postPlayRecommendationState.isVisible,
-                            letterboxMaskEnabled = !(transparentLetterbox && playerSurfaceIsFullscreen),
                             subtitleStyle = renderedSubtitleStyle,
                             subtitleTextSizePx = subtitleTextSizePx,
                             assSubtitleStyle = uiState.effectiveAssSubtitleStyle,
@@ -1932,7 +1924,7 @@ fun PlayerScreen(
                             (supportsAssStyleCustomization && event is PlayerEvent.OnSetSubtitleCustomizeAss)
                         if (allowed) viewModel.onEvent(event)
                     },
-                    isStyleDisabledByLibass = isAssStyleRestricted,
+                    isStyleDisabledByAss = isAssStyleRestricted,
                     supportsAssStyleCustomization = supportsAssStyleCustomization,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -1985,7 +1977,6 @@ fun PlayerScreen(
             subtitleDelayMs = uiState.subtitleDelayMs,
             installedSubtitleAddonOrder = uiState.installedSubtitleAddonOrder,
             isLoadingAddons = uiState.isLoadingAddonSubtitles,
-            useLibass = uiState.useLibass,
             isUsingMpv = uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER,
             onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
             onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
@@ -2170,10 +2161,6 @@ private fun ExoPlayerSurface(
     aspectMode: AspectMode,
     tunnelingEnabled: Boolean,
     tunneledSurfaceFill: Boolean,
-    useLibass: Boolean,
-    libassRenderMode: LibassRenderMode,
-    libassOverlayHidden: Boolean,
-    letterboxMaskEnabled: Boolean,
     subtitleStyle: SubtitleStyleSettings,
     subtitleTextSizePx: Float,
     assSubtitleStyle: SubtitleStyleSettings,
@@ -2210,14 +2197,6 @@ private fun ExoPlayerSurface(
         factory = { playerView },
         modifier = modifier.focusProperties { canFocus = false },
         update = {
-            it.syncLibassOverlay(
-                player = player,
-                enabled = useLibass && !libassOverlayHidden,
-                renderMode = libassRenderMode
-            )
-            it.syncLetterboxMask(
-                letterboxMaskEnabled && useLibass && libassRenderMode == LibassRenderMode.OVERLAY
-            )
             latestBindSubtitleView(it.subtitleView)
         }
     )
@@ -2329,14 +2308,6 @@ private fun ExoPlayerSurface(
         )
     }
 
-    LaunchedEffect(playerView, player, useLibass, libassRenderMode, libassOverlayHidden) {
-        playerView.syncLibassOverlay(
-            player = player,
-            enabled = useLibass && !libassOverlayHidden,
-            renderMode = libassRenderMode
-        )
-    }
-
     DisposableEffect(playerView) {
         val callback: (SubtitleTextMetrics?) -> Unit = { latestMetricsCallback(it) }
         playerView.setTag(R.id.player_view_subtitle_metrics_callback_tag, callback)
@@ -2377,70 +2348,8 @@ private fun PlayerView.syncExoSurfaceLayout(
     }
     val appliedAspectMode = aspectModeAppliedToExoSurface(tunnelingEnabled, aspectMode)
     applyExoAspectMode(appliedAspectMode)
-    setTag(
-        R.id.player_view_libass_geometry_context_tag,
-        LibassOverlayGeometryContext(
-            requestedAspectMode = aspectMode,
-            appliedAspectMode = appliedAspectMode,
-            tunnelingEnabled = tunnelingEnabled,
-            tunneledSurfaceFill = tunneledSurfaceFill
-        )
-    )
-    syncLibassOverlayGeometry()
     reportSubtitleTextMetrics()
 }
-
-private data class LibassOverlayGeometryContext(
-    val requestedAspectMode: AspectMode,
-    val appliedAspectMode: AspectMode,
-    val tunnelingEnabled: Boolean,
-    val tunneledSurfaceFill: Boolean
-)
-
-private const val LIBASS_OVERLAY_GEOMETRY_TAG = "LibassOverlayGeometry"
-
-private fun PlayerView.syncLibassOverlayGeometry() {
-    val overlay = findViewById<android.widget.FrameLayout>(R.id.libass_overlay_container_gl)
-    val assOverlayView = overlay?.findAssOverlayChild()
-    val contentFrame = findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
-    val exoPlayer = player as? ExoPlayer
-    val assHandler = exoPlayer?.getAssHandlerCompat()
-    val context = getTag(R.id.player_view_libass_geometry_context_tag) as? LibassOverlayGeometryContext
-    val videoSize = exoPlayer?.videoSize
-    val overlayWidth = overlay?.width ?: 0
-    val overlayHeight = overlay?.height ?: 0
-    val videoBounds = contentFrame?.let(::transformedChildBoundsInParent)
-    val margins = videoBounds?.let { libassOverlayMargins(overlayWidth, overlayHeight, it) }
-
-    if (assOverlayView == null || assHandler == null || margins == null) {
-        logLibassOverlayGeometry(
-            "event=skip overlay=${overlayWidth}x${overlayHeight} hasOverlay=${assOverlayView != null} " +
-                "handler=${assHandler != null} videoBounds=$videoBounds"
-        )
-        return
-    }
-
-    assHandler.setMargins(margins.top, margins.bottom, margins.left, margins.right)
-    assHandler.setUseMargins(false)
-    assOverlayView.invalidateSubtitles()
-    logLibassOverlayGeometry(
-        "event=apply requested=${context?.requestedAspectMode} applied=${context?.appliedAspectMode} " +
-            "tunneling=${context?.tunnelingEnabled} tunneledFill=${context?.tunneledSurfaceFill} " +
-            "overlay=${overlayWidth}x${overlayHeight} video=${videoSize?.width}x${videoSize?.height} " +
-            "par=${videoSize?.pixelWidthHeightRatio} content=${describeRect(videoBounds)} " +
-            "margins=top:${margins.top},bottom:${margins.bottom},left:${margins.left},right:${margins.right}"
-    )
-}
-
-private fun PlayerView.logLibassOverlayGeometry(message: String) {
-    if (!BuildConfig.IS_DEBUG_BUILD) return
-    if (getTag(R.id.player_view_libass_geometry_snapshot_tag) == message) return
-    setTag(R.id.player_view_libass_geometry_snapshot_tag, message)
-    Log.d(LIBASS_OVERLAY_GEOMETRY_TAG, message)
-}
-
-private fun describeRect(rect: RectF?): String =
-    rect?.let { "${it.left},${it.top},${it.right},${it.bottom}" } ?: "null"
 
 private data class SubtitleAppliedConfig(
     val style: SubtitleStyleSettings,
@@ -2623,8 +2532,7 @@ private fun Modifier.reportSubtitleClearance(gapPx: Float, onClearance: (Float) 
 private fun PlayerView.isAssOrSsaSubtitleSelected(): Boolean =
     PlayerSubtitleUtils.isAssOrSsaSelected(
         tracks = player?.currentTracks,
-        sidecarKey = subtitleView?.getTag(R.id.player_view_sidecar_generation_tag) as? String,
-        hasExternalLibassTrack = (player as? ExoPlayer)?.getAssHandlerCompat()?.hasExternalTrack() == true
+        sidecarKey = subtitleView?.getTag(R.id.player_view_sidecar_generation_tag) as? String
     )
 
 private fun PlayerView.applySubtitleStyleIfNeeded(
@@ -2639,12 +2547,6 @@ private fun PlayerView.applySubtitleStyleIfNeeded(
     if (!force && getTag(R.id.player_view_subtitle_style_tag) == config) {
         return
     }
-    (player as? ExoPlayer)?.getAssHandlerCompat()?.applyAssFontScaleCompat(
-        (assSubtitleStyle.size / 100f).coerceIn(0.5f, 3.0f)
-    )
-    findViewById<android.widget.FrameLayout>(R.id.libass_overlay_container_gl)
-        ?.findAssOverlayChild()
-        ?.invalidateSubtitles()
     val subView = subtitleView
     if (subView == null) {
         // SubtitleView not yet available (no track selected yet). Don't set the
@@ -2727,84 +2629,6 @@ private fun measureSubtitleBlockPx(
         if (metrics.bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
     )
     return subtitleBlockWidthPx(text, metrics) { paint.measureText(it) }
-}
-
-private fun PlayerView.syncLibassOverlay(
-    player: ExoPlayer,
-    enabled: Boolean,
-    renderMode: LibassRenderMode = LibassRenderMode.VIDEO_EFFECT
-) {
-    val containerId = R.id.libass_overlay_container_gl
-    val overlayContainer = findViewById<android.widget.FrameLayout>(containerId) ?: return
-    // Overlay is needed when libass is enabled AND the user chose OVERLAY mode.
-    // OVERLAY mode skips setVideoEffects entirely so HDR passthrough is preserved.
-    // VIDEO_EFFECT (default) draws subtitles onto the video frame - no overlay needed.
-    val needsOverlay = enabled && renderMode == LibassRenderMode.OVERLAY
-    val boundPlayer = getTag(R.id.libass_overlay_bound_player) as? ExoPlayer
-    val hasOverlayChild = overlayContainer.hasAssOverlayChild()
-
-    if (!needsOverlay) {
-        if (hasOverlayChild) {
-            overlayContainer.removeAssOverlayChildren()
-        }
-        if (boundPlayer != null) {
-            boundPlayer.getAssHandlerCompat()?.videoFrameCallback = null
-            setTag(R.id.libass_overlay_bound_player, null)
-        }
-        return
-    }
-
-    val assHandler = player.getAssHandlerCompat() ?: return
-    if (boundPlayer === player && hasOverlayChild) {
-        return
-    }
-
-    overlayContainer.removeAssOverlayChildren()
-    // SurfaceView with atlas GL pipeline for best performance.
-    // AssPositionRenderer provides position updates when VideoFrameMetadataListener
-    // is not active (tunneled playback).
-    val surfaceView = AssSubtitleSurfaceView(overlayContainer.context, assHandler)
-    assHandler.videoFrameCallback = { presentationTimeUs, releaseTimeNs ->
-        surfaceView.requestRender(presentationTimeUs, releaseTimeNs)
-    }
-    overlayContainer.addView(
-        surfaceView,
-        android.widget.FrameLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        )
-    )
-    setTag(R.id.libass_overlay_bound_player, player)
-    post { syncLibassOverlayGeometry() }
-}
-
-private fun android.widget.FrameLayout.hasAssOverlayChild(): Boolean {
-    for (index in 0 until childCount) {
-        val child = getChildAt(index)
-        if (child is AssSubtitleSurfaceView) {
-            return true
-        }
-    }
-    return false
-}
-
-private fun android.widget.FrameLayout.findAssOverlayChild(): AssSubtitleSurfaceView? {
-    for (index in 0 until childCount) {
-        val child = getChildAt(index)
-        if (child is AssSubtitleSurfaceView) {
-            return child
-        }
-    }
-    return null
-}
-
-private fun android.widget.FrameLayout.removeAssOverlayChildren() {
-    for (index in childCount - 1 downTo 0) {
-        val child = getChildAt(index)
-        if (child is AssSubtitleSurfaceView) {
-            removeViewAt(index)
-        }
-    }
 }
 
 @Composable

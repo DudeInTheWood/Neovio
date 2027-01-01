@@ -1,18 +1,14 @@
 package com.nuvio.tv.ui.screens.player
 
 import android.widget.Toast
-import androidx.media3.common.MimeTypes
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSamplingMode
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings
-import com.nuvio.tv.ui.screens.player.autosync.AutoSyncLibassSubtitles
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncPreferences
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncState
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncVia
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 enum class AutoSyncOverride { DISABLED, AUDIO }
 
@@ -49,18 +45,12 @@ internal fun subtitleSyncActions(
     }
 }
 
-internal fun PlayerRuntimeController.usesLibassAutoSync(subtitle: Subtitle): Boolean =
-    !isUsingMpvEngine() &&
-        (requestedUseLibassByUser || activePlayerUsesLibass) &&
-        isLibassAddonSubtitle(subtitle)
-
 internal fun PlayerRuntimeController.openSubtitleSyncPanel() {
     AutoSyncPreferences.ensureLoaded(context)
     if (!AutoSyncPreferences.isEnabled(context)) return
     val subtitle = _uiState.value.selectedAddonSubtitle ?: return
     val audioSyncAvailable = AudioSyncSettings.fallbackEnabled.value && when {
         isUsingMpvEngine() -> AudioSyncSettings.samplingMode.value != AudioSamplingMode.OFF
-        usesLibassAutoSync(subtitle) -> false
         else -> canAttachAddonSubtitleViaSidecar(subtitle)
     }
     _uiState.update {
@@ -89,49 +79,10 @@ internal fun PlayerRuntimeController.applySubtitleSyncAction(action: SubtitleSyn
             selectAddonSubtitle(subtitle, forceReload = true)
             runSelectedAutomaticSubtitleSync(subtitle)
         }
-        usesLibassAutoSync(subtitle) -> scope.launch {
-            restoreLibassOriginalSubtitle(subtitle)
-            if (_uiState.value.selectedAddonSubtitle?.url == subtitle.url) {
-                runSelectedAutomaticSubtitleSync(subtitle)
-            }
-        }
         else -> {
             if (action == SubtitleSyncAction.DISABLE) startSidecarAddonSubtitle(subtitle)
             runSelectedAutomaticSubtitleSync(subtitle)
         }
-    }
-}
-
-private suspend fun PlayerRuntimeController.restoreLibassOriginalSubtitle(subtitle: Subtitle) {
-    val player = _exoPlayer ?: return
-    val assHandler = player.getAssHandlerCompat() ?: return
-    if (PlayerSubtitleUtils.mimeTypeFromUrl(subtitle.url) != MimeTypes.TEXT_SSA) return
-    val useExternalTrack = activeLibassExternalSubtitleKey != null
-    val body = try {
-        downloadSubtitleBody(subtitle.url, subtitle.lang, subtitle.headers)
-    } catch (cancel: CancellationException) {
-        throw cancel
-    } catch (error: Exception) {
-        return
-    }
-    if (_exoPlayer !== player || _uiState.value.selectedAddonSubtitle?.url != subtitle.url) return
-    val committed = AutoSyncLibassSubtitles.restoreOriginal(
-        assHandler = assHandler,
-        trackId = activeLibassAutoSyncTrackId ?: buildAddonSubtitleTrackId(subtitle),
-        originalText = SubtitleMojibakeSanitizer.sanitize(body).toString(),
-        preferExternalTrack = useExternalTrack,
-        shouldCommit = {
-            _exoPlayer === player &&
-                _uiState.value.selectedAddonSubtitle?.url == subtitle.url &&
-                (!useExternalTrack || activeLibassExternalSubtitleKey == subtitle.url)
-        },
-        onCommitted = {
-            if (useExternalTrack) cancelLibassAddonSubtitleLoad()
-        },
-    )
-    if (committed) {
-        invalidateLibassOverlay()
-        activeLibassAutoSyncTrackId = null
     }
 }
 

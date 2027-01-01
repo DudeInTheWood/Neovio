@@ -356,10 +356,6 @@
     <string name="sub_outline">Oversikt</string>
     <string name="sub_outline_sub">Legg til omriss rundt undertekst for bedre synlighet</string>
     <string name="sub_outline_color">Omriss farge</string>
-    <string name="sub_advanced_section">Avansert undertekstgjengivelse</string>
-    <string name="sub_libass">Bruk libass for ASS/SSA-undertekster</string>
-    <string name="sub_libass_sub">Eksperimentell: avansert ASS/SSA-gjengivelse (stiler, plassering, animasjoner)</string>
-    <string name="sub_libass_mode">Libass gjengivelsmodus</string>
     <string name="sub_org_none">Ingen (standardrekkefølge)</string>
     <string name="sub_org_by_lang">Etter språk</string>
     <string name="sub_org_by_addon">Etter tillegg</string>
@@ -508,8 +504,6 @@
     <string name="mdblist_api_key_subtitle">Kreves for å hente vurderinger fra MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Vis Trakt-poeng</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Vis IMDb-poeng (og skjul standardlinjen for IMDb når tilgjengelig)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Vis TMDB-poeng</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>

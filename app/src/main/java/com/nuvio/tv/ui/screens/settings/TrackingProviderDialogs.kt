@@ -41,10 +41,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +64,6 @@ import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
-import com.nuvio.tv.ui.util.rememberRawSvgPainter
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 
@@ -79,18 +76,13 @@ internal fun TraktAccountDialog(
     onDisconnect: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val logo = painterResource(R.drawable.trakt_logo_wordmark)
     if (state.mode == TraktConnectionMode.CONNECTED) {
-        val glyph = rememberRawSvgPainter(R.raw.trakt_tv_favicon, 150.dp)
         ConnectedTrackingAccountDialog(
             brand = TrackingDialogBrand.TRAKT,
-            glyph = glyph,
             onDismiss = onDismiss
         ) {
             ConnectedTrackingAccountContent(
                 brand = TrackingDialogBrand.TRAKT,
-                logo = logo,
-                logoContentDescription = stringResource(R.string.cd_trakt_logo),
                 connectedLabel = stringResource(
                     R.string.trakt_connected_as,
                     state.username ?: stringResource(R.string.trakt_user_fallback)
@@ -123,8 +115,6 @@ internal fun TraktAccountDialog(
             val qrUrl = state.deviceUserCode?.let { "$TRAKT_ACTIVATION_URL/$it" } ?: displayUrl
             TrackingDeviceAuthContent(
                 providerName = stringResource(R.string.trakt_name),
-                logo = logo,
-                logoContentDescription = stringResource(R.string.cd_trakt_logo),
                 qrContentDescription = stringResource(R.string.cd_trakt_qr),
                 instruction = stringResource(R.string.trakt_awaiting_instruction),
                 userCode = state.deviceUserCode,
@@ -155,14 +145,11 @@ internal fun SimklAccountDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val logo = rememberRawSvgPainter(R.raw.simkl_tv_wordmark, 220.dp)
     var showSyncInfo by rememberSaveable { mutableStateOf(false) }
     var browserError by rememberSaveable { mutableStateOf(false) }
     if (state.mode == SimklConnectionMode.CONNECTED) {
-        val glyph = rememberRawSvgPainter(R.raw.simkl_tv_glyph, 150.dp)
         ConnectedTrackingAccountDialog(
             brand = TrackingDialogBrand.SIMKL,
-            glyph = glyph,
             onDismiss = {
                 if (showSyncInfo) {
                     browserError = false
@@ -183,7 +170,6 @@ internal fun SimklAccountDialog(
                 ) {
                     if (infoVisible) {
                         SimklSyncInfoContent(
-                            logo = logo,
                             browserError = browserError,
                             onOpenGuide = {
                                 browserError = false
@@ -206,8 +192,6 @@ internal fun SimklAccountDialog(
                     } else {
                         ConnectedTrackingAccountContent(
                             brand = TrackingDialogBrand.SIMKL,
-                            logo = logo,
-                            logoContentDescription = stringResource(R.string.cd_simkl_logo),
                             connectedLabel = stringResource(
                                 R.string.simkl_connected_as,
                                 state.username ?: stringResource(R.string.simkl_user_fallback)
@@ -247,8 +231,6 @@ internal fun SimklAccountDialog(
         ) {
             TrackingDeviceAuthContent(
                 providerName = stringResource(R.string.simkl_name),
-                logo = logo,
-                logoContentDescription = stringResource(R.string.cd_simkl_logo),
                 qrContentDescription = stringResource(R.string.cd_simkl_qr),
                 instruction = stringResource(R.string.simkl_awaiting_instruction),
                 userCode = state.userCode,
@@ -272,8 +254,6 @@ internal fun SimklAccountDialog(
 @Composable
 internal fun TrackingDeviceAuthContent(
     providerName: String,
-    logo: Painter,
-    logoContentDescription: String,
     qrContentDescription: String,
     instruction: String,
     userCode: String?,
@@ -288,10 +268,9 @@ internal fun TrackingDeviceAuthContent(
     missingCredentialsMessage: String,
     onStartConnection: () -> Unit,
     onRetryPolling: () -> Unit,
-    onDismiss: () -> Unit,
-    logoLabel: String? = null
+    onDismiss: () -> Unit
 ) {
-    TrackingProviderWordmark(logo, logoContentDescription, logoLabel)
+    TrackingProviderWordmark(providerName)
     when {
         isLoading -> {
             Row(
@@ -448,7 +427,6 @@ internal fun TrackingDeviceAuthContent(
 @Composable
 internal fun ConnectedTrackingAccountDialog(
     brand: TrackingDialogBrand,
-    glyph: Painter,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -463,18 +441,6 @@ internal fun ConnectedTrackingAccountDialog(
         containerCornerRadius = 24.dp,
         contentPadding = 20.dp,
         contentSpacing = 14.dp,
-        backgroundContent = {
-            Image(
-                painter = glyph,
-                contentDescription = null,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(12.dp)
-                    .size(150.dp)
-                    .alpha(0.08f),
-                contentScale = ContentScale.Fit
-            )
-        },
         content = content
     )
 }
@@ -482,8 +448,6 @@ internal fun ConnectedTrackingAccountDialog(
 @Composable
 internal fun ConnectedTrackingAccountContent(
     brand: TrackingDialogBrand,
-    logo: Painter,
-    logoContentDescription: String,
     connectedLabel: String,
     connectedDescription: String,
     statusMessage: String?,
@@ -497,11 +461,7 @@ internal fun ConnectedTrackingAccountContent(
     onVisit: (() -> Unit)? = null,
     onInfo: (() -> Unit)? = null
 ) {
-    TrackingConnectedWordmark(
-        brand = brand,
-        logo = logo,
-        contentDescription = logoContentDescription
-    )
+    TrackingConnectedWordmark(brand)
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -577,7 +537,6 @@ internal fun ConnectedTrackingAccountContent(
 
 @Composable
 private fun SimklSyncInfoContent(
-    logo: Painter,
     browserError: Boolean,
     onOpenGuide: () -> Unit,
     onBack: () -> Unit
@@ -588,11 +547,7 @@ private fun SimklSyncInfoContent(
         runCatching { backFocusRequester.requestFocus() }
     }
 
-    TrackingConnectedWordmark(
-        brand = TrackingDialogBrand.SIMKL,
-        logo = logo,
-        contentDescription = stringResource(R.string.cd_simkl_logo)
-    )
+    TrackingConnectedWordmark(TrackingDialogBrand.SIMKL)
     Text(
         text = stringResource(R.string.simkl_sync_info_title),
         style = MaterialTheme.typography.titleLarge,
@@ -651,32 +606,17 @@ private fun SimklSyncInfoContent(
 }
 
 @Composable
-private fun TrackingConnectedWordmark(
-    brand: TrackingDialogBrand,
-    logo: Painter,
-    contentDescription: String
-) {
-    if (brand == TrackingDialogBrand.MDBLIST) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Image(painter = logo, contentDescription = null, modifier = Modifier.size(40.dp))
-            Text(stringResource(R.string.mdblist_name), color = Color.White, style = MaterialTheme.typography.headlineSmall)
-        }
-        return
-    }
-    Image(
-        painter = logo,
-        contentDescription = contentDescription,
-        modifier = when (brand) {
-            TrackingDialogBrand.TRAKT -> Modifier
-                .width(86.dp)
-                .height(38.dp)
-            TrackingDialogBrand.SIMKL -> Modifier
-                .width(124.dp)
-                .height(30.dp)
-            TrackingDialogBrand.MDBLIST -> Modifier.size(40.dp)
-        },
-        contentScale = ContentScale.Fit,
-        alignment = Alignment.CenterStart
+private fun TrackingConnectedWordmark(brand: TrackingDialogBrand) {
+    Text(
+        text = stringResource(
+            when (brand) {
+                TrackingDialogBrand.TRAKT -> R.string.trakt_name
+                TrackingDialogBrand.SIMKL -> R.string.simkl_name
+                TrackingDialogBrand.MDBLIST -> R.string.mdblist_name
+            }
+        ),
+        color = Color.White,
+        style = MaterialTheme.typography.headlineSmall
     )
 }
 
@@ -800,29 +740,13 @@ private fun TrackingBrandMessage(
 }
 
 @Composable
-private fun TrackingProviderWordmark(
-    logo: Painter,
-    contentDescription: String,
-    label: String? = null
-) {
-    if (label != null) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
-        ) {
-            Image(painter = logo, contentDescription = null, modifier = Modifier.size(40.dp))
-            Text(label, color = NuvioTheme.colors.TextPrimary, style = MaterialTheme.typography.headlineSmall)
-        }
-        return
-    }
-    Image(
-        painter = logo,
-        contentDescription = contentDescription,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(36.dp),
-        contentScale = ContentScale.Fit
+private fun TrackingProviderWordmark(name: String) {
+    Text(
+        text = name,
+        modifier = Modifier.fillMaxWidth(),
+        color = NuvioTheme.colors.TextPrimary,
+        style = MaterialTheme.typography.headlineSmall,
+        textAlign = TextAlign.Center
     )
 }
 

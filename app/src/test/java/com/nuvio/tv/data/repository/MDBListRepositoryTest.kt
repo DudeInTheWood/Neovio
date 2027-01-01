@@ -36,7 +36,6 @@ class MDBListRepositoryTest {
         enabled = true,
         apiKey = "test-key",
         showTrakt = false,
-        showImdb = false,
         showTmdb = false,
         showLetterboxd = false,
         showTomatoes = true,
@@ -47,7 +46,7 @@ class MDBListRepositoryTest {
     private val media = MDBListMediaResponseDto(
         ratings = listOf(
             MDBListMediaRatingDto("imdb", 8.1),
-            MDBListMediaRatingDto("trakt", 81.0),
+            MDBListMediaRatingDto("trakt", 8.1),
             MDBListMediaRatingDto("tmdb", 78.0),
             MDBListMediaRatingDto("letterboxd", 4.2, 84.0),
             MDBListMediaRatingDto("metacritic", 75.0),
@@ -59,7 +58,7 @@ class MDBListRepositoryTest {
     )
     private val account = MdbListTestHarness()
     private val preferences = MutableStateFlow(settings)
-    private val imdbSettings = settings.copy(showTomatoes = false, showAudience = false, showImdb = true)
+    private val traktSettings = settings.copy(showTomatoes = false, showAudience = false, showTrakt = true)
 
     @Test
     fun `ratings availability includes connected accounts and explicit keys`() = runTest {
@@ -74,11 +73,11 @@ class MDBListRepositoryTest {
     @Test
     fun `connected account supplies home and detail ratings without an api key`() = runTest {
         account.connected()
-        account.reply(body = """{"ratings":[{"source":"imdb","value":8.1}]}""")
-        val repository = repository(imdbSettings.copy(apiKey = ""))
+        account.reply(body = """{"ratings":[{"source":"trakt","value":8.1}]}""")
+        val repository = repository(traktSettings.copy(apiKey = ""))
 
-        assertEquals(8.1, repository.getImdbRatingForItem("tt1234567", "movie"))
-        assertEquals(8.1, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.imdb)
+        assertEquals(8.1, repository.traktRating())
+        assertEquals(8.1, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.trakt)
 
         assertEquals(1, account.engine.requests.size)
         assertEquals("/imdb/movie/tt1234567/", account.engine.requests.single().path)
@@ -89,15 +88,15 @@ class MDBListRepositoryTest {
     @Test
     fun `api key overrides connected account and clearing it restores account ratings`() = runTest {
         account.connected()
-        account.reply(body = """{"ratings":[{"source":"imdb","value":8.1}]}""")
-        coEvery { api.getMedia("imdb", "movie", "tt1234567", "separate-key", "keyword") } returns imdbResponse(7.2)
-        val repository = repository(imdbSettings.copy(apiKey = ""))
+        account.reply(body = """{"ratings":[{"source":"trakt","value":8.1}]}""")
+        coEvery { api.getMedia("imdb", "movie", "tt1234567", "separate-key", "keyword") } returns traktResponse(7.2)
+        val repository = repository(traktSettings.copy(apiKey = ""))
 
-        assertEquals(8.1, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.imdb)
-        preferences.value = imdbSettings.copy(apiKey = " separate-key ")
-        assertEquals(7.2, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.imdb)
-        preferences.value = imdbSettings.copy(apiKey = "")
-        assertEquals(8.1, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.imdb)
+        assertEquals(8.1, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.trakt)
+        preferences.value = traktSettings.copy(apiKey = " separate-key ")
+        assertEquals(7.2, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.trakt)
+        preferences.value = traktSettings.copy(apiKey = "")
+        assertEquals(8.1, repository.getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.trakt)
 
         assertEquals(1, account.engine.requests.size)
         coVerify(exactly = 1) { api.getMedia("imdb", "movie", "tt1234567", "separate-key", "keyword") }
@@ -106,33 +105,33 @@ class MDBListRepositoryTest {
     @Test
     fun `disconnect and profile changes do not reuse another account cache`() = runTest {
         account.connected()
-        account.reply(body = """{"ratings":[{"source":"imdb","value":8.1}]}""")
-        val repository = repository(imdbSettings.copy(apiKey = ""))
-        assertEquals(8.1, repository.getImdbRatingForItem("tt1234567", "movie"))
+        account.reply(body = """{"ratings":[{"source":"trakt","value":8.1}]}""")
+        val repository = repository(traktSettings.copy(apiKey = ""))
+        assertEquals(8.1, repository.traktRating())
 
         account.store.clearAuth()
-        assertNull(repository.getImdbRatingForItem("tt1234567", "movie"))
+        assertNull(repository.traktRating())
         account.connected("reconnected")
-        account.reply(body = """{"ratings":[{"source":"imdb","value":7.2}]}""")
-        assertEquals(7.2, repository.getImdbRatingForItem("tt1234567", "movie"))
+        account.reply(body = """{"ratings":[{"source":"trakt","value":7.2}]}""")
+        assertEquals(7.2, repository.traktRating())
 
         account.store.selectProfile(2)
-        assertNull(repository.getImdbRatingForItem("tt1234567", "movie"))
+        assertNull(repository.traktRating())
         account.connected("profile-two")
-        account.reply(body = """{"ratings":[{"source":"imdb","value":6.3}]}""")
-        assertEquals(6.3, repository.getImdbRatingForItem("tt1234567", "movie"))
+        account.reply(body = """{"ratings":[{"source":"trakt","value":6.3}]}""")
+        assertEquals(6.3, repository.traktRating())
         assertEquals(listOf("access-one", "reconnected", "profile-two"), account.engine.requests.map { it.accessToken })
     }
 
     @Test
     fun `missing credentials and disabled ratings do not make requests`() = runTest {
-        val repository = repository(imdbSettings.copy(apiKey = ""))
-        assertNull(repository.getImdbRatingForItem("tt1234567", "movie"))
+        val repository = repository(traktSettings.copy(apiKey = ""))
+        assertNull(repository.traktRating())
         assertNull(repository.getRatingsForMeta(meta(), "tt1234567", "movie"))
 
         account.connected()
-        preferences.value = imdbSettings.copy(enabled = false)
-        assertNull(repository.getImdbRatingForItem("tt1234567", "movie"))
+        preferences.value = traktSettings.copy(enabled = false)
+        assertNull(repository.traktRating())
         assertNull(repository.getRatingsForMeta(meta(), "tt1234567", "movie"))
         assertTrue(account.engine.requests.isEmpty())
         coVerify(exactly = 0) { api.getMediaBatch(any(), any(), any(), any()) }
@@ -141,15 +140,14 @@ class MDBListRepositoryTest {
     @Test
     fun `both rotten tomatoes scores share one lookup and are cached`() = runTest {
         coEvery { api.getMedia("imdb", "movie", "tt1234567", "test-key", "keyword") } returns Response.success(media)
-        val repository = repository(settings.copy(showImdb = true))
+        val repository = repository(settings.copy(showTrakt = true))
 
         val first = repository.getRatingsForMeta(meta(), "tt1234567", "movie")
         val cached = repository.getRatingsForMeta(meta(), "tt1234567", "movie")
 
         assertNotNull(first)
         assertEquals(first, cached)
-        assertTrue(first!!.hasImdbRating)
-        assertEquals(RottenTomatoesStatus.CERTIFIED_FRESH, first.ratings.tomatoesStatus)
+        assertEquals(RottenTomatoesStatus.CERTIFIED_FRESH, first!!.ratings.tomatoesStatus)
         assertEquals(RottenTomatoesStatus.VERIFIED_HOT, first.ratings.audienceStatus)
         coVerify(exactly = 1) { api.getMedia(any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { api.getMediaBatch(any(), any(), any(), any()) }
@@ -166,22 +164,30 @@ class MDBListRepositoryTest {
         assertNull(result!!.ratings.tomatoes)
         assertNull(result.ratings.tomatoesStatus)
         assertEquals(85.0, result.ratings.audience)
-        assertFalse(result.hasImdbRating)
         coVerify(exactly = 1) { api.getMedia("imdb", "show", "tt1234567", "test-key", "keyword") }
         coVerify(exactly = 0) { api.getMediaBatch(any(), any(), any(), any()) }
     }
 
     @Test
-    fun `imdb only selects its rating from one full media response`() = runTest {
+    fun `trakt only selects its rating from one full media response`() = runTest {
         coEvery { api.getMedia("imdb", "movie", "tt1234567", "test-key", "keyword") } returns Response.success(media)
 
-        val result = repository(imdbSettings).getRatingsForMeta(meta(), "tt1234567", "movie")
+        val result = repository(traktSettings).getRatingsForMeta(meta(), "tt1234567", "movie")
 
-        assertEquals(8.1, result?.ratings?.imdb)
+        assertEquals(8.1, result?.ratings?.trakt)
         assertNull(result?.ratings?.tomatoes)
         assertNull(result?.ratings?.tmdb)
         coVerify(exactly = 1) { api.getMedia(any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { api.getMediaBatch(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `an imdb rating in the response is never used`() = runTest {
+        coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(
+            MDBListMediaResponseDto(ratings = listOf(MDBListMediaRatingDto("imdb", 8.1)))
+        )
+
+        assertNull(repository(MDBListSettings(enabled = true, apiKey = "test-key")).getRatingsForMeta(meta(), "tt1234567", "movie"))
     }
 
     @Test
@@ -218,23 +224,23 @@ class MDBListRepositoryTest {
     @Test
     fun `home ratings detail ratings and source toggles reuse one complete response`() = runTest {
         coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(media)
-        val repository = repository(imdbSettings)
+        val repository = repository(traktSettings)
 
-        assertEquals(8.1, repository.getImdbRatingForItem("tt1234567", "movie"))
+        assertEquals(8.1, repository.traktRating())
         preferences.value = MDBListSettings(enabled = true, apiKey = "test-key")
         val ratings = requireNotNull(repository.getRatingsForMeta(meta(), "tt1234567", "movie")).ratings
-        assertEquals(listOf(8.1, 81.0, 78.0, 4.2, 72.0, 85.0, 75.0, 8.5), listOf(
-            ratings.imdb, ratings.trakt, ratings.tmdb, ratings.letterboxd,
+        assertEquals(listOf(8.1, 78.0, 4.2, 72.0, 85.0, 75.0, 8.5), listOf(
+            ratings.trakt, ratings.tmdb, ratings.letterboxd,
             ratings.tomatoes, ratings.audience, ratings.metacritic, ratings.mal
         ))
         preferences.value = settings.copy(showTomatoes = false, showAudience = false, showMal = true)
         val filtered = requireNotNull(repository.getRatingsForMeta(meta(), "tt1234567", "movie"))
         assertEquals(8.5, filtered.ratings.mal)
-        assertNull(filtered.ratings.imdb)
-        assertFalse(filtered.hasImdbRating)
+        assertNull(filtered.ratings.trakt)
         assertNull(filtered.ratings.audienceStatus)
         assertFalse(filtered.ratings.audienceCertified)
-        assertEquals(8.1, repository.getImdbRatingForItem("tt1234567", "movie"))
+        preferences.value = traktSettings
+        assertEquals(8.1, repository.traktRating())
         coVerify(exactly = 1) { api.getMedia(any(), any(), any(), any(), any()) }
     }
 
@@ -242,7 +248,7 @@ class MDBListRepositoryTest {
     fun `concurrent home and detail lookups share one request`() = runTest {
         coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(media)
         val repository = repository(MDBListSettings(enabled = true, apiKey = "test-key"))
-        val home = async { repository.getImdbRatingForItem("tt1234567", "movie") }
+        val home = async { repository.traktRating() }
         val detail = async { repository.getRatingsForMeta(meta(), "tt1234567", "movie") }
 
         assertEquals(8.1, home.await())
@@ -254,7 +260,7 @@ class MDBListRepositoryTest {
     @Test
     fun `cached detail ratings need a finished lookup and follow the given settings`() = runTest {
         coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(media)
-        val detailSettings = settings.copy(showImdb = true)
+        val detailSettings = settings.copy(showTrakt = true)
         val repository = repository(detailSettings)
         assertNull(repository.cachedRatingsForMeta(meta(), "tt1234567", "movie", detailSettings))
 
@@ -265,7 +271,6 @@ class MDBListRepositoryTest {
         )
         assertEquals(85.0, audienceOnly.ratings.audience)
         assertNull(audienceOnly.ratings.tomatoes)
-        assertFalse(audienceOnly.hasImdbRating)
         assertNull(repository.cachedRatingsForMeta(meta(), "tt1234567", "movie", detailSettings.copy(enabled = false)))
         assertNull(repository.cachedRatingsForMeta(meta("show"), "tt1234567", "show", detailSettings))
         coVerify(exactly = 1) { api.getMedia(any(), any(), any(), any(), any()) }
@@ -290,12 +295,15 @@ class MDBListRepositoryTest {
         return MDBListRepository(client, store, mockk<TmdbService>(), MdbListRatingsLoader(client, scope = backgroundScope))
     }
 
+    private suspend fun MDBListRepository.traktRating() =
+        getRatingsForMeta(meta(), "tt1234567", "movie")?.ratings?.trakt
+
     private fun meta(mediaType: String = "movie"): Meta = mockk {
         every { id } returns "tt1234567"
         every { apiType } returns mediaType
     }
 
-    private fun imdbResponse(value: Double) = Response.success(
-        MDBListMediaResponseDto(ratings = listOf(MDBListMediaRatingDto("imdb", value)))
+    private fun traktResponse(value: Double) = Response.success(
+        MDBListMediaResponseDto(ratings = listOf(MDBListMediaRatingDto("trakt", value)))
     )
 }

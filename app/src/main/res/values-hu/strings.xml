@@ -472,8 +472,6 @@
     <string name="licenses_attributions_mdblist_body">A Neovio az MDBListet használja az értékelésekhez, a megtekintési előzményekhez és a lejátszáskövetéshez. A Neovio nem áll kapcsolatban az MDBListtel, és az MDBList nem hagyta jóvá.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">A Neovio az IntroDB API-t használja a közösség által beküldött intró-, összefoglaló-, stáblista- és előzetes-időbélyegekhez, amelyeket az átugrási vezérlők használnak. A Neovio nem áll kapcsolatban az IntroDB-vel, és az IntroDB nem hagyta jóvá.</string>
-    <string name="licenses_attributions_imdb_title">IMDb nem kereskedelmi adatkészletek</string>
-    <string name="licenses_attributions_imdb_body">A Neovio az IMDb nem kereskedelmi adatkészleteit, beleértve a title.ratings.tsv.gz fájlt, az IMDb értékelésekhez és szavazatszámokhoz használja. Az információk az IMDb (https://www.imdb.com) jóvoltából származnak. Engedéllyel felhasználva. Az IMDb adatai személyes és nem kereskedelmi célokra használhatók az IMDb feltételei alapján.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Android lejátszó motorként használva. Licenc: Apache License, 2.0-s verzió.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -993,19 +991,6 @@
     <string name="sub_shadow_opacity">Árnyék átlátszatlansága</string>
     <string name="sub_shadow_size">Árnyék mérete</string>
     <string name="sub_reset_appearance">Megjelenés visszaállítása</string>
-    <string name="sub_advanced_section">Speciális felirat-megjelenítés</string>
-    <string name="sub_libass">A libass használata ASS/SSA feliratokhoz</string>
-    <string name="sub_libass_sub">Fejlett ASS/SSA megjelenítés (stílusok, pozicionálás, animációk)</string>
-    <string name="sub_libass_mode">Libass-renderelési mód</string>
-    <string name="sub_libass_render_scale">Feliratok renderelési felbontása</string>
-    <string name="sub_libass_render_scale_sub">Az alacsonyabb felbontás javítja a teljesítményt az erősen formázott (typesetting) feliratoknál, a képélesség rovására</string>
-    <string name="sub_libass_render_mode">ASS-renderelési mód</string>
-    <string name="sub_libass_render_mode_sub">Hogyan kerüljenek rá az ASS/SSA feliratok a videóra</string>
-    <string name="sub_libass_render_mode_tunneled_sub">A közvetlen hardveres (tunneled) lejátszás megkerüli a videóeffekt-feldolgozást, ezért a feliratok automatikusan külön rétegen jelennek meg.</string>
-    <string name="sub_libass_render_mode_video_effect">Videóeffekt</string>
-    <string name="sub_libass_render_mode_video_effect_sub">A feliratokat közvetlenül az egyes videóképkockákra rajzolja. Képkockapontos időzítés minden hardveren. A HDR-tartalom SDR-re tónusleképezve jelenik meg.</string>
-    <string name="sub_libass_render_mode_overlay">Külön réteg</string>
-    <string name="sub_libass_render_mode_overlay_sub">A feliratokat egy külön felületrétegen jeleníti meg. Megőrzi a HDR-kimenetet. Egyes eszközökön a feliratok időzítése nem feltétlenül tökéletesen pontos.</string>
     <string name="sub_org_none">Nincs (alapértelmezett sorrend)</string>
     <string name="sub_org_by_lang">Nyelv szerint</string>
     <string name="sub_org_by_addon">Kiegészítő szerint</string>
@@ -1352,8 +1337,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Az értékelések lekéréséhez a megadott API-kulcsot használja a csatlakoztatott fiók helyett. Töröld a kulcsot, ha ismét a fiókot szeretnéd használni.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Trakt értékelés megjelenítése</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">IMDb értékelés megjelenítése (és az alapértelmezett IMDb sor elrejtése, ha elérhető)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">TMDB értékelés megjelenítése</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2726,7 +2709,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt logó</string>
     <string name="cd_trakt_qr">Trakt aktivációs QR-kód</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Felfedezés megnyitása</string>
     <string name="cd_clear_search">Keresés törlése</string>
     <string name="cd_voice_search">Hangalapú keresés</string>

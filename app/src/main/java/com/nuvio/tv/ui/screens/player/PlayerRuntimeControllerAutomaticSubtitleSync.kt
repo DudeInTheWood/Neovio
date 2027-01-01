@@ -3,8 +3,6 @@ package com.nuvio.tv.ui.screens.player
 import android.os.SystemClock
 import android.util.Log
 import androidx.media3.common.C
-import androidx.media3.common.MimeTypes
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.extractor.ExtractorsFactory
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback
@@ -14,7 +12,6 @@ import com.nuvio.tv.ui.screens.player.autosync.AutoSyncAnalysisOutcome
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncCandidateScope
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncExtractorsFactory
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncFinalStatus
-import com.nuvio.tv.ui.screens.player.autosync.AutoSyncLibassSubtitles
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncPreferences
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncProgressiveProposal
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncProgressiveSession
@@ -103,7 +100,6 @@ internal fun PlayerRuntimeController.invalidateAutomaticSubtitleSyncPlayback() {
     autoSyncPlaybackGeneration++
     autoSyncUserIntentGeneration++
     activeMpvAutoSyncTrackId = null
-    activeLibassAutoSyncTrackId = null
     cancelAutomaticSubtitleSync()
 }
 
@@ -138,14 +134,6 @@ internal fun PlayerRuntimeController.maybeRunAutomaticSubtitleSync(
     }
 
     val player = _exoPlayer ?: return
-    val useLibass = requestedUseLibassByUser || activePlayerUsesLibass
-
-    // ASS/SSA stays on libass's own path so its styling is kept; the result is applied there.
-    if (useLibass && isLibassAddonSubtitle(selectedSubtitle)) {
-        runLibassAutomaticSubtitleSync(selectedSubtitle, candidateScope, forceAudio)
-        return
-    }
-
     if (!canAttachAddonSubtitleViaSidecar(selectedSubtitle)) {
         return
     }
@@ -265,7 +253,6 @@ internal fun PlayerRuntimeController.maybeRunAutomaticSubtitleSync(
                     url = proposal.subtitleUrl,
                     headers = proposal.subtitleHeaders,
                     rawBody = proposal.subtitleBody,
-                    useLibass = useLibass,
                     timeline = proposal.timeline,
                 )
             },
@@ -598,413 +585,6 @@ private fun PlayerRuntimeController.runMpvAutomaticSubtitleSync(
     }
 }
 
-internal fun PlayerRuntimeController.isLibassAddonSubtitle(subtitle: Subtitle): Boolean =
-    PlayerSubtitleUtils.mimeTypeFromUrl(subtitle.url) == MimeTypes.TEXT_SSA &&
-        _exoPlayer?.getAssHandlerCompat() != null
-
-private sealed class PreparedLibassCommit {
-    data class Ass(val subtitle: Subtitle, val retimedText: String) : PreparedLibassCommit()
-    data class SidecarFallback(val subtitle: Subtitle, val sidecar: PreparedAutoSyncSidecar) : PreparedLibassCommit()
-}
-
-/**
- * ExoPlayer path for ASS/SSA add-on subtitles drawn by libass.
- * Preserves ASS styles, signs and edit mapping without reloading the media source.
- * Cross-format fallbacks (SRT/VTT sidecar) are prepared completely off-thread before
- * disabling the active libass text track, keeping the working subtitle visible on failure.
- */
-private fun PlayerRuntimeController.runLibassAutomaticSubtitleSync(
-    selectedSubtitle: Subtitle,
-    candidateScope: AutoSyncCandidateScope,
-    forceAudio: Boolean,
-) {
-    automaticSubtitleSyncJob?.cancel()
-    val player = _exoPlayer ?: return
-
-    val runId = ++autoSyncRunIdCounter
-    val playbackGenAtStart = autoSyncPlaybackGeneration
-    val intentGenAtStart = autoSyncUserIntentGeneration
-    val sourceUrlAtStart = currentStreamUrl
-    val sourceHeadersAtStart = currentHeaders.toMap()
-    val selectedUrl = selectedSubtitle.url
-    val selectedHeaders = selectedSubtitle.headers.orEmpty()
-    val originalKey = AutoSyncSubtitleKey.of(selectedUrl, selectedHeaders)
-    fun Subtitle.isAss() = PlayerSubtitleUtils.mimeTypeFromUrl(url) == MimeTypes.TEXT_SSA
-    val candidatesAtStart = (_uiState.value.addonSubtitles + selectedSubtitle)
-        .distinctBy { it.toSubtitleKey() }
-    val candidateByKey = candidatesAtStart.associateBy { it.toSubtitleKey() }
-    val toleranceMs = AutoSyncPreferences.syncToleranceMs.value
-    val sharedCandidateDeadlineMs = SystemClock.elapsedRealtime() + SHARED_PROVIDER_GRACE_BUDGET_MS
-    val statusRun = AutoSyncSyncedSubtitle.start(selectedUrl)
-    val ui = AutoSyncRunUi(
-        controller = this,
-        selectedSubtitle = selectedSubtitle,
-        originalKey = originalKey,
-        candidateByKey = candidateByKey,
-        sourceUrl = sourceUrlAtStart,
-        audioFallback = null,
-        initialStatusRun = statusRun,
-    )
-
-    automaticSubtitleSyncJob = scope.launch {
-        var activeLibassTrackId = buildAddonSubtitleTrackId(selectedSubtitle)
-        activeLibassAutoSyncTrackId = activeLibassTrackId
-        var switchedToSidecar = false
-        lateinit var session: AutoSyncProgressiveSession<PreparedLibassCommit>
-
-        fun isOwnerValid(): Boolean =
-            autoSyncPlaybackGeneration == playbackGenAtStart &&
-                autoSyncUserIntentGeneration == intentGenAtStart &&
-                currentStreamUrl == sourceUrlAtStart &&
-                _exoPlayer === player &&
-                !isUsingMpvEngine() &&
-                _uiState.value.selectedAddonSubtitle?.toSubtitleKey() == session.expectedActiveKey
-
-        session = AutoSyncProgressiveSession(
-            runId = runId,
-            originalKey = originalKey,
-            syncToleranceMs = toleranceMs,
-            clockMs = { SystemClock.elapsedRealtime() },
-            delayFn = { ms -> delay(ms) },
-            isOwnerValid = ::isOwnerValid,
-            currentPlaybackPositionMs = { player.currentPosition.coerceAtLeast(0L) },
-            isPlaybackPaused = { !player.isPlaying },
-            prepare = { proposal ->
-                val chosen = ui.resolveSubtitle(proposal) ?: return@AutoSyncProgressiveSession null
-                if (chosen.isAss()) {
-                    val body = proposal.subtitleBody
-                        ?: downloadSubtitleBody(chosen.url, chosen.lang, chosen.headers)
-                    val retimed = withContext(AutomaticSubtitleSync.autoSyncDispatcher) {
-                        AutoSyncSubtitleTextRetimer.retime(
-                            body = SubtitleMojibakeSanitizer.sanitize(body).toString(),
-                            timeline = proposal.timeline,
-                        )
-                    } ?: return@AutoSyncProgressiveSession null
-                    PreparedLibassCommit.Ass(chosen, retimed)
-                } else {
-                    val preparedSidecar = prepareAutoSyncSidecar(
-                        sidecar = this@runLibassAutomaticSubtitleSync,
-                        url = proposal.subtitleUrl,
-                        headers = proposal.subtitleHeaders,
-                        rawBody = proposal.subtitleBody,
-                        useLibass = false,
-                        timeline = proposal.timeline,
-                    ) ?: return@AutoSyncProgressiveSession null
-                    PreparedLibassCommit.SidecarFallback(chosen, preparedSidecar)
-                }
-            },
-            commit = { _, prepared, expectedKey ->
-                if (!isOwnerValid()) return@AutoSyncProgressiveSession false
-                when (prepared) {
-                    is PreparedLibassCommit.Ass -> {
-                        val assHandler = player.getAssHandlerCompat()
-                            ?: return@AutoSyncProgressiveSession false
-                        val targetTrackId = buildAddonSubtitleTrackId(prepared.subtitle)
-                        val useExternalTrack = activeLibassExternalSubtitleKey != null
-                        if (switchedToSidecar) {
-                            if (canAttachAddonSubtitleViaLibass(prepared.subtitle)) {
-                                val committed = AutoSyncLibassSubtitles.apply(
-                                    assHandler = assHandler,
-                                    trackId = targetTrackId,
-                                    retimedText = prepared.retimedText,
-                                    preferExternalTrack = true,
-                                    shouldCommit = {
-                                        isOwnerValid() && activeSidecarSubtitleKey == expectedKey.url
-                                    },
-                                    onCommitted = {
-                                        cancelLibassAddonSubtitleLoad()
-                                        activeLibassExternalSubtitleKey = prepared.subtitle.url
-                                    },
-                                )
-                                if (!committed) return@AutoSyncProgressiveSession false
-                                if (!isOwnerValid()) {
-                                    // onCommitted cleared the load job, so a job here means a newer
-                                    // selection started its own load of this subtitle: keep it.
-                                    if (activeLibassExternalSubtitleKey == prepared.subtitle.url &&
-                                        libassAddonSubtitleJob == null
-                                    ) {
-                                        stopLibassAddonSubtitle()
-                                    }
-                                    return@AutoSyncProgressiveSession false
-                                }
-                                if (activeLibassExternalSubtitleKey != prepared.subtitle.url) {
-                                    return@AutoSyncProgressiveSession false
-                                }
-                                stopSidecarAddonSubtitle(
-                                    clearView = true,
-                                    clearAutoSync = false,
-                                    clearLibassExternalTrack = false,
-                                )
-                                invalidateLibassOverlay()
-                                activeLibassTrackId = targetTrackId
-                                activeLibassAutoSyncTrackId = targetTrackId
-                                switchedToSidecar = false
-                                true
-                            } else {
-                                // Cross-format sidecar -> ASS: only switch back if the ASS track is
-                                // already attached in ExoPlayer so we never force a media reload.
-                                AutoSyncLibassSubtitles.remember(assHandler, targetTrackId, prepared.retimedText)
-                                val overrideApplied = applyAddonSubtitleOverride(targetTrackId)
-                                if (!overrideApplied) {
-                                    Log.d(
-                                        PlayerRuntimeController.TAG,
-                                        "AUTO_SYNC_V2 libass skipping unattached ASS upgrade to avoid media reload",
-                                    )
-                                    return@AutoSyncProgressiveSession false
-                                }
-                                val committed = AutoSyncLibassSubtitles.apply(
-                                    assHandler = assHandler,
-                                    trackId = targetTrackId,
-                                    retimedText = prepared.retimedText,
-                                    shouldCommit = ::isOwnerValid,
-                                )
-                                if (!committed) return@AutoSyncProgressiveSession false
-                                if (!isOwnerValid()) {
-                                    // Cancelled right after the write: like the external-track
-                                    // branch, keep the sidecar and turn the ASS off again, unless a
-                                    // newer selection already replaced the sidecar.
-                                    if (_exoPlayer === player && activeSidecarSubtitleKey == expectedKey.url) {
-                                        player.trackSelectionParameters = player.trackSelectionParameters
-                                            .buildUpon()
-                                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                                            .build()
-                                    }
-                                    return@AutoSyncProgressiveSession false
-                                }
-                                stopSidecarAddonSubtitle(clearView = true, clearAutoSync = false)
-                                invalidateLibassOverlay()
-                                activeLibassTrackId = targetTrackId
-                                activeLibassAutoSyncTrackId = targetTrackId
-                                switchedToSidecar = false
-                                true
-                            }
-                        } else if (useExternalTrack) {
-                            // Cancel any in-flight raw external ASS download inside the AssHandler
-                            // monitor only once the retimed track commits, so a failed or rejected
-                            // commit never discards the original load.
-                            val committed = AutoSyncLibassSubtitles.apply(
-                                assHandler = assHandler,
-                                trackId = targetTrackId,
-                                retimedText = prepared.retimedText,
-                                preferExternalTrack = true,
-                                shouldCommit = {
-                                    isOwnerValid() && activeLibassExternalSubtitleKey != null
-                                },
-                                onCommitted = {
-                                    cancelLibassAddonSubtitleLoad()
-                                    activeLibassExternalSubtitleKey = prepared.subtitle.url
-                                },
-                            )
-                            if (!committed) return@AutoSyncProgressiveSession false
-                            if (!isOwnerValid()) {
-                                val selected = _uiState.value.selectedAddonSubtitle
-                                if (activeLibassExternalSubtitleKey == prepared.subtitle.url &&
-                                    libassAddonSubtitleJob == null &&
-                                    selected?.url != prepared.subtitle.url
-                                ) {
-                                    stopLibassAddonSubtitle()
-                                    if (selected != null && canAttachAddonSubtitleViaLibass(selected)) {
-                                        startLibassAddonSubtitle(selected)
-                                    }
-                                }
-                                return@AutoSyncProgressiveSession false
-                            }
-                            if (activeLibassExternalSubtitleKey != prepared.subtitle.url) {
-                                return@AutoSyncProgressiveSession false
-                            }
-                            invalidateLibassOverlay()
-                            activeLibassTrackId = targetTrackId
-                            activeLibassAutoSyncTrackId = targetTrackId
-                            true
-                        } else if (targetTrackId == activeLibassTrackId) {
-                            val committed = AutoSyncLibassSubtitles.apply(
-                                assHandler = assHandler,
-                                trackId = targetTrackId,
-                                retimedText = prepared.retimedText,
-                                preRegister = true,
-                                shouldCommit = ::isOwnerValid,
-                            )
-                            if (!committed) return@AutoSyncProgressiveSession false
-                            // A cancel can land right after the write. The copy stays on screen,
-                            // but the run must not report it: onApplied would reset the delay or
-                            // the selection that cancelled it.
-                            if (!isOwnerValid()) return@AutoSyncProgressiveSession false
-                            invalidateLibassOverlay()
-                            activeLibassAutoSyncTrackId = targetTrackId
-                            true
-                        } else {
-                            // Pre-register retimed copy so plain loading cannot overwrite it.
-                            AutoSyncLibassSubtitles.remember(assHandler, targetTrackId, prepared.retimedText)
-                            if (applyAddonSubtitleOverride(targetTrackId)) {
-                                val committed = AutoSyncLibassSubtitles.apply(
-                                    assHandler = assHandler,
-                                    trackId = targetTrackId,
-                                    retimedText = prepared.retimedText,
-                                    shouldCommit = ::isOwnerValid,
-                                )
-                                if (!committed || !isOwnerValid()) return@AutoSyncProgressiveSession false
-                                invalidateLibassOverlay()
-                                activeLibassTrackId = targetTrackId
-                                activeLibassAutoSyncTrackId = targetTrackId
-                            } else {
-                                // Replace the active libass track buffer in-place so ASS styles
-                                // remain intact without reloading ExoPlayer's MediaSource.
-                                val committed = AutoSyncLibassSubtitles.apply(
-                                    assHandler = assHandler,
-                                    trackId = activeLibassTrackId,
-                                    retimedText = prepared.retimedText,
-                                    preRegister = true,
-                                    shouldCommit = ::isOwnerValid,
-                                )
-                                if (!committed || !isOwnerValid()) return@AutoSyncProgressiveSession false
-                                invalidateLibassOverlay()
-                                activeLibassAutoSyncTrackId = activeLibassTrackId
-                            }
-                            true
-                        }
-                    }
-
-                    is PreparedLibassCommit.SidecarFallback -> {
-                        if (switchedToSidecar) {
-                            val expectedGen = currentSidecarGenerationFor(expectedKey.url)
-                            commitAutoSyncSidecar(
-                                sidecar = this@runLibassAutomaticSubtitleSync,
-                                expectedCurrentUrl = expectedKey.url,
-                                expectedGeneration = expectedGen,
-                                prepared = prepared.sidecar,
-                            )
-                        } else {
-                            // Prepare is already done; commit sidecar first and then mute libass
-                            // (both external tracks and Media3 text tracks) without clearing
-                            // AutoSync state or wiping playback.
-                            val startedSidecar = startPreparedSidecarSubtitle(
-                                newUrl = prepared.sidecar.url,
-                                cues = prepared.sidecar.retimedCues,
-                                originalCues = prepared.sidecar.originalCues,
-                            )
-                            if (!startedSidecar) return@AutoSyncProgressiveSession false
-                            stopLibassAddonSubtitle()
-                            player.trackSelectionParameters = player.trackSelectionParameters
-                                .buildUpon()
-                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                                .build()
-                            pendingAddonSubtitleLanguage = null
-                            pendingAddonSubtitleTrackId = null
-                            pendingAudioSelectionAfterSubtitleRefresh = null
-                            switchedToSidecar = true
-                            true
-                        }
-                    }
-                }
-            },
-            onApplied = { proposal, keptOriginal -> ui.onApplied(proposal, keptOriginal) },
-        )
-        session.start(this)
-
-        try {
-            Log.d(
-                PlayerRuntimeController.TAG,
-                "AUTO_SYNC_V2 libass start run=$runId scope=${candidateScope.name} " +
-                    "lang=${selectedSubtitle.lang} candidates=${candidatesAtStart.size}",
-            )
-            var analysisOutcome: AutoSyncAnalysisOutcome? = null
-            var startupSearch = candidateScope == AutoSyncCandidateScope.STARTUP_SEARCH
-            suspend fun search(ass: Boolean) = AutomaticSubtitleSync.findTimelineRetime(
-                sourceKey = sourceUrlAtStart,
-                episode = playingSubtitleEpisode(),
-                sourceHeaders = sourceHeadersAtStart,
-                selectedSubtitleUrl = selectedUrl,
-                selectedSubtitleHeaders = selectedHeaders,
-                preferredLanguage = selectedSubtitle.lang,
-                alternativeSubtitles = if (startupSearch) {
-                    candidatesAtStart.filter { it.isAss() == ass }.map { it.toAutoSyncCandidate() }
-                } else {
-                    emptyList()
-                },
-                alternativeSubtitlesProvider = if (startupSearch) {
-                    {
-                        _uiState.value.addonSubtitles
-                            .filter { it.isAss() == ass }
-                            .map { it.toAutoSyncCandidate() }
-                    }
-                } else {
-                    null
-                },
-                alternativesLoading = { _uiState.value.isLoadingAddonSubtitles },
-                onAnalysisOutcome = { outcome -> analysisOutcome = outcome },
-                runId = runId,
-                onProposal = session::offer,
-                cacheOnReturn = false,
-                sharedCandidateDeadlineMs = sharedCandidateDeadlineMs,
-            )
-
-            var resolved = if (forceAudio) null else search(ass = true)
-            if (
-                resolved == null &&
-                !forceAudio &&
-                session.currentApplied == null &&
-                isOwnerValid() &&
-                candidateScope.searchAfterSelectedFailed(analysisOutcome)
-            ) {
-                Log.d(
-                    PlayerRuntimeController.TAG,
-                    "AUTO_SYNC_V2 libass restored subtitle did not fit (outcome=$analysisOutcome), searching alternatives",
-                )
-                startupSearch = true
-                resolved = search(ass = true)
-            }
-            // No verified full-length ASS/SSA fit: try other formats reusing the shared deadline.
-            if (
-                (resolved == null || resolved.partial) &&
-                !forceAudio &&
-                startupSearch &&
-                isOwnerValid() &&
-                analysisOutcome != AutoSyncAnalysisOutcome.NO_SUBTITLE_TRACKS &&
-                analysisOutcome != AutoSyncAnalysisOutcome.NO_USABLE_REFERENCE &&
-                _uiState.value.addonSubtitles.any { !it.isAss() }
-            ) {
-                search(ass = false)
-            }
-
-            val summary = session.finishAndDrain(
-                finalProposal = null,
-                terminalOutcome = analysisOutcome,
-            )
-            if (!summary.ownerStillValid || !isOwnerValid()) return@launch
-
-            val finalApplied = summary.applied
-            if (finalApplied == null) {
-                Log.d(PlayerRuntimeController.TAG, "AUTO_SYNC_V2 libass no match outcome=$analysisOutcome")
-                ui.markStatusIfChanged(selectedUrl, summary.finalStatus.toAutoSyncState())
-                return@launch
-            }
-
-            ui.onFinished(finalApplied, summary.finalStatus.toAutoSyncState())
-            Log.d(
-                PlayerRuntimeController.TAG,
-                "AUTO_SYNC_V2 libass finish run=$runId status=${summary.finalStatus} " +
-                    "switches=${summary.metrics.switchCount} failed=${summary.metrics.failedUpgrades}",
-            )
-        } catch (cancel: CancellationException) {
-            session.cancel()
-            throw cancel
-        } catch (error: Throwable) {
-            session.cancel()
-            Log.w(PlayerRuntimeController.TAG, "AUTO_SYNC_V2 libass failed: ${error.message}")
-            val applied = session.currentApplied
-            if (isOwnerValid()) {
-                if (applied == null) {
-                    ui.markStatusIfChanged(selectedUrl, AutoSyncState.FAILED)
-                } else if (applied.partial) {
-                    ui.markStatusIfChanged(applied.subtitleUrl, AutoSyncState.PARTIAL)
-                }
-            }
-        }
-    }.also { job ->
-        job.invokeOnCompletion { ui.endActiveInProgress() }
-    }
-}
-
 /**
  * Writes [subtitle] with the AutoSync timeline applied next to the plain mpv subtitle cache, and
  * returns its path, or null when its format cannot be retimed. Always retimes from the original
@@ -1039,7 +619,7 @@ private suspend fun PlayerRuntimeController.writeMpvAutoSyncedSubtitle(
 }
 
 /**
- * Bookkeeping shared by the sidecar, mpv and libass paths: finding the add-on subtitle a
+ * Bookkeeping shared by the sidecar and mpv paths: finding the add-on subtitle a
  * proposal names, deduplicated status marks, and the UI update once a switch is on screen.
  */
 private class AutoSyncRunUi(

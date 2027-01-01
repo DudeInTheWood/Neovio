@@ -32,7 +32,6 @@ class MetaPreviewEnricherTest {
         apiKey = "test-key",
         showOnHero = true,
         showTrakt = false,
-        showImdb = false,
         showTmdb = false,
         showLetterboxd = false,
         showTomatoes = false,

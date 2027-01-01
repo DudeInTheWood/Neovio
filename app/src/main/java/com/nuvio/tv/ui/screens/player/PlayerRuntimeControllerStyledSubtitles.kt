@@ -23,6 +23,5 @@ private fun PlayerRuntimeController.canStyleExoSubtitles(): Boolean =
     _uiState.value.subtitleStyle.usesStyledRenderer &&
         !PlayerSubtitleUtils.isAssOrSsaSelected(
             tracks = _exoPlayer?.currentTracks,
-            sidecarKey = activeSidecarSubtitleKey,
-            hasExternalLibassTrack = activeLibassExternalSubtitleKey != null
+            sidecarKey = activeSidecarSubtitleKey
         )

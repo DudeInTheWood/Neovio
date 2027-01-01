@@ -372,8 +372,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio përdor MDBList për vlerësime dhe të dhëna nga ofrues të jashtëm të pikëve. Neovio nuk është i lidhur me dhe as i mbështetur nga MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio përdor API-në IntroDB për kohëshënuesit e hyrjes, përmbledhjes, krediteve dhe pamjes paraprake të ofruara nga komuniteti, të cilët përdoren nga kontrollet e kapërcimit. Neovio nuk është i lidhur me dhe as i mbështetur nga IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio përdor IMDb Non-Commercial Datasets, përfshirë title.ratings.tsv.gz, për vlerësimet IMDb dhe numrin e votave. Informacioni ofrohet me mirësjellje nga IMDb (https://www.imdb.com). Përdoret me leje. Të dhënat e IMDb janë për përdorim personal dhe jokomercial sipas kushteve të IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Përdoret si motor riprodhimi në Android. Licencuar sipas Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -741,10 +739,6 @@
     <string name="sub_outline">Konturi</string>
     <string name="sub_outline_sub">Shto kontur rreth tekstit të titrave për dukshmëri më të mirë</string>
     <string name="sub_outline_color">Ngjyra e konturit</string>
-    <string name="sub_advanced_section">Renderim i avancuar i titrave</string>
-    <string name="sub_libass">Përdor libass për titrat ASS/SSA</string>
-    <string name="sub_libass_sub">Eksperimentale: renderim i avancuar ASS/SSA (stile, pozicionim, animacione)</string>
-    <string name="sub_libass_mode">Modaliteti i renderimit Libass</string>
     <string name="sub_org_none">Asnjë (renditja e parazgjedhur)</string>
     <string name="sub_org_by_lang">Sipas gjuhës</string>
     <string name="sub_org_by_addon">Sipas shtesës</string>
@@ -966,8 +960,6 @@
     <string name="mdblist_api_key_subtitle">Kërkohet për të marrë vlerësime nga MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Shfaq pikët e Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Shfaq pikët IMDb (dhe fshih rreshtin e parazgjedhur IMDb kur është i disponueshëm)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Shfaq pikët TMDB</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2101,7 +2093,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logoja e Trakt</string>
     <string name="cd_trakt_qr">QR-ja e aktivizimit Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Hap Zbulo</string>
     <string name="cd_clear_search">Pastro kërkimin</string>
     <string name="cd_voice_search">Kërkimi me zë</string>

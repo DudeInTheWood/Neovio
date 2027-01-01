@@ -476,8 +476,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio koristi MDBList za ocene i podatke eksternih provajdera rezulata. Neovio nije povezan niti podržan od strane MDBList-a.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio koristi IntroDB API za vremenske oznake uvodnih špica, rezimea, odjavnih špica i pregleda koje obezbeđuje zajednica, a koje se koriste za preskakanje. Neovio nije povezan niti podržan od strane IntroDB-a.</string>
-    <string name="licenses_attributions_imdb_title">IMDb nekomercijalni skupovi podataka</string>
-    <string name="licenses_attributions_imdb_body">Neovio koristi IMDb nekomercijalne skupove podataka, uključujući title.ratings.tsv.gz, za IMDb ocene i broj glasova. Podaci ljubaznošću IMDb-a (https://www.imdb.com). Korišćeno uz dozvolu. IMDb podaci su za ličnu i nekomercijalnu upotrebu pod IMDb uslovima.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Koristi se kao Android mehanizam za reprodukciju. Licencirano pod Apache licencom, verzija 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -994,19 +992,6 @@
     <string name="sub_shadow_opacity">Prozirnost senke</string>
     <string name="sub_shadow_size">Veličina senke</string>
     <string name="sub_reset_appearance">Vrati izgled na podrazumevano</string>
-    <string name="sub_advanced_section">Napredno rendersanje titlova</string>
-    <string name="sub_libass">Koristi libass za ASS/SSA titlove</string>
-    <string name="sub_libass_sub">Eksperimentalno: napredno ASS/SSA rendersanje (stilovi, pozicioniranje, animacije)</string>
-    <string name="sub_libass_mode">Libass režim rendersanja</string>
-    <string name="sub_libass_render_scale">Rezolucija iscrtavanja titlova</string>
-    <string name="sub_libass_render_scale_sub">Niža rezolucija poboljšava performanse kod zahtevnog tipografskog sadržaja, nauštrb oštrine</string>
-    <string name="sub_libass_render_mode">Režim iscrtavanja ASS titlova</string>
-    <string name="sub_libass_render_mode_sub">Kako se ASS/SSA titlovi iscrtavaju na videu</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Tunelovana reprodukcija zaobilazi obradu video efekata. Automatski se koristi sloj preko videa.</string>
-    <string name="sub_libass_render_mode_video_effect">Video efekat</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Iscrtava titlove direktno na svaki video frejm. Precizno vreme na svakom hardveru. HDR sadržaj se mapira u SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Sloj preko videa</string>
-    <string name="sub_libass_render_mode_overlay_sub">Iscrtava titlove na posebnom sloju. Čuva HDR izlaz. Vreme prikaza titlova možda neće biti savršeno precizno na nekim uređajima.</string>
     <string name="sub_org_none">Ništa (podrazumevani redosled)</string>
     <string name="sub_org_by_lang">Po jeziku</string>
     <string name="sub_org_by_addon">Po dodatku</string>
@@ -1353,8 +1338,6 @@
     <string name="mdblist_ratings_key_override_subtitle">API ključ ima prednost nad povezanim nalogom za ocene. Obrišite ga da biste ponovo koristili povezani nalog.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Prikaži Trakt rezultat</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Prikaži IMDb rezultat (i sakrij podrazumevanu IMDb liniju kada je dostupno)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Prikaži TMDB rezultat</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2726,7 +2709,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt logotip</string>
     <string name="cd_trakt_qr">QR kod za Trakt aktivaciju</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Otvori sekciju Otkrijte</string>
     <string name="cd_clear_search">Očisti pretragu</string>
     <string name="cd_voice_search">Glasovna pretraga</string>

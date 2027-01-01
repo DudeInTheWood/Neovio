@@ -313,10 +313,6 @@
     <string name="sub_outline">आउटलाइन</string>
     <string name="sub_outline_sub">बेहतर दृश्यता के लिए सबटाइटल टेक्स्ट के चारों ओर आउटलाइन जोड़ें</string>
     <string name="sub_outline_color">आउटलाइन रंग</string>
-    <string name="sub_advanced_section">एडवांस्ड सबटाइटल रेंडरिंग</string>
-    <string name="sub_libass">ASS/SSA सबटाइटल के लिए libass उपयोग करें</string>
-    <string name="sub_libass_sub">प्रायोगिक: उन्नत ASS/SSA रेंडरिंग (स्टाइल, पोज़िशनिंग, एनीमेशन)</string>
-    <string name="sub_libass_mode">Libass रेंडर मोड</string>
     <string name="sub_org_none">कोई नहीं (डिफ़ॉल्ट क्रम)</string>
     <string name="sub_org_by_lang">भाषा के अनुसार</string>
     <string name="sub_org_by_addon">ऐडऑन के अनुसार</string>
@@ -461,8 +457,6 @@
     <string name="mdblist_api_key_subtitle">MDBList से रेटिंग प्राप्त करने के लिए आवश्यक</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Trakt स्कोर दिखाएँ</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">IMDb स्कोर दिखाएँ (उपलब्ध होने पर डिफ़ॉल्ट IMDb लाइन छुपाएँ)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">TMDB स्कोर दिखाएँ</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>

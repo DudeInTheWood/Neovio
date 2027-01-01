@@ -83,7 +83,7 @@ import com.nuvio.tv.domain.model.Video
 import com.nuvio.tv.domain.model.NextToWatch
 import com.nuvio.tv.domain.model.isSeriesWithWatchableEpisodes
 import com.nuvio.tv.domain.model.isWatchedAsOneItem
-import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
+import com.nuvio.tv.ui.components.RatingStarLabel
 import com.nuvio.tv.ui.components.MDBListRatingsRow
 import com.nuvio.tv.ui.components.SynopsisDescription
 import com.nuvio.tv.ui.components.artwork.artworkContainerColor
@@ -731,15 +731,10 @@ private fun MetaInfoRow(
             formatYearRange(meta.releaseInfo)
         }
     }
-    val imdbRating = if (hideImdbRating) null else meta.imdbRating
+    val imdbRating = if (hideImdbRating || tmdbRating != null) null else meta.imdbRating
     val reserveImdbRatingHeight = meta.imdbRating != null
     val shouldShowImdbRating = imdbRating != null
     val shouldShowTmdbRating = tmdbRating != null
-    val tmdbModel = remember(context) {
-        ImageRequest.Builder(context)
-            .data(com.nuvio.tv.R.raw.mdblist_tmdb)
-            .build()
-    }
     val ageRatingBadge = remember(meta.ageRating) {
         meta.ageRating?.trim()?.takeIf { it.isNotBlank() }
     }
@@ -813,8 +808,7 @@ private fun MetaInfoRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
                 ) {
-                    ImdbRatingSourceLabel(
-                        logoModifier = Modifier.size(30.dp),
+                    RatingStarLabel(
                         textStyle = MaterialTheme.typography.labelLarge,
                         textColor = NuvioTheme.extendedColors.textSecondary
                     )
@@ -832,11 +826,10 @@ private fun MetaInfoRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
                 ) {
-                    AsyncImage(
-                        model = tmdbModel,
-                        contentDescription = null,
-                        modifier = Modifier.size(NuvioTheme.spacing.xl),
-                        contentScale = ContentScale.Fit
+                    Text(
+                        text = "TMDB",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = NuvioTheme.extendedColors.textTertiary
                     )
                     val ratingText = remember(rating) { (rating * 10).toInt().toString() }
                     Text(
