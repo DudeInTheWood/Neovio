@@ -20,7 +20,7 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 
 ### Removed
 
-- The Nuvio donation page and privacy policy link in **About**. NuvioTV is credited there and under **Licenses & Attributions**.
+- The Nuvio donation page and privacy policy link in **About**. NuvioTV is credited there and under **Licenses & Attribution**.
 
 ### Improved
 
