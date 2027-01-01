@@ -3,6 +3,7 @@ package com.nuvio.tv.data.mapper
 import com.nuvio.tv.data.remote.dto.MetaResponseDto
 import com.squareup.moshi.Moshi
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MetaMapperTest {
@@ -49,6 +50,28 @@ class MetaMapperTest {
         )
 
         assertEquals("PG-13", result.ageRating)
+    }
+
+    @Test
+    fun `addon ratings are dropped while the imdb id is kept`() {
+        val result = parse(
+            """
+            {
+              "meta": {
+                "id": "tt0903747",
+                "type": "series",
+                "name": "Show",
+                "imdb_id": "tt0903747",
+                "imdbRating": "9.5",
+                "videos": [{ "id": "tt0903747:1:1", "season": 1, "episode": 1, "rating": "9.0" }]
+              }
+            }
+            """.trimIndent()
+        )
+
+        assertNull(result.imdbRating)
+        assertNull(result.videos.single().rating)
+        assertEquals("tt0903747", result.imdbId)
     }
 
     @Test

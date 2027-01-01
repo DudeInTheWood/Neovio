@@ -329,7 +329,6 @@ Advanced settings should continue to use the existing `SettingsScreen` rail.
 | Subtitle size | Show | Show | Accessibility. |
 | Subtitle vertical offset | Hide | Show | Advanced style. |
 | Subtitle colors, outline, bold | Hide | Show | Advanced style. |
-| libass and render type | Hide | Show | Advanced renderer behavior. |
 | P2P enable consent | Show when needed | Show | Essential must not surprise users with torrents. |
 | P2P stats visibility | Hide | Show | Advanced diagnostics. |
 | TMDB settings | Hide | Show | Keep defaults in Essential. |
@@ -469,8 +468,6 @@ Hide in Essential:
 - Subtitle colors.
 - Subtitle bold.
 - Subtitle outline controls.
-- libass.
-- libass render type.
 - Secondary audio language.
 - Decoder priority.
 - Skip silence.

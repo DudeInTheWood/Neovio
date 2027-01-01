@@ -52,8 +52,6 @@ import com.nuvio.tv.domain.model.Video
 fun EpisodeRatingsSection(
     episodes: List<Video>,
     ratings: Map<Pair<Int, Int>, Double>,
-    isLoading: Boolean,
-    error: String?,
     modifier: Modifier = Modifier,
     title: String = "Ratings",
     upFocusRequester: FocusRequester? = null,
@@ -136,22 +134,6 @@ fun EpisodeRatingsSection(
         }
 
         when {
-            isLoading -> {
-                Text(
-                    text = stringResource(R.string.ratings_loading),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.md)
-                )
-            }
-            error != null -> {
-                Text(
-                    text = error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = NuvioTheme.colors.TextSecondary,
-                    modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.md)
-                )
-            }
             seasonNumbers.isEmpty() -> {
                 Text(
                     text = stringResource(R.string.ratings_unavailable),

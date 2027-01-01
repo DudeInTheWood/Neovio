@@ -545,7 +545,7 @@ class HomeProfileSwitchIsolationTest {
             mockk(relaxed = true), episodeShuffleStore, EpisodeShuffle(), mockk(relaxed = true), layoutPrefs,
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), traktPrefs,
             mockk<AuthSessionNoticeDataStore>(relaxed = true) { every { pendingNotice } returns MutableStateFlow(null) },
-            mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
+            mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
             WatchedSeriesStateHolder(inMemoryStoreFactory(), watchedSeriesProfileManager), cwEnrichmentCache, profileManager,
             mockk(relaxed = true),
             mockk<SimklSyncRepository>(relaxed = true) { every { state } returns MutableStateFlow(SimklSyncState()) },

@@ -700,7 +700,7 @@ class HomeStartupReviewFixesTest {
                 val id = arg<String>(1)
                 if (requested.add(id) && requested.size == items.size) allRequested.complete(Unit)
                 if (id != "tt1" && !answerEveryItem.get()) awaitCancellation()
-                MDBListRatingsResult(MDBListRatings(imdb = 7.9), hasImdbRating = true)
+                MDBListRatingsResult(MDBListRatings(tmdb = 7.9))
             }
         }
         val row = testRow("addon1", "cat1", items = items)
@@ -717,14 +717,14 @@ class HomeStartupReviewFixesTest {
         val otherBatch = Any()
         viewModel.mdbBatchInFlightOwners["tt1"] = otherBatch
         batch.cancelAndJoin()
-        assertEquals(mapOf("tt1" to 7.9, "tt2" to null), viewModel.mdbImdbRatings("tt1", "tt2"))
+        assertEquals(mapOf("tt1" to 7.9, "tt2" to null), viewModel.mdbTmdbRatings("tt1", "tt2"))
         assertTrue(viewModel.mdbBatchInFlightOwners["tt1"] === otherBatch)
 
         // The cancelled batch released its unfinished items, so the next batch requests and applies all of them.
         answerEveryItem.set(true)
         viewModel.batchFetchRatingsForItems(items.drop(1))
         val ids = items.map { it.id }.toTypedArray()
-        assertEquals(ids.associateWith { 7.9 }, viewModel.mdbImdbRatings(*ids))
+        assertEquals(ids.associateWith { 7.9 }, viewModel.mdbTmdbRatings(*ids))
     }
 
     @Test
@@ -734,7 +734,7 @@ class HomeStartupReviewFixesTest {
             every { isAvailable(any()) } returns true
             coEvery { getRatingsForMeta(any(), any(), any()) } coAnswers {
                 requestedIds += arg<String>(1)
-                MDBListRatingsResult(MDBListRatings(imdb = 8.0), hasImdbRating = true)
+                MDBListRatingsResult(MDBListRatings(tmdb = 8.0))
             }
         }
         val rows = (1..3).map { i -> testRow("addon1", "cat$i", items = listOf(testItem("tt${i}00"))) }
@@ -962,9 +962,9 @@ class HomeStartupReviewFixesTest {
     private fun HomeViewModel.movieWatchedBadges(vararg ids: String) =
         ids.associateWith { _uiState.value.movieWatchedStatus[homeItemStatusKey(it, "movie")] }
 
-    private fun HomeViewModel.mdbImdbRatings(vararg ids: String): Map<String, Double?> {
+    private fun HomeViewModel.mdbTmdbRatings(vararg ids: String): Map<String, Double?> {
         val items = _uiState.value.catalogRows.single().items.associateBy { it.id }
-        return ids.associateWith { items.getValue(it).mdbListRatings?.imdb }
+        return ids.associateWith { items.getValue(it).mdbListRatings?.tmdb }
     }
 
     private fun testItem(id: String): MetaPreview = MetaPreview(
@@ -1122,7 +1122,6 @@ class HomeStartupReviewFixesTest {
             tmdbService = mockk(relaxed = true),
             tmdbMetadataService = mockk(relaxed = true),
             mdbListRepository = mdbListRepository,
-            imdbEpisodeRatingsRepository = mockk(relaxed = true),
             trailerService = mockk(relaxed = true),
             watchedSeriesStateHolder = resolvedWatchedSeriesHolder,
             cwEnrichmentCache = cwEnrichmentCache,

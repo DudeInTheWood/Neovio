@@ -459,8 +459,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio, puanlar, izleme geçmişi ve oynatma takibi için MDBList\'i kullanır. Neovio MDBList ile bağlantılı veya onaylanmış değildir.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio, atlatma kontrolleri için topluluk tarafından sağlanan intro, özet, jenerik ve önizleme zaman damgaları için IntroDB API\'sini kullanır. Neovio IntroDB ile bağlantılı veya onaylanmış değildir.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio, IMDb Non-Commercial Datasets (title.ratings.tsv.gz dahil) kullanarak IMDb puanları ve oy sayılarını gösterir. Bilgiler IMDb\'nin izniyle sunulmaktadır (https://www.imdb.com). IMDb verileri yalnızca kişisel ve ticari olmayan kullanım içindir.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Android oynatma motoru olarak kullanılır. Apache License, Version 2.0 altında lisanslanmıştır.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -937,7 +935,6 @@
     <string name="sub_hdr_brightness">HDR Parlaklığı</string>
     <string name="sub_hdr_dim_player_controls">HDR\'de oynatıcı kontrollerini kıs</string>
     <string name="sub_hdr_dim_player_controls_sub">HDR ve Dolby Vision videolarda gösterilen oynatıcı kontrollerine ve menülerine de HDR parlaklığını uygula</string>
-    <string name="sub_advanced_section">Gelişmiş Altyazı Oluşturma</string>
     <string name="sub_appearance">Altyazı Görünümü</string>
     <string name="sub_appearance_desc">Yazı tipi, renkler, arka plan ve gölge</string>
     <string name="sub_appearance_hint">Metin altyazılarına uygulanır. Stilli ASS ve resim altyazıları özgün görünümlerini korur.</string>
@@ -960,18 +957,6 @@
     <string name="sub_shadow_opacity">Gölge Opaklığı</string>
     <string name="sub_shadow_size">Gölge Boyutu</string>
     <string name="sub_reset_appearance">Görünümü Sıfırla</string>
-    <string name="sub_libass">ASS/SSA altyazıları için libass kullan</string>
-    <string name="sub_libass_sub">Gelişmiş ASS/SSA işleme (stiller, konumlandırma, animasyonlar)</string>
-    <string name="sub_libass_mode">Libass Görüntüleme Modu</string>
-    <string name="sub_libass_render_scale">Altyazı İşleme Çözünürlüğü</string>
-    <string name="sub_libass_render_scale_sub">Düşük çözünürlük, yoğun altyazı düzenlerinde akıcılığı artırır; keskinlik azalır</string>
-    <string name="sub_libass_render_mode">ASS İşleme Modu</string>
-    <string name="sub_libass_render_mode_sub">ASS/SSA altyazılarının videoya nasıl çizileceği</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Tünelli oynatma video efektleri hattını atlar. Üst katman kendiliğinden kullanılır.</string>
-    <string name="sub_libass_render_mode_video_effect">Video Efekti</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Altyazıyı doğrudan her video karesine çizer. Zamanlama her donanımda kareyle birebir gider. HDR içerik SDR\'ye ton eşlenir.</string>
-    <string name="sub_libass_render_mode_overlay">Üst Katman</string>
-    <string name="sub_libass_render_mode_overlay_sub">Altyazıyı ayrı bir yüzey katmanında çizer. HDR çıkışı korunur. Bazı cihazlarda zamanlama tam isabetli olmayabilir.</string>
     <string name="sub_org_none">Hiçbiri (varsayılan sıra)</string>
     <string name="sub_org_by_lang">Dile göre</string>
     <string name="sub_org_by_addon">Eklentiye göre</string>
@@ -1303,8 +1288,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Girilen API anahtarı, derecelendirmeler için bağlı hesabınızın yerine geçer. Bağlı hesabı tekrar kullanmak için anahtarı temizleyin.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Trakt puanını göster</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">IMDb puanını göster</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">TMDB puanını göster</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2891,7 +2874,6 @@
     <string name="cd_trakt_qr">Trakt etkinleştirme QR kodu</string>
     <string name="cd_simkl_qr">Simkl etkinleştirme QR kodu</string>
     <string name="cd_simkl_logo">Simkl logosu</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Keşfeti aç</string>
     <string name="cd_clear_search">Aramayı temizle</string>
     <string name="cd_voice_search">Sesli arama</string>

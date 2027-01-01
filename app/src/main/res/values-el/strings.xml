@@ -438,8 +438,6 @@
   <string name="licenses_attributions_mdblist_body">Το Neovio χρησιμοποιεί το MDBList για βαθμολογίες και δεδομένα εξωτερικών παρόχων βαθμολογίας. Το Neovio δεν συνδέεται ούτε υποστηρίζεται από το MDBList.</string>
   <string name="licenses_attributions_introdb_title">IntroDB</string>
   <string name="licenses_attributions_introdb_body">Το Neovio χρησιμοποιεί το API του IntroDB για χρονικές σημάνσεις εισαγωγής, περίληψης, τίτλων και προεπισκόπησης από την κοινότητα, που χρησιμοποιούνται από τα στοιχεία παράλειψης. Το Neovio δεν συνδέεται ούτε υποστηρίζεται από το IntroDB.</string>
-  <string name="licenses_attributions_imdb_title">IMDb – Σύνολα δεδομένων μη εμπορικής χρήσης</string>
-  <string name="licenses_attributions_imdb_body">Το Neovio χρησιμοποιεί τα μη εμπορικά σύνολα δεδομένων IMDb, συμπεριλαμβανομένου του title.ratings.tsv.gz, για βαθμολογίες και αριθμό ψήφων IMDb. Πληροφορίες με την ευγένεια του IMDb (https://www.imdb.com). Χρησιμοποιούνται με άδεια. Τα δεδομένα IMDb προορίζονται για προσωπική και μη εμπορική χρήση σύμφωνα με τους όρους του IMDb.</string>
   <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
   <string name="licenses_attributions_exoplayer_body">Χρησιμοποιείται ως μηχανή αναπαραγωγής Android. Διατίθεται υπό την άδεια Apache, έκδοση 2.0.</string>
   <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -843,19 +841,6 @@
   <string name="sub_shadow_opacity">Αδιαφάνεια σκιάς</string>
   <string name="sub_shadow_size">Μέγεθος σκιάς</string>
   <string name="sub_reset_appearance">Επαναφορά εμφάνισης</string>
-  <string name="sub_advanced_section">Προχωρημένη απόδοση υποτίτλων</string>
-  <string name="sub_libass">Χρήση libass για υποτίτλους ASS/SSA</string>
-  <string name="sub_libass_sub">Προχωρημένη απόδοση ASS/SSA (στυλ, τοποθέτηση, κινούμενα σχέδια)</string>
-  <string name="sub_libass_mode">Λειτουργία απόδοσης Libass</string>
-  <string name="sub_libass_render_scale">Ανάλυση απόδοσης υποτίτλων</string>
-  <string name="sub_libass_render_scale_sub">Η χαμηλότερη ανάλυση βελτιώνει την απόδοση σε βαριά στοιχειοθεσία με κόστος την ευκρίνεια</string>
-  <string name="sub_libass_render_mode">Λειτουργία απόδοσης ASS</string>
-  <string name="sub_libass_render_mode_sub">Πώς σχεδιάζονται οι υπότιτλοι ASS/SSA πάνω στο βίντεο</string>
-  <string name="sub_libass_render_mode_tunneled_sub">Η αναπαραγωγή tunneled παρακάμπτει την αλυσίδα εφέ βίντεο. Χρησιμοποιείται αυτόματα η επικάλυψη.</string>
-  <string name="sub_libass_render_mode_video_effect">Εφέ βίντεο</string>
-  <string name="sub_libass_render_mode_video_effect_sub">Σχεδιάζει τους υποτίτλους απευθείας σε κάθε καρέ του βίντεο. Ακριβής χρονισμός ως το καρέ σε κάθε υλικό. Το περιεχόμενο HDR μετατρέπεται σε SDR με χαρτογράφηση τόνων.</string>
-  <string name="sub_libass_render_mode_overlay">Επικάλυψη</string>
-  <string name="sub_libass_render_mode_overlay_sub">Αποδίδει τους υποτίτλους σε ξεχωριστό επίπεδο επιφάνειας. Διατηρεί την έξοδο HDR. Ο χρονισμός των υποτίτλων μπορεί να μην είναι απόλυτα ακριβής σε ορισμένες συσκευές.</string>
   <string name="sub_org_none">Κανένα (προεπιλεγμένη σειρά)</string>
   <string name="sub_org_by_lang">Ανά γλώσσα</string>
   <string name="sub_org_by_addon">Ανά πρόσθετο</string>
@@ -1203,8 +1188,6 @@
   <string name="mdblist_ratings_key_override_subtitle">Ένα κλειδί API υπερισχύει του συνδεδεμένου λογαριασμού για τις βαθμολογίες. Καθαρίστε το για να χρησιμοποιηθεί ξανά ο συνδεδεμένος λογαριασμός.</string>
   <string name="mdblist_trakt_title">Trakt</string>
   <string name="mdblist_trakt_subtitle">Εμφάνιση βαθμολογίας Trakt</string>
-  <string name="mdblist_imdb_title">IMDb</string>
-  <string name="mdblist_imdb_subtitle">Εμφάνιση βαθμολογίας IMDb (και απόκρυψη προεπιλεγμένης γραμμής IMDb όταν υπάρχει)</string>
   <string name="mdblist_tmdb_title">TMDB</string>
   <string name="mdblist_tmdb_subtitle">Εμφάνιση βαθμολογίας TMDB</string>
   <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2541,7 +2524,6 @@
   <string name="cd_nuvio_logo">Neovio</string>
   <string name="cd_trakt_logo">Λογότυπο Trakt</string>
   <string name="cd_trakt_qr">QR ενεργοποίησης Trakt</string>
-  <string name="cd_imdb">IMDb</string>
   <string name="cd_open_discover">Άνοιγμα Ανακάλυψης</string>
   <string name="cd_voice_search">Φωνητική αναζήτηση</string>
   <string name="cd_donation_qr">Κωδικός QR δωρεάς</string>

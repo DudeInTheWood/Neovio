@@ -428,10 +428,6 @@
     <string name="sub_outline">Outline</string>
     <string name="sub_outline_sub">Dodaj outline oko teksta titla radi bolje vidljivosti</string>
     <string name="sub_outline_color">Boja Outline-a</string>
-    <string name="sub_advanced_section">Napredni Subtitle Rendering</string>
-    <string name="sub_libass">Koristi libass za ASS/SSA titlove</string>
-    <string name="sub_libass_sub">Eksperimentalno: napredni ASS/SSA rendering (stilovi, pozicioniranje, animacije)</string>
-    <string name="sub_libass_mode">Libass Render Mode</string>
     <string name="sub_org_none">Bez organizacije (zadani redoslijed)</string>
     <string name="sub_org_by_lang">Po jeziku</string>
     <string name="sub_org_by_addon">Po addonu</string>
@@ -581,8 +577,6 @@
     <string name="mdblist_api_key_subtitle">Potreban za dohvaćanje ocjena sa MDBList-a</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Prikaži Trakt ocjenu</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Prikaži IMDb ocjenu (i sakrij zadani IMDb red kad je dostupan)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Prikaži TMDB ocjenu</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -1387,7 +1381,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt Logo</string>
     <string name="cd_trakt_qr">Trakt QR za aktivaciju</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Otvori Otkrij</string>
     <string name="cd_voice_search">Glasovna pretraga</string>
     <string name="cd_donation_qr">QR kod za donaciju</string>

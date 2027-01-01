@@ -6,7 +6,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nuvio.tv.R
 import com.nuvio.tv.ui.components.NuvioDialog
-import com.nuvio.tv.ui.util.rememberRawSvgPainter
 
 @Composable
 internal fun MdbListAccountDialog(
@@ -17,13 +16,10 @@ internal fun MdbListAccountDialog(
     onDisconnect: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val logo = rememberRawSvgPainter(R.raw.mdblist_logo, 150.dp)
     if (state.isConnected) {
-        ConnectedTrackingAccountDialog(TrackingDialogBrand.MDBLIST, logo, onDismiss) {
+        ConnectedTrackingAccountDialog(TrackingDialogBrand.MDBLIST, onDismiss) {
             ConnectedTrackingAccountContent(
                 brand = TrackingDialogBrand.MDBLIST,
-                logo = logo,
-                logoContentDescription = stringResource(R.string.mdblist_name),
                 connectedLabel = stringResource(R.string.mdblist_connected_as, state.username ?: stringResource(R.string.mdblist_account_fallback)),
                 connectedDescription = stringResource(R.string.mdblist_tracking_description),
                 statusMessage = state.statusMessage,
@@ -37,9 +33,6 @@ internal fun MdbListAccountDialog(
         NuvioDialog(onDismiss = onDismiss, title = "", width = 720.dp, titleTextAlign = TextAlign.Center, suppressFirstKeyUp = false) {
             TrackingDeviceAuthContent(
                 providerName = stringResource(R.string.mdblist_name),
-                logo = logo,
-                logoContentDescription = stringResource(R.string.mdblist_name),
-                logoLabel = stringResource(R.string.mdblist_name),
                 qrContentDescription = stringResource(R.string.mdblist_qr_description),
                 instruction = stringResource(R.string.mdblist_awaiting_instruction),
                 userCode = state.session?.userCode,

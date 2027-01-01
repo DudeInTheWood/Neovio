@@ -460,6 +460,7 @@
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Used for background blur effects. Created by Chris Banes. Licensed under the Apache License, Version 2.0.</string>
     <string name="about_based_on_nuviotv">Based on NuvioTV by Tapframe and friends</string>
+    <string name="about_content_notice">Neovio does not host, sell or supply any movies, shows or other content. You choose the sources. Use it only for content you have the right to watch.</string>
     <string name="licenses_attributions_upstream_title">NuvioTV</string>
     <string name="licenses_attributions_upstream_body">Neovio is a modified version of NuvioTV by NuvioMedia, licensed under the GNU General Public License v3.0. Neovio is not affiliated with or endorsed by the Nuvio team.</string>
     <string name="licenses_attributions_nuvio_title">Neovio</string>
@@ -478,8 +479,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio uses MDBList for ratings, watched history and playback tracking. Neovio is not affiliated with or endorsed by MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio uses the IntroDB API for community-provided intro, recap, credits, and preview timestamps used by skip controls. Neovio is not affiliated with or endorsed by IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb terms.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Used as an Android playback engine. Licensed under the Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -1004,19 +1003,6 @@
     <string name="sub_shadow_opacity">Shadow Opacity</string>
     <string name="sub_shadow_size">Shadow Size</string>
     <string name="sub_reset_appearance">Reset Appearance</string>
-    <string name="sub_advanced_section">Advanced Subtitle Rendering</string>
-    <string name="sub_libass">Use libass for ASS/SSA subtitles</string>
-    <string name="sub_libass_sub">Advanced ASS/SSA rendering (styles, positioning, animations)</string>
-    <string name="sub_libass_mode">Libass Render Mode</string>
-    <string name="sub_libass_render_scale">Subtitle Render Resolution</string>
-    <string name="sub_libass_render_scale_sub">Lower resolution improves performance on heavy typesetting at the cost of sharpness</string>
-    <string name="sub_libass_render_mode">ASS Render Mode</string>
-    <string name="sub_libass_render_mode_sub">How ASS/SSA subtitles are drawn onto the video</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Tunneled playback bypasses the video effects pipeline. Overlay is used automatically.</string>
-    <string name="sub_libass_render_mode_video_effect">Video Effect</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Draws subtitles directly onto each video frame. Frame-accurate timing on all hardware. HDR content is tone-mapped to SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Overlay</string>
-    <string name="sub_libass_render_mode_overlay_sub">Renders subtitles on a separate surface layer. Preserves HDR output. Subtitle timing may not be perfectly accurate on some devices.</string>
     <string name="sub_org_none">None (default order)</string>
     <string name="sub_org_by_lang">By language</string>
     <string name="sub_org_by_addon">By addon</string>
@@ -1383,8 +1369,6 @@
     <string name="mdblist_ratings_key_override_subtitle">An API key overrides your connected account for ratings. Clear it to use the connected account again.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Show Trakt score</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Show IMDb score (and hide default IMDb line when available)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Show TMDB score</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2761,7 +2745,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt Logo</string>
     <string name="cd_trakt_qr">Trakt activation QR</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Open discover</string>
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_voice_search">Voice search</string>

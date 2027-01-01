@@ -371,8 +371,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio uses MDBList for ratings and external score provider data. Neovio is not affiliated with or endorsed by MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio uses the IntroDB API for community-provided intro, recap, credits, and preview timestamps used by skip controls. Neovio is not affiliated with or endorsed by IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb terms.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Used as an Android playback engine. Licensed under the Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -656,10 +654,6 @@
     <string name="sub_outline">Umrandung</string>
     <string name="sub_outline_sub">Umrandung um Untertiteltext für bessere Sichtbarkeit hinzufügen</string>
     <string name="sub_outline_color">Umrandungs-Farbe</string>
-    <string name="sub_advanced_section">Erweiterte Untertitel-Darstellung</string>
-    <string name="sub_libass">libass für ASS/SSA-Untertitel verwenden</string>
-    <string name="sub_libass_sub">Experimentell: Erweiterte ASS/SSA-Wiedergabe (Stile, Position, Animation)</string>
-    <string name="sub_libass_mode">Libass-Rendering-Modus</string>
     <string name="sub_org_none">Keine (Standardreihenfolge)</string>
     <string name="sub_org_by_lang">Nach Sprache</string>
     <string name="sub_org_by_addon">Nach Add-on</string>
@@ -842,8 +836,6 @@
     <string name="mdblist_api_key_subtitle">Erforderlich, um Bewertungen von MDBList abzurufen</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Trakt-Bewertung anzeigen</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">IMDb-Bewertung anzeigen (und Standard-IMDb-Zeile ausblenden, wenn verfügbar)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">TMDB-Bewertung anzeigen</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -1783,7 +1775,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt Logo</string>
     <string name="cd_trakt_qr">Trakt Aktivierungs-QR</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Open discover</string>
     <string name="cd_voice_search">Sprachsuche</string>
     <string name="cd_donation_qr">Donation QR code</string>

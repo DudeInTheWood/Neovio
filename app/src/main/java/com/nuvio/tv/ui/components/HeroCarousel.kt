@@ -465,8 +465,7 @@ private fun HeroCarouselImdbMeta(ratingText: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
     ) {
-        ImdbRatingSourceLabel(
-            logoModifier = Modifier.size(NuvioTheme.spacing.xl),
+        RatingStarLabel(
             textStyle = MaterialTheme.typography.labelMedium,
             textColor = NuvioTheme.colors.TextSecondary
         )

@@ -252,8 +252,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio använder MDBList för betyg, visningshistorik och registrering av uppspelning. Neovio har ingen anknytning till MDBList och är inte godkänt av MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio hämtar tidskoder från IntroDB:s API för att kunna hoppa över intron, sammanfattningar, eftertexter och förhandsvisningar. Tidskoderna kommer från användarna. Neovio har ingen anknytning till IntroDB och är inte godkänt av IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio använder IMDb Non-Commercial Datasets, däribland title.ratings.tsv.gz, för IMDb-betyg och röstantal. Informationen tillhandahålls av IMDb (https://www.imdb.com) och används med tillstånd. Enligt IMDb:s villkor får uppgifterna användas för personligt, icke-kommersiellt bruk.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Används som uppspelningsmotor på Android. Licensierad under Apache License, version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -591,19 +589,6 @@
     <string name="sub_shadow_opacity">Skuggans opacitet</string>
     <string name="sub_shadow_size">Skuggstorlek</string>
     <string name="sub_reset_appearance">Återställ utseendet</string>
-    <string name="sub_advanced_section">Avancerad undertextrendering</string>
-    <string name="sub_libass">Använd libass för ASS/SSA-undertexter</string>
-    <string name="sub_libass_sub">Avancerad rendering av ASS- och SSA-undertexter med stöd för stilar, placering och animeringar</string>
-    <string name="sub_libass_mode">Libass-renderingsläge</string>
-    <string name="sub_libass_render_scale">Renderingsupplösning för undertexter</string>
-    <string name="sub_libass_render_scale_sub">Lägre upplösning förbättrar prestandan för undertexter med avancerad formatering men ger sämre skärpa</string>
-    <string name="sub_libass_render_mode">Renderingsläge för ASS</string>
-    <string name="sub_libass_render_mode_sub">Hur undertexter i ASS- och SSA-format ritas upp på videon</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Vid tunneluppspelning används inte videoeffekterna. Undertexterna visas automatiskt som ett överlägg.</string>
-    <string name="sub_libass_render_mode_video_effect">Videoeffekt</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Ritar undertexterna direkt på varje bildruta. Tidpunkten blir exakt på alla enheter. HDR tonmappas till SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Överlägg</string>
-    <string name="sub_libass_render_mode_overlay_sub">Visar undertexterna i ett separat lager. HDR bevaras. På vissa enheter kan tajmningen av undertexterna bli något mindre exakt.</string>
     <string name="sub_org_none">Ingen (standardordning)</string>
     <string name="sub_org_by_lang">Efter språk</string>
     <string name="sub_org_by_addon">Efter tillägg</string>
@@ -912,8 +897,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Om du anger en API-nyckel används den för betyg. Rensa nyckeln om du vill använda det anslutna kontot igen.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Visa Trakt-poäng</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Visa betyget från IMDb och dölj den vanliga IMDb-raden när betyget finns.</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Visa TMDB-poäng</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -3094,7 +3077,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt-logotyp</string>
     <string name="cd_trakt_qr">QR-kod för aktivering av Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Öppna utforska</string>
     <string name="cd_clear_search">Rensa sökningen</string>
     <string name="cd_voice_search">Röstsökning</string>

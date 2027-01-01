@@ -109,7 +109,6 @@ internal fun SubtitleSelectionOverlay(
     subtitleDelayMs: Int,
     installedSubtitleAddonOrder: List<String>,
     isLoadingAddons: Boolean,
-    useLibass: Boolean = false,
     isUsingMpv: Boolean = false,
     onInternalTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (Subtitle) -> Unit,
@@ -290,7 +289,6 @@ internal fun SubtitleSelectionOverlay(
         lastStyleFocusKey ?: StyleFocusKey.DelaySet
     }
     val isAssTrackActive = remember(
-        useLibass,
         isUsingMpv,
         subtitleOptions,
         selectedOptionId,
@@ -298,17 +296,17 @@ internal fun SubtitleSelectionOverlay(
         sessionSelectedInternalIndex,
         sessionSelectedAddonSubtitle
     ) {
-        if (!useLibass && !isUsingMpv) return@remember false
+        if (!isUsingMpv) return@remember false
         val selectedOption = subtitleOptions.firstOrNull { it.id == selectedOptionId }
         val isAss = when (selectedOption?.kind) {
             SubtitleOptionKind.INTERNAL, SubtitleOptionKind.ADDON -> selectedOption.formatBadge == "ASS"
             null -> sessionSelectedAddonSubtitle?.subtitleFormatBadge()?.let { it == "ASS" }
                 ?: (sessionInternalTracks.getOrNull(sessionSelectedInternalIndex)?.subtitleFormatBadge() == "ASS")
         }
-        isAss && (isUsingMpv || useLibass)
+        isAss
     }
     val supportsAssStyleCustomization = isAssTrackActive && isUsingMpv
-    val isStyleDisabledByLibass = isAssTrackActive && !(supportsAssStyleCustomization && subtitleStyle.customizeAss)
+    val isStyleDisabledByAss = isAssTrackActive && !(supportsAssStyleCustomization && subtitleStyle.customizeAss)
 
     fun requestLanguageFocus(targetKey: String?) {
         val resolvedKey = targetKey
@@ -359,7 +357,7 @@ internal fun SubtitleSelectionOverlay(
             requestedKey == StyleFocusKey.CustomizeAss && !supportsAssStyleCustomization -> {
                 StyleFocusKey.FontSizeDecrease
             }
-            isStyleDisabledByLibass && !requestedKey.isAssAlwaysEnabledFocusKey(supportsAssStyleCustomization) -> {
+            isStyleDisabledByAss && !requestedKey.isAssAlwaysEnabledFocusKey(supportsAssStyleCustomization) -> {
                 if (supportsAssStyleCustomization) StyleFocusKey.CustomizeAss else StyleFocusKey.FontSizeDecrease
             }
             requestedKey.startsWith("${StyleFocusKey.OutlineColorPrefix}:") && !subtitleStyle.outlineEnabled -> {
@@ -629,7 +627,7 @@ internal fun SubtitleSelectionOverlay(
                             persistedStyleFocusKey = it
                         },
                         onEvent = onEvent,
-                        isStyleDisabledByLibass = isStyleDisabledByLibass,
+                        isStyleDisabledByAss = isStyleDisabledByAss,
                         supportsAssStyleCustomization = supportsAssStyleCustomization
                     )
                 }
@@ -853,17 +851,17 @@ private fun SubtitleStyleRail(
     focusRequesters: Map<String, FocusRequester>,
     onStyleFocused: (String) -> Unit,
     onEvent: (PlayerEvent) -> Unit,
-    isStyleDisabledByLibass: Boolean = false,
+    isStyleDisabledByAss: Boolean = false,
     supportsAssStyleCustomization: Boolean = false
 ) {
     val isRtl = isRtlLayout()
     val moveLeftKey = if (isRtl) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT
     val dispatchStyleEvent: (PlayerEvent) -> Unit = { event ->
-        if (!isStyleDisabledByLibass) {
+        if (!isStyleDisabledByAss) {
             onEvent(event)
         }
     }
-    val styleCardModifier = if (isStyleDisabledByLibass) {
+    val styleCardModifier = if (isStyleDisabledByAss) {
         Modifier
             .alpha(0.35f)
             .focusGroup()
