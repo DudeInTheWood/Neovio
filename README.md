@@ -19,14 +19,14 @@ Neovio starts from NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/Nuvi
 | **Torbox** | Connect by device sign-in | Connect by device sign-in or with your API key |
 | **Finding something to play** | Needs a stream addon, a plugin, or a media server | Also searches sources you add yourself: Jackett, Prowlarr, or a source list you import by link, from your phone if you like |
 | **Files in your Torbox** | Only in the cloud library | Also listed on their movie or episode |
-| **Opening the app** | Home waits for your addons to answer | Home shows your last saved rows, then updates them |
+| **Opening the app** | Home waits for your addons to answer | Home shows your last eligible saved rows, then updates them |
 | **Continue Watching** | Can hold Home back for up to 5 seconds | Holds ready rows back for at most 1 second |
 | **Launch animation** | Plays to the end | Ends as soon as Home is ready |
 | **Scrolling Home** (Modern layout) | Loads one poster, one row ahead | Loads a screen's width of posters, two rows ahead (one on low-memory devices) |
 | **Privacy** | Crash and playback reports, and lookups that name what you play, are built in | Reports are removed, and those lookups are off until you turn them on |
 | **Starting a video** | Always pauses for 120 ms first | Pauses only if another player has just closed |
 
-The first launch has no saved rows yet, so the faster start applies from the second launch on.
+The first launch has no saved rows yet, so the faster start applies from the second launch on. Private and no-store catalogs are not saved to the device-wide HTTP cache.
 
 The speed changes come from reading the code and removing waits. They have not been timed on a TV yet, so this page gives no speed figures. See the [changelog](./CHANGELOG.md) for the details.
 

@@ -7,6 +7,8 @@ import com.nuvio.tv.core.network.MissingApiKeyInterceptor
 import com.nuvio.tv.core.network.ServiceSwitchInterceptor
 import com.nuvio.tv.core.network.NoDelaySocketFactory
 import com.nuvio.tv.core.network.SavedCatalogCacheInterceptor
+import com.nuvio.tv.core.network.SavedCatalogRequestPrivacyInterceptor
+import com.nuvio.tv.core.network.CredentialRedirectGuard
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.data.remote.api.AniSkipApi
 import com.nuvio.tv.data.remote.api.AnimeSkipApi
@@ -117,6 +119,8 @@ object NetworkModule {
                 chain.proceed(request)
             }
             .addInterceptor(ServiceSwitchInterceptor)
+            .addNetworkInterceptor(ServiceSwitchInterceptor)
+            .addNetworkInterceptor(CredentialRedirectGuard)
             // Prevent OkHttp from caching error responses (4xx/5xx).
             .addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
@@ -156,11 +160,16 @@ object NetworkModule {
         val sslContext = SSLContext.getInstance("TLS").apply {
             init(null, arrayOf<TrustManager>(trustAllManager), SecureRandom())
         }
+        // Older versions rewrote no-store to cacheable. Retire that directory so an upgrade
+        // cannot display old private rows or retain them in the ordinary addon cache.
+        File(context.cacheDir, "addon_http_cache").deleteRecursively()
+        val addonCache = Cache(File(context.cacheDir, "addon_http_cache_v2"), 50L * 1024 * 1024)
         return okHttpClient.newBuilder()
-            .cache(Cache(File(context.cacheDir, "addon_http_cache"), 50L * 1024 * 1024))
+            .cache(addonCache)
+            .addInterceptor(SavedCatalogRequestPrivacyInterceptor)
             .sslSocketFactory(sslContext.socketFactory, trustAllManager)
             .hostnameVerifier { _, _ -> true }
-            .addNetworkInterceptor(SavedCatalogCacheInterceptor())
+            .addNetworkInterceptor(SavedCatalogCacheInterceptor(addonCache))
             .build()
     }
 
@@ -168,6 +177,7 @@ object NetworkModule {
     @Singleton
     @Named("customServerAuth")
     fun provideCustomServerAuthHttpClient(): OkHttpClient = OkHttpClient.Builder()
+        .addNetworkInterceptor(CredentialRedirectGuard)
         .dns(IPv4FirstDns())
         .socketFactory(NoDelaySocketFactory)
         .connectTimeout(30, TimeUnit.SECONDS)
@@ -196,6 +206,8 @@ object NetworkModule {
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(ServiceSwitchInterceptor)
+            .addNetworkInterceptor(ServiceSwitchInterceptor)
+            .addNetworkInterceptor(CredentialRedirectGuard)
             .addInterceptor { chain ->
                 val version = BuildConfig.VERSION_NAME.ifBlank { "dev" }
                 val request = chain.request().newBuilder()
@@ -211,6 +223,8 @@ object NetworkModule {
     @Named("simkl")
     fun provideSimklOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
         .addInterceptor(ServiceSwitchInterceptor)
+        .addNetworkInterceptor(ServiceSwitchInterceptor)
+        .addNetworkInterceptor(CredentialRedirectGuard)
         .dns(IPv4FirstDns())
         .socketFactory(NoDelaySocketFactory)
         .connectTimeout(30, TimeUnit.SECONDS)

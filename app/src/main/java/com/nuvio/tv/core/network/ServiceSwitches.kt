@@ -61,7 +61,12 @@ class ServiceSwitchedOffException(service: OutsideService) :
 object ServiceSwitchInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val service = OutsideService.forHost(chain.request().url.host)
-        if (service != null && !ServiceSwitches.isOn(service)) throw ServiceSwitchedOffException(service)
+        if (service != null) {
+            if (!ServiceSwitches.isOn(service)) throw ServiceSwitchedOffException(service)
+            // Fixed public service APIs support HTTPS. Arbitrary user sources and local
+            // playback remain compatible with HTTP; this is not an app-wide ban.
+            if (!chain.request().url.isHttps) throw IOException("${service.displayName} requires HTTPS")
+        }
         return chain.proceed(chain.request())
     }
 }
