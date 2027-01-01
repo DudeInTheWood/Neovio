@@ -355,13 +355,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
                     assSubtitleStyle = settings.assSubtitleStyle,
                     loadingOverlayEnabled = settings.loadingOverlayEnabled,
                     showPlayerLoadingStatus = settings.showPlayerLoadingStatus,
-                    playbackIssueReportsEnabled = settings.playbackIssueReportsEnabled,
                     showLoadingOverlay = shouldShowOverlay,
-                    loadingIssueReportVisible = if (settings.playbackIssueReportsEnabled) {
-                        state.loadingIssueReportVisible
-                    } else {
-                        false
-                    },
                     pauseOverlayEnabled = settings.pauseOverlayEnabled,
                     osdClockEnabled = settings.osdClockEnabled,
                     chaptersEnabled = settings.exoChaptersEnabled,
@@ -512,6 +506,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
 
             val wasEnabled = skipIntroEnabled
             skipIntroEnabled = settings.skipIntroEnabled
+            skipIntroOnlineLookupEnabled = settings.skipIntroOnlineLookupEnabled
             parentalGuideEnabled = settings.parentalGuideEnabled
             autoSkipSegmentTypes = settings.autoSkipSegmentTypes
             playerSettingsInitialized = true
@@ -533,7 +528,7 @@ internal fun PlayerRuntimeController.observeSubtitleSettings() {
                     _uiState.update { it.copy(activeSkipInterval = null, skipIntervalDismissed = true) }
                 }
             } else {
-                if (!wasEnabled || skipIntroFetchedKey == null) {
+                if (!wasEnabled || (skipIntroOnlineLookupEnabled && skipIntroFetchedKey == null)) {
                     _uiState.update { it.copy(skipIntervalDismissed = false) }
                     fetchSkipIntervals(contentId, currentSeason, currentEpisode)
                 }
@@ -651,7 +646,7 @@ private fun PlayerRuntimeController.loadCloudLibraryResumeProgress(): WatchProgr
 }
 
 internal fun PlayerRuntimeController.fetchSkipIntervals(id: String?, season: Int?, episode: Int?) {
-    if (!skipIntroEnabled) return
+    if (!skipIntroEnabled || !skipIntroOnlineLookupEnabled) return
     if (id.isNullOrBlank()) return
 
     // Prefer videoId over contentId - videoId carries the season/episode-specific ID
@@ -1055,8 +1050,6 @@ internal fun PlayerRuntimeController.handleVc1PlaybackFailure(errorMessage: Stri
             isBuffering = false,
             showLoadingOverlay = false,
             showPauseOverlay = false,
-            loadingIssueReportVisible = false,
-            loadingIssueElapsedMs = 0L,
             playbackEnded = false,
             postPlayMode = null
         )

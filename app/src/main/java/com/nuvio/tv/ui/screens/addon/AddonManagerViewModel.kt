@@ -739,6 +739,12 @@ class AddonManagerViewModel @Inject constructor(
         }
     }
 
+    /** Of [urls], the addons the consent dialog named: those that track, or that could not be read. */
+    private suspend fun trackingUrls(changeId: String, urls: List<String>): List<String> {
+        val addons = addedAddonsFetch?.takeIf { (id, _) -> id == changeId }?.second?.await() ?: fetchAddedAddons(urls)
+        return urls.filter { addons[it]?.isTrackingAddon != false }
+    }
+
     private fun isCurrentPendingChange(changeId: String): Boolean =
         _uiState.value.pendingChange?.changeId == changeId
 
@@ -777,6 +783,12 @@ class AddonManagerViewModel @Inject constructor(
                 }
             }
             if (!isCurrentPendingChange(pending.changeId)) return@launch
+            val agreedUrls = if (trackingConsentGiven) {
+                trackingUrls(pending.changeId, pending.addedUrls) + pending.trackingConsentUrls
+            } else {
+                pending.trackingConsentUrls
+            }
+            agreedUrls.forEach(trackingAddonConsentController::recordConsent)
             addonRepository.setAddonOrder(pending.proposedUrls)
             applyCatalogPreferencesFromPending(pending, pending.proposedUrls)
             if (pending.collectionsChanged && pending.proposedCollectionsJson != null) {

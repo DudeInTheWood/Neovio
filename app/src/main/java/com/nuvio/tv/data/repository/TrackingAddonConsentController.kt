@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.repository
 
+import com.nuvio.tv.data.local.TrackingAddonConsentStore
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.repository.AddonRepository
 import javax.inject.Inject
@@ -17,7 +18,8 @@ data class PendingTrackingAddonInstall(
 
 @Singleton
 class TrackingAddonConsentController @Inject constructor(
-    private val addonRepository: AddonRepository
+    private val addonRepository: AddonRepository,
+    private val consentStore: TrackingAddonConsentStore
 ) {
     private val _pending = MutableStateFlow<PendingTrackingAddonInstall?>(null)
     val pending: StateFlow<PendingTrackingAddonInstall?> = _pending.asStateFlow()
@@ -31,6 +33,9 @@ class TrackingAddonConsentController @Inject constructor(
         return newDecision
     }
 
+    /** For installs the user agreed to elsewhere, such as the phone page. */
+    fun recordConsent(installUrl: String) = consentStore.grant(installUrl)
+
     fun dismiss() {
         _pending.value = null
         decision?.complete(false)
@@ -40,6 +45,7 @@ class TrackingAddonConsentController @Inject constructor(
     suspend fun install(): Addon? {
         val pending = _pending.value ?: return null
         _pending.value = null
+        consentStore.grant(pending.installUrl)
         addonRepository.addAddon(pending.installUrl)
         decision?.complete(true)
         decision = null

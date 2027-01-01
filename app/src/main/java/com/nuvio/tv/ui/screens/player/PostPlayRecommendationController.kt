@@ -383,7 +383,7 @@ internal class PostPlayRecommendationController(
             _uiState.update { it.copy(mdbListRatingOrder = mdbSettings.enabledRatingOrder()) }
             autoPlayTrailerEnabled = postPlayTrailerPlaybackEnabled && runCatching {
                 trailerSettingsDataStore.settings.first().enabled
-            }.getOrDefault(true)
+            }.getOrDefault(false)
             candidates.indices.forEach(::startCandidateResolution)
             val resolvedCandidate = awaitCandidateResolution(0)
             if (resolvedCandidate == null) {
@@ -507,7 +507,7 @@ internal class PostPlayRecommendationController(
         recommendationDetailJobs[index] = scope.launch {
             _uiState.update { state ->
                 if (state.recommendationIndex == index) {
-                    state.copy(isLoadingTrailer = postPlayTrailerPlaybackEnabled)
+                    state.copy(isLoadingTrailer = postPlayTrailerPlaybackEnabled && autoPlayTrailerEnabled)
                 } else {
                     state
                 }
@@ -524,7 +524,8 @@ internal class PostPlayRecommendationController(
             }
 
             val trailerJob = launch {
-                if (!postPlayTrailerPlaybackEnabled) return@launch
+                // Looking a trailer up tells YouTube the title, so only do it to play it.
+                if (!postPlayTrailerPlaybackEnabled || !autoPlayTrailerEnabled) return@launch
                 val recommendation = recommendationCache[index] ?: return@launch
                 val trailerSource = try {
                     withTimeoutOrNull(15_000L) {

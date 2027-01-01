@@ -54,12 +54,19 @@ internal fun localizedTrailerType(type: String?, trailerLabel: String): String? 
     return if (label.equals("Trailer", ignoreCase = true)) trailerLabel else label
 }
 
+/** YouTube's own thumbnails tell it which title is open, so they can be left out. */
+internal fun trailerThumbnail(ytId: String?, thumbnail: String?, loadFromYouTube: Boolean): String? {
+    if (loadFromYouTube) return ytId?.let { "https://img.youtube.com/vi/$it/hqdefault.jpg" } ?: thumbnail
+    return thumbnail?.takeUnless { "ytimg.com" in it || "youtube.com" in it }
+}
+
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun TrailerSection(
     trailers: List<MetaTrailer>,
     listState: LazyListState,
     fallbackThumbnail: String? = null,
+    loadYouTubeThumbnails: Boolean = true,
     posterCardCornerRadius: Dp = NuvioTheme.spacing.md,
     upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
@@ -76,7 +83,7 @@ fun TrailerSection(
     if (trailers.isEmpty()) return
 
     val trailerFallbackTitle = stringResource(R.string.detail_tab_trailer)
-    val trailerItems = remember(trailers, trailerFallbackTitle, fallbackThumbnail) {
+    val trailerItems = remember(trailers, trailerFallbackTitle, fallbackThumbnail, loadYouTubeThumbnails) {
         val orderedTrailers = if (AppFeaturePolicy.youTubeTrailerPlaybackEnabled) {
             trailers
         } else {
@@ -105,9 +112,7 @@ fun TrailerSection(
                     id = key,
                     type = ContentType.MOVIE,
                     name = title,
-                    poster = ytId?.let { "https://img.youtube.com/vi/$it/hqdefault.jpg" }
-                        ?: trailer.thumbnail
-                        ?: fallbackThumbnail,
+                    poster = trailerThumbnail(ytId, trailer.thumbnail, loadYouTubeThumbnails) ?: fallbackThumbnail,
                     posterShape = PosterShape.LANDSCAPE,
                     background = null,
                     logo = null,
