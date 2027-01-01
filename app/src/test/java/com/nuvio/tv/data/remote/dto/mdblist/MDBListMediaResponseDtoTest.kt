@@ -61,7 +61,6 @@ class MDBListMediaResponseDtoTest {
         )
         assertEquals(72.0, ratings.tomatoes)
         assertEquals(85.0, ratings.audience)
-        assertEquals(8.1, ratings.imdb)
         assertEquals(RottenTomatoesStatus.CERTIFIED_FRESH, ratings.tomatoesStatus)
         assertEquals(RottenTomatoesStatus.VERIFIED_HOT, ratings.audienceStatus)
     }
@@ -131,7 +130,7 @@ class MDBListMediaResponseDtoTest {
             {"source":"metacriticuser","value":9.0}
         ]}""")
 
-        assertEquals(MDBListRatings(imdb = 0.0, trakt = 81.0, tmdb = 78.0, letterboxd = 4.2, mal = 8.5, metacritic = 75.0), ratings)
+        assertEquals(MDBListRatings(trakt = 81.0, tmdb = 78.0, letterboxd = 4.2, mal = 8.5, metacritic = 75.0), ratings)
     }
 
     @Test

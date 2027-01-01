@@ -43,6 +43,8 @@ data class MetaDetailsUiState(
     val isBackgroundTrailerPlaying: Boolean = false,
     val pauseBackgroundTrailerOnScroll: Boolean = true,
     val isTrailerLoading: Boolean = false,
+    /** A trailer exists but YouTube has not been asked about it: that waits until the user plays it. */
+    val isTrailerOnDemand: Boolean = false,
     val showTrailerControls: Boolean = false,
     val hideLogoDuringTrailer: Boolean = false,
     val isSharedTrailerOverlayVisible: Boolean = false,

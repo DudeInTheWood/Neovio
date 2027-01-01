@@ -35,7 +35,7 @@ class MdbListRatingsLoaderTest {
     private val batches = mutableListOf<MDBListMediaRequestDto>()
     private var now = 0L
     private val media = MDBListMediaResponseDto(
-        ratings = listOf(MDBListMediaRatingDto("imdb", 8.1), MDBListMediaRatingDto("letterboxd", 7.8, 78.0))
+        ratings = listOf(MDBListMediaRatingDto("trakt", 8.1), MDBListMediaRatingDto("letterboxd", 7.8, 78.0))
     )
 
     init {
@@ -50,7 +50,7 @@ class MdbListRatingsLoaderTest {
     @Test
     fun `nearby requests batch once and match results by id`() = runTest {
         coEvery { api.getMediaBatch(any(), any(), any(), any()) } returns Response.success(listOf(
-            media.copy(ids = mapOf("imdb" to "tt2"), ratings = listOf(MDBListMediaRatingDto("imdb", 6.5))),
+            media.copy(ids = mapOf("imdb" to "tt2"), ratings = listOf(MDBListMediaRatingDto("trakt", 6.5))),
             media.copy(imdbId = "tt1")
         ))
         val loader = loader()
@@ -59,8 +59,8 @@ class MdbListRatingsLoaderTest {
         advanceTimeBy(25)
         val second = async { loader.getRatings("movie", "tt2", credential) }
 
-        assertEquals(8.1, first.await()?.imdb)
-        assertEquals(6.5, second.await()?.imdb)
+        assertEquals(8.1, first.await()?.trakt)
+        assertEquals(6.5, second.await()?.trakt)
         assertEquals(3.9, loader.getRatings("movie", "tt1", credential)?.letterboxd)
         coVerify(exactly = 1) { api.getMediaBatch("imdb", "movie", "test-key", MDBListMediaRequestDto(listOf("tt1", "tt2"))) }
         coVerify(exactly = 0) { api.getMedia(any(), any(), any(), any(), any()) }
@@ -71,7 +71,7 @@ class MdbListRatingsLoaderTest {
         val loader = loader()
         val ratings = (1..405).map { id -> async { loader.getRatings("movie", "tt$id", credential) } }.awaitAll()
 
-        assertTrue(ratings.all { it?.imdb == 8.1 && it.letterboxd == 3.9 })
+        assertTrue(ratings.all { it?.trakt == 8.1 && it.letterboxd == 3.9 })
         assertEquals(listOf(200, 200, 5), batches.map { it.ids.size })
         assertEquals((1..405).map { "tt$it" }, batches.flatMap { it.ids })
         assertTrue(batches.all { it.appendToResponse == listOf("keyword") })
@@ -83,7 +83,7 @@ class MdbListRatingsLoaderTest {
         val loader = loader()
         val ratings = (1..10).map { async { loader.getRatings("movie", "tt1", credential) } }.awaitAll()
 
-        assertTrue(ratings.all { it?.imdb == 8.1 })
+        assertTrue(ratings.all { it?.trakt == 8.1 })
         coVerify(exactly = 1) { api.getMedia(any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { api.getMediaBatch(any(), any(), any(), any()) }
     }
@@ -109,7 +109,7 @@ class MdbListRatingsLoaderTest {
         val found = async { loader.getRatings("movie", "tt1", credential) }
         val missing = async { loader.getRatings("movie", "tt2", credential) }
 
-        assertEquals(8.1, found.await()?.imdb)
+        assertEquals(8.1, found.await()?.trakt)
         assertTrue(requireNotNull(missing.await()).isEmpty())
         assertTrue(requireNotNull(loader.getRatings("movie", "tt2", credential)).isEmpty())
         coVerify(exactly = 1) { api.getMediaBatch(any(), any(), any(), any()) }
@@ -120,9 +120,9 @@ class MdbListRatingsLoaderTest {
     fun `cached ratings are read without a request only after a lookup and before expiry`() = runTest {
         val loader = loader()
         assertNull(loader.cachedRatings("imdb", "movie", "tt1", credential))
-        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.imdb)
+        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.trakt)
 
-        assertEquals(8.1, loader.cachedRatings("imdb", "movie", "tt1", credential)?.imdb)
+        assertEquals(8.1, loader.cachedRatings("imdb", "movie", "tt1", credential)?.trakt)
         assertNull(loader.cachedRatings("imdb", "show", "tt1", credential))
         assertNull(loader.cachedRatings("imdb", "movie", "tt1", MdbListRatingsCredential.ApiKey("other-key")))
         now = 30L * 60L * 1000L
@@ -133,14 +133,14 @@ class MdbListRatingsLoaderTest {
     @Test
     fun `expired ratings are refreshed once and reused before expiry`() = runTest {
         val loader = loader()
-        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.imdb)
+        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.trakt)
         coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(
-            media.copy(ratings = listOf(MDBListMediaRatingDto("imdb", 7.2)))
+            media.copy(ratings = listOf(MDBListMediaRatingDto("trakt", 7.2)))
         )
         now = 30L * 60L * 1000L - 1
-        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.imdb)
+        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.trakt)
         now++
-        assertEquals(7.2, loader.getRatings("movie", "tt1", credential)?.imdb)
+        assertEquals(7.2, loader.getRatings("movie", "tt1", credential)?.trakt)
         coVerify(exactly = 2) { api.getMedia(any(), any(), any(), any(), any()) }
     }
 
@@ -153,7 +153,7 @@ class MdbListRatingsLoaderTest {
         assertNull(loader.getRatings("movie", "tt1", credential))
         coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(media)
 
-        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.imdb)
+        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.trakt)
         coVerify(exactly = 3) { api.getMedia(any(), any(), any(), any(), any()) }
     }
 
@@ -166,7 +166,7 @@ class MdbListRatingsLoaderTest {
         runCurrent()
         cancelled.cancel()
 
-        assertEquals(8.1, waiting.await()?.imdb)
+        assertEquals(8.1, waiting.await()?.trakt)
         assertTrue(cancelled.isCancelled)
         coVerify(exactly = 1) { api.getMedia(any(), any(), any(), any(), any()) }
     }
@@ -178,7 +178,7 @@ class MdbListRatingsLoaderTest {
         expectMdbListFailure<CancellationException> { loader.getRatings("movie", "tt1", credential) }
         coEvery { api.getMedia(any(), any(), any(), any(), any()) } returns Response.success(media)
 
-        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.imdb)
+        assertEquals(8.1, loader.getRatings("movie", "tt1", credential)?.trakt)
         coVerify(exactly = 2) { api.getMedia(any(), any(), any(), any(), any()) }
     }
 
@@ -198,16 +198,16 @@ class MdbListRatingsLoaderTest {
     @Test
     fun `account cache rejects stale scopes after profile changes`() = runTest {
         harness.connected()
-        harness.reply(body = """{"ratings":[{"source":"imdb","value":8.1}]}""")
+        harness.reply(body = """{"ratings":[{"source":"trakt","value":8.1}]}""")
         val original = requireNotNull(client.credential(""))
         val loader = loader()
-        assertEquals(8.1, loader.getRatings("movie", "tt1", original)?.imdb)
+        assertEquals(8.1, loader.getRatings("movie", "tt1", original)?.trakt)
         harness.store.selectProfile(2)
         expectMdbListFailure<CancellationException> { loader.getRatings("movie", "tt1", original) }
         harness.connected("profile-two")
-        harness.reply(body = """{"ratings":[{"source":"imdb","value":7.2}]}""")
+        harness.reply(body = """{"ratings":[{"source":"trakt","value":7.2}]}""")
 
-        assertEquals(7.2, loader.getRatings("movie", "tt1", requireNotNull(client.credential("")))?.imdb)
+        assertEquals(7.2, loader.getRatings("movie", "tt1", requireNotNull(client.credential("")))?.trakt)
         assertEquals(2, harness.engine.requests.size)
     }
 

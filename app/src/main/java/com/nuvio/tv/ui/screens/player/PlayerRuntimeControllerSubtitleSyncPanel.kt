@@ -1,7 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
 import android.widget.Toast
-import androidx.media3.common.MimeTypes
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSamplingMode
@@ -9,9 +8,7 @@ import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncPreferences
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncState
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncVia
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 enum class AutoSyncOverride { DISABLED, AUDIO }
 

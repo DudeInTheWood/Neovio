@@ -1,7 +1,6 @@
 package com.nuvio.tv.ui.screens.player
 
 import android.graphics.Rect
-import android.graphics.RectF
 import android.view.SurfaceView
 import android.view.TextureView
 import android.view.View
@@ -9,7 +8,6 @@ import android.view.ViewGroup
 import androidx.annotation.StringRes
 import androidx.media3.ui.PlayerView
 import com.nuvio.tv.R
-import kotlin.math.roundToInt
 
 enum class AspectMode(@StringRes val labelResId: Int) {
     ORIGINAL(R.string.player_aspect_fit),

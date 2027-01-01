@@ -3228,7 +3228,6 @@
   <string name="web_debrid_template_fields">Πεδία προτύπου</string>
   <string name="diag_label_first_frame">Πρώτο καρέ</string>
   <string name="audio_force_optical_passthrough_sub">Μετακωδικοποιεί πολυκάναλες μορφές (TrueHD, DTS, AAC κ.λπ.) σε Dolby Digital 5.1 σε πραγματικό χρόνο για συνδέσεις Οπτικής/SPDIF.</string>
-  <string name="player_report_issue_sending_button">Αποστολή...</string>
   <string name="settings_stream_badge_position_bottom">Κάτω</string>
   <string name="web_stream_badge_deleted">Το URL σημάτων διαγράφηκε.</string>
   <string name="dv7_libdovi_mode_none_sub">Καμία παράκαμψη. Χρησιμοποιεί την αυτόματα επιλεγμένη λειτουργία μετατροπής.</string>
@@ -3240,12 +3239,6 @@
   <string name="settings_stream_player_badges_same">Ίδια με τα σήματα ροών</string>
   <string name="settings_stream_addon_logo_title">Λογότυπο πρόσθετου</string>
   <string name="diag_value_not_available">Μη διαθέσιμο</string>
-  <string name="player_report_loading_issue">Αναφορά προβλήματος φόρτωσης</string>
-  <plurals name="player_report_loading_issue_prompt">
-    <item quantity="one">Ακόμα φορτώνει μετά από %1$d δευτερόλεπτο</item>
-    <item quantity="other">Ακόμα φορτώνει μετά από %1$d δευτερόλεπτα</item>
-  </plurals>
-  <string name="advanced_playback_issue_reports_subtitle">Εμφάνιση κουμπιών αναφοράς κατά την αναπαραγωγή, σε παρατεταμένη φόρτωση και σε σφάλματα αναπαραγωγής</string>
   <string name="advanced_player_stats_hud">Οθόνη στατιστικών αναπαραγωγής</string>
   <string name="advanced_player_stats_hud_subtitle">Εμφάνιση κουμπιού στις πληροφορίες ροής για εναλλαγή ζωντανών ενδείξεων CPU, μνήμης, buffer, ρυθμού μετάδοσης και θερμοκρασίας κατά την αναπαραγωγή</string>
   <string name="settings_stream_badge_position_top">Πάνω</string>
@@ -3256,8 +3249,6 @@
   <string name="advanced_nuvio_performance_mode_subtitle">Ενεργοποιεί εγγενή εκχωρητή υψηλής απόδοσης, μνήμη εκτός σωρού και βελτιστοποιήσεις δικτύου για πιο ομαλή αναπαραγωγή</string>
   <string name="diag_value_decoder_hidden">%1$s (κρυφό)</string>
   <string name="web_debrid_tab_formatter">Διαμορφωτής</string>
-  <string name="player_report_issue_sending">Αποστολή αναφοράς αναπαραγωγής...</string>
-  <string name="player_report_issue_sent_button">Η αναφορά στάλθηκε</string>
   <string name="dv7_libdovi_mode_4_title">Λειτουργία 4 — 8.4 (στατικό)</string>
   <string name="diag_label_conversions">Μετατροπές</string>
   <string name="stream_test_label_parallel16">Παράλληλη σύνδεση (16 συνδέσεις)</string>
@@ -3268,10 +3259,8 @@
   <string name="stream_test_btn_measuring_parallel4">Μέτρηση παράλληλης (4 συνδέσεις)...</string>
   <string name="diag_label_source_profile">Προφίλ πηγής</string>
   <string name="web_debrid_per_quality">Ανά ποιότητα</string>
-  <string name="advanced_playback_issue_reports">Αναφορές προβλημάτων αναπαραγωγής</string>
   <string name="buffer_device_ram_info">RAM συσκευής: %s</string>
   <string name="diag_value_on">Ενεργό</string>
-  <string name="player_report_issue_sent">Η αναφορά στάλθηκε: %1$s</string>
   <string name="hero_synopsis_dismiss_hint">Πατήστε πίσω για κλείσιμο</string>
   <string name="player_error_play_stream_failed">Αποτυχία αναπαραγωγής της επιλεγμένης ροής</string>
   <string name="stream_test_section_header">Διαγνωστικά ταχύτητας ροής</string>
@@ -3345,7 +3334,6 @@
   <string name="diag_label_rebuffers">Επαναφορτίσεις buffer</string>
   <string name="player_play_without_audio">Αναπαραγωγή χωρίς ήχο</string>
   <string name="player_audio_unavailable_hint">Το κομμάτι ήχου αυτής της ροής δεν μπορεί να αποκρυπτογραφηθεί επειδή λείπει το κλειδί DRM. Μπορείτε να παρακολουθήσετε το βίντεο χωρίς ήχο.</string>
-  <string name="player_report_issue">Αναφορά προβλήματος</string>
   <string name="unit_size_gb">%1$s GB</string>
   <string name="supporters_contributors_donation_progress_remaining">Μετά το 100%, η επιπλέον υποστήριξη διατίθεται στην ανάπτυξη.</string>
   <string name="stream_test_btn_measuring_parallel1">Μέτρηση παράλληλης (1 σύνδεση)...</string>
@@ -3364,7 +3352,6 @@
   <string name="diag_label_dv7_decoder">Αποκωδικοποιητής DV7</string>
   <string name="advanced_nuvio_performance_mode">Εγγενής μνήμη ExoPlayer</string>
   <string name="web_debrid_stream_rules">Κανόνες ροών</string>
-  <string name="player_report_issue_failed">Δεν ήταν δυνατή η αποστολή αναφοράς</string>
   <string name="web_debrid_min_size_gb">Ελάχιστο μέγεθος (GB)</string>
   <string name="dv7_libdovi_mode_1_title">Λειτουργία 1 — MEL</string>
   <string name="dv7_libdovi_mode_row_title">Λειτουργία μετατροπής</string>
@@ -3446,21 +3433,6 @@
   <string name="settings_style_zen_desc">Απλή, επίπεδη διάταξη</string>
   <string name="settings_style_horizon">Επάνω γραμμή</string>
   <string name="settings_style_horizon_desc">Καρτέλες πλοήγησης στο επάνω μέρος</string>
-  <string name="advanced_sentry_reports">Αναφορές σφαλμάτων Sentry</string>
-  <string name="advanced_sentry_reports_subtitle">Αποστολή αναφορών σφαλμάτων και ANR με ασφαλές πλαίσιο δεδομένων. Ενεργό από προεπιλογή.</string>
-  <string name="sentry_enable_dialog_title">Ενεργοποίηση αναφορών σφαλμάτων;</string>
-  <string name="sentry_enable_dialog_subtitle">Οι αναφορές σφαλμάτων βοηθούν στον εντοπισμό προβλημάτων που αφορούν τη συσκευή σας, χωρίς να χρειάζεται να αναπαράγετε το πρόβλημα με αρχεία καταγραφής ADB.</string>
-  <string name="sentry_disable_dialog_title">Απενεργοποίηση αναφορών σφαλμάτων;</string>
-  <string name="sentry_disable_dialog_subtitle">Τα μελλοντικά σφάλματα και τα τρέχοντα ANR από αυτήν τη συσκευή δεν θα αναφέρονται. Αυτό μπορεί να δυσκολέψει σημαντικά τη διόρθωση προβλημάτων που αφορούν συγκεκριμένες συσκευές.</string>
-  <string name="sentry_help_title">Πώς βοηθά</string>
-  <string name="sentry_help_body">Οι αναφορές ομαδοποιούνται ανά έκδοση εφαρμογής, μοντέλο συσκευής, έκδοση Android και stack trace, ώστε να διορθώνονται πρώτα τα πιο συχνά πραγματικά σφάλματα.</string>
-  <string name="sentry_sent_title">Αποστέλλονται</string>
-  <string name="sentry_sent_body">Σφάλματα, τρέχοντα ANR, stack traces, έκδοση εφαρμογής, τύπος build, flavor, μεταδεδομένα συσκευής και λειτουργικού συστήματος, καθώς και ασφαλή ίχνη δικτύου με μέθοδο, διακομιστή, διαδρομή, κατάσταση, διάρκεια και τύπο εξαίρεσης.</string>
-  <string name="sentry_not_sent_title">Δεν αποστέλλονται</string>
-  <string name="sentry_not_sent_body">Κωδικοί πρόσβασης, tokens πρόσβασης, tokens ανανέωσης, σώματα αιτημάτων και αποκρίσεων, headers, cookies, στιγμιότυπα οθόνης, ιεραρχία προβολών, επανάληψη συνεδρίας, ακατέργαστα διαγνωστικά και τιμές ερωτήματος ή τμήματος του URL ροής.</string>
-  <string name="sentry_keep_enabled">Παραμονή ενεργό</string>
-  <string name="sentry_turn_off">Απενεργοποίηση</string>
-  <string name="sentry_turn_on">Ενεργοποίηση</string>
   <string name="debug_section_progress">Δείκτης προόδου</string>
   <string name="debug_progress_indicator_title">Δείκτης φόρτωσης</string>
   <string name="debug_progress_indicator_subtitle">Προεπισκόπηση του κοινού κινούμενου δείκτη φόρτωσης σε συνήθη μεγέθη διεπαφής</string>

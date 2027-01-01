@@ -201,6 +201,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setSkipIntroEnabled(enabled)
     }
 
+    suspend fun setSkipIntroOnlineLookupEnabled(enabled: Boolean) {
+        playerSettingsDataStore.setSkipIntroOnlineLookupEnabled(enabled)
+    }
+
     suspend fun setParentalGuideEnabled(enabled: Boolean) {
         playerSettingsDataStore.setParentalGuideEnabled(enabled)
     }

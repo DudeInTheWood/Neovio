@@ -80,7 +80,6 @@ import com.nuvio.tv.data.local.FrameRateMatchingMode
 import com.nuvio.tv.data.local.SUBTITLE_LANGUAGE_FORCED
 import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.data.local.PlayerSettings
-import com.nuvio.tv.data.repository.PlaybackIssueErrorInput
 import com.nuvio.tv.domain.model.Subtitle
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -209,16 +208,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             hasScannedTextTracksOnce = false
             lastPlaybackDiagnosticsForReport = LastPlaybackDiagnostics.EMPTY
             currentVideoDecoderName = null
-            lastPlaybackIssueError = null
-            playbackIssueReportRequestVersion.incrementAndGet()
             playbackAnalyticsDiagnostics.reset()
-            _uiState.update {
-                it.copy(
-                    playbackIssueReportStatus = PlaybackIssueReportStatus.Idle,
-                    playbackIssueReportId = null,
-                    playbackIssueReportError = null
-                )
-            }
             resetLoadingOverlayForNewStream()
             _uiState.update { it.copy(canPlayWithoutAudio = false) }
             if (startPaused) {
@@ -302,7 +292,6 @@ internal fun PlayerRuntimeController.initializePlayer(
                     resizeMode = playerSettings.resizeMode,
                     aspectMode = deviceAspectMode,
                     tunneledSurfaceFill = tunneledSurfaceFill,
-                    playbackIssueReportsEnabled = playerSettings.playbackIssueReportsEnabled,
                     tunnelingEnabled = tunnelingActive &&
                             effectiveInternalPlayerEngine != InternalPlayerEngine.MVP_PLAYER
                 )
@@ -1490,8 +1479,6 @@ internal fun PlayerRuntimeController.initializePlayer(
                                     showLoadingOverlay = false,
                                     loadingMessage = null,
                                     loadingProgress = if (it.loadingProgress != null) 1f else null,
-                                    loadingIssueReportVisible = false,
-                                    loadingIssueElapsedMs = 0L,
                                     showPlayerEngineSwitchInfo = false
                                 )
                             }
@@ -1730,15 +1717,6 @@ internal fun PlayerRuntimeController.initializePlayer(
                             result = "Error: $detailedError"
                         )
                         lastPlaybackDiagnosticsForReport = errorDiagnostics
-                        lastPlaybackIssueError = PlaybackIssueErrorInput(
-                            displayMessage = detailedError,
-                            errorCode = error.errorCode,
-                            errorCodeName = error.errorCodeName,
-                            exceptionClass = error.javaClass.name,
-                            causeClass = error.cause?.javaClass?.name,
-                            causeMessage = error.cause?.message,
-                            httpStatus = error.findInvalidResponseCodeException()?.responseCode
-                        )
                         scope.launch {
                             runCatching {
                                 playerSettingsDataStore.setLastPlaybackDiagnostics(errorDiagnostics)
@@ -1764,8 +1742,6 @@ internal fun PlayerRuntimeController.initializePlayer(
                                 showSwitchToMpvErrorAction = canSwitchToMpvOnFatal,
                                 showLoadingOverlay = false,
                                 showPauseOverlay = false,
-                                loadingIssueReportVisible = false,
-                                loadingIssueElapsedMs = 0L,
                                 playbackEnded = false,
                                 postPlayMode = null
                             )
@@ -2008,15 +1984,6 @@ internal fun PlayerRuntimeController.initializePlayer(
                 result = "Error: $displayError"
             )
             lastPlaybackDiagnosticsForReport = diagnostics
-            lastPlaybackIssueError = PlaybackIssueErrorInput(
-                displayMessage = displayError,
-                errorCode = null,
-                errorCodeName = null,
-                exceptionClass = e.javaClass.name,
-                causeClass = e.cause?.javaClass?.name,
-                causeMessage = e.cause?.message ?: e.message,
-                httpStatus = null
-            )
             scope.launch {
                 runCatching { playerSettingsDataStore.setLastPlaybackDiagnostics(diagnostics) }
             }
@@ -2024,8 +1991,6 @@ internal fun PlayerRuntimeController.initializePlayer(
                 it.copy(
                     error = displayError,
                     showLoadingOverlay = false,
-                    loadingIssueReportVisible = false,
-                    loadingIssueElapsedMs = 0L
                 )
             }
         }
@@ -2225,8 +2190,6 @@ internal fun PlayerRuntimeController.resetLoadingOverlayForNewStream() {
             showControls = false,
             isExoBufferingWithPlayIntent = false,
             loadingMessage = preparingMessage,
-            loadingIssueReportVisible = false,
-            loadingIssueElapsedMs = 0L,
             loadingProgress = null,
             isHdrVideo = false
         )

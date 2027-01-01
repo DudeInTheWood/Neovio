@@ -419,6 +419,7 @@ class MetaDetailsViewModel @Inject constructor(
                 trailerAutoplayEnabled = settings.enabled
                 trailerDelayMs = settings.delaySeconds * 1000L
                 trailerPlayInBackground = settings.playInBackground
+                if (settings.enabled && _uiState.value.isTrailerOnDemand) fetchTrailerUrl()
                 _uiState.update { state ->
                     if (state.pauseBackgroundTrailerOnScroll == settings.pauseOnScroll) {
                         state
@@ -3226,6 +3227,9 @@ class MetaDetailsViewModel @Inject constructor(
 
         trailerFetchJob?.cancel()
         trailerFetchJob = viewModelScope.launch {
+            val onDemand = !trailerSettingsDataStore.settings.first().enabled
+            _uiState.update { it.copy(isTrailerOnDemand = onDemand && meta.firstPlayableTrailer() != null) }
+            if (onDemand) return@launch
             _uiState.update { state ->
                 if (state.isTrailerLoading) state else state.copy(isTrailerLoading = true)
             }
@@ -3361,7 +3365,10 @@ class MetaDetailsViewModel @Inject constructor(
 
     private fun handleTrailerButtonClick() {
         val state = _uiState.value
-        if (state.trailerUrl.isNullOrBlank()) return
+        if (state.trailerUrl.isNullOrBlank()) {
+            if (state.isTrailerOnDemand) state.meta?.firstPlayableTrailer()?.let(::handleSharedTrailerSelected)
+            return
+        }
         if (!AppFeaturePolicy.inAppTrailerPlaybackEnabled || trailerUrlIsExternal) {
             openExternalTrailer(state.trailerUrl)
             return
@@ -3549,3 +3556,9 @@ class MetaDetailsViewModel @Inject constructor(
         nextToWatchJob?.cancel()
     }
 }
+
+/** The trailer the Trailer button plays when nothing was looked up ahead of time. */
+internal fun Meta.firstPlayableTrailer(): MetaTrailer? =
+    trailerUrls.firstOrNull { it.isNotBlank() }?.let { MetaTrailer(type = "Trailer", url = it) }
+        ?: trailerYtIds.firstOrNull { it.isNotBlank() }?.let { MetaTrailer(type = "Trailer", ytId = it) }
+        ?: trailers.firstOrNull { it.playbackKey != null }

@@ -1161,6 +1161,7 @@ fun MetaDetailsScreen(
                         viewModel.isSeasonFullyWatched(season)
                     },
                     trailerUrl = uiState.trailerUrl,
+                    isTrailerOnDemand = uiState.isTrailerOnDemand,
                     trailerAudioUrl = uiState.trailerAudioUrl,
                     isTrailerPlaying = uiState.isTrailerPlaying,
                     isBackgroundTrailerPlaying = uiState.isBackgroundTrailerPlaying,
@@ -1452,6 +1453,7 @@ private fun MetaDetailsContent(
     onMarkPreviousSeasonsWatched: (Int) -> Unit,
     isSeasonFullyWatched: (Int) -> Boolean,
     trailerUrl: String?,
+    isTrailerOnDemand: Boolean,
     trailerAudioUrl: String?,
     isTrailerPlaying: Boolean,
     isBackgroundTrailerPlaying: Boolean,
@@ -2830,7 +2832,7 @@ private fun MetaDetailsContent(
                         hideMetaInfoImdb = !showStandardOverallRatings,
                         tmdbRating = tmdbRating.takeIf { showStandardOverallRatings },
                         showFullReleaseDate = showFullReleaseDate,
-                        trailerAvailable = trailerButtonEnabled && !trailerUrl.isNullOrBlank(),
+                        trailerAvailable = trailerButtonEnabled && (isTrailerOnDemand || !trailerUrl.isNullOrBlank()),
                         onTrailerClick = onTrailerButtonClick,
                         showRandomEpisodeButton = showRandomEpisodeButton,
                         onRandomEpisodeClick = {
@@ -3196,6 +3198,7 @@ private fun MetaDetailsContent(
                                 TrailerSection(
                                     trailers = meta.trailers,
                                     fallbackThumbnail = meta.backdropUrl,
+                                    loadYouTubeThumbnails = !isTrailerOnDemand,
                                     listState = trailerListState,
                                     posterCardCornerRadius = posterCardCornerRadiusDp.dp,
                                     upFocusRequester = if (hasVisiblePeopleTabs) trailerTabFocusRequester else seasonDownFocusRequester ?: heroPlayFocusRequester,

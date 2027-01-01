@@ -856,7 +856,13 @@ internal class AudioSubtitleSyncController(
     private enum class FallbackState { Idle, Loading, Done }
 
     /** The title being played, used to look up English references when the addons return none. */
-    fun setContent(type: String?, videoId: String?, episode: SubtitleEpisode? = null) {
+    fun setContent(
+        type: String?,
+        videoId: String?,
+        episode: SubtitleEpisode? = null,
+        /** Whether the title may be looked up at OpenSubtitles; asked on a background thread. */
+        publicLookupAllowed: suspend () -> Boolean,
+    ) {
         contentEpisode = episode
         val key = if (type.isNullOrBlank() || videoId.isNullOrBlank()) null else "$type|$videoId"
         if (key == contentKey) return
@@ -864,16 +870,22 @@ internal class AudioSubtitleSyncController(
         fallbackCandidates = emptyList()
         fallbackState = FallbackState.Idle
         fallbackListeners.clear()
-        if (key != null && enabled) loadFallbackCandidates(key, type!!, videoId!!)
+        if (key != null && enabled) loadFallbackCandidates(key, type!!, videoId!!, publicLookupAllowed)
     }
 
-    private fun loadFallbackCandidates(key: String, type: String, videoId: String) {
+    private fun loadFallbackCandidates(
+        key: String,
+        type: String,
+        videoId: String,
+        publicLookupAllowed: suspend () -> Boolean,
+    ) {
         fallbackState = FallbackState.Loading
         try {
             fetchPool.execute {
                 val canonicalType = if (type.equals("tv", ignoreCase = true)) "series" else type.lowercase()
                 val url = "$OPEN_SUBTITLES_FALLBACK/subtitles/$canonicalType/$videoId.json"
                 val found = runCatching {
+                    if (!runBlocking { publicLookupAllowed() }) return@runCatching emptyList()
                     val body = runBlocking { AutomaticSubtitleSync.downloadSubtitleBody(url = url, headers = emptyMap()) }
                     val array = org.json.JSONObject(body).optJSONArray("subtitles") ?: org.json.JSONArray()
                     (0 until array.length()).mapNotNull { index ->
@@ -1416,7 +1428,7 @@ internal class AudioSubtitleSyncController(
         private val NEAR_PLAYHEAD_FRAMES = (5_000 / SpeechTimeline.FRAME_DURATION_MS).toInt()
         /** Audio playback should have buffered before sampling opens another connection. */
         private val BUFFERED_AHEAD_FRAMES = (15_000 / SpeechTimeline.FRAME_DURATION_MS).toInt()
-        private const val OPEN_SUBTITLES_FALLBACK = "https://opensubtitles-v3.strem.io"
+        internal const val OPEN_SUBTITLES_FALLBACK = "https://opensubtitles-v3.strem.io"
         private const val RECOGNIZER_THREADS = 2
 
         /** Language tags that say nothing about the language spoken. */

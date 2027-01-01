@@ -45,11 +45,11 @@ class MdbListRatingsClientTest {
         harness.connected()
         harness.reply(401)
         harness.reply(body = MdbListTestHarness.TOKEN_RESPONSE)
-        harness.reply(body = """[{"ids":{"imdb":"tt1234567"},"ratings":[{"source":"imdb","value":8.1}]}]""")
+        harness.reply(body = """[{"ids":{"imdb":"tt1234567"},"ratings":[{"source":"trakt","value":8.1}]}]""")
 
         val result = client.getMediaBatch("imdb", "movie", ids, requireNotNull(client.credential("")))
 
-        assertEquals(8.1, result?.single()?.toRatings()?.imdb)
+        assertEquals(8.1, result?.single()?.toRatings()?.trakt)
         assertEquals(listOf("/imdb/movie/", "/oauth/token/", "/imdb/movie/"), harness.engine.requests.map { it.path })
         assertEquals("access-two", harness.engine.requests.last().accessToken)
         assertEquals("""{"ids":["tt1234567","tt7654321"],"append_to_response":["keyword"]}""", harness.engine.requests.last().body)
@@ -74,7 +74,7 @@ class MdbListRatingsClientTest {
     @Test
     fun `account change during a ratings request discards the stale response`() = runTest {
         harness.connected()
-        harness.reply(body = """[{"ids":{"imdb":"tt1234567"},"ratings":[{"source":"imdb","value":8.1}]}]""")
+        harness.reply(body = """[{"ids":{"imdb":"tt1234567"},"ratings":[{"source":"trakt","value":8.1}]}]""")
         harness.engine.intercept = { harness.store.selectProfile(2) }
 
         expectMdbListFailure<CancellationException> {
