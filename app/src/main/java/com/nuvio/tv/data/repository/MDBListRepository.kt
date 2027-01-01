@@ -31,45 +31,6 @@ class MDBListRepository internal constructor(
 
     fun isAvailable(settings: MDBListSettings): Boolean = settings.enabled && api.credential(settings.apiKey) != null
 
-    suspend fun getImdbRatingForItem(itemId: String, itemType: String): Double? {
-        val settings = settingsDataStore.settings.first()
-        if (!settings.enabled) return null
-        val credential = api.credential(settings.apiKey) ?: return null
-
-        val mediaType = normalizeMediaType(itemType)
-        val ref = resolveMediaRef(
-            meta = Meta(
-                id = itemId,
-                type = when (normalizeMediaType(itemType)) {
-                    "show" -> com.nuvio.tv.domain.model.ContentType.SERIES
-                    else -> com.nuvio.tv.domain.model.ContentType.MOVIE
-                },
-                name = itemId,
-                poster = null,
-                posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
-                background = null,
-                logo = null,
-                description = null,
-                releaseInfo = null,
-                imdbRating = null,
-                genres = emptyList(),
-                runtime = null,
-                director = emptyList(),
-                cast = emptyList(),
-                videos = emptyList(),
-                country = null,
-                awards = null,
-                language = null,
-                links = emptyList()
-            ),
-            fallbackItemId = itemId,
-            fallbackItemType = itemType,
-            mediaType = mediaType
-        ) ?: return null
-
-        return ratingsLoader.getRatings(ref.provider, ref.mediaType, ref.id, credential)?.imdb
-    }
-
     suspend fun getRatingsForMeta(
         meta: Meta,
         fallbackItemId: String,
@@ -106,12 +67,11 @@ class MDBListRepository internal constructor(
     }
 
     private fun MDBListSettings.hasEnabledProviders(): Boolean =
-        showTrakt || showImdb || showTmdb || showLetterboxd || showTomatoes || showAudience || showMetacritic || showMal
+        showTrakt || showTmdb || showLetterboxd || showTomatoes || showAudience || showMetacritic || showMal
 
     private fun MDBListSettings.visibleRatings(allRatings: MDBListRatings): MDBListRatingsResult? {
         val ratings = MDBListRatings(
             trakt = allRatings.trakt.takeIf { showTrakt },
-            imdb = allRatings.imdb.takeIf { showImdb },
             tmdb = allRatings.tmdb.takeIf { showTmdb },
             letterboxd = allRatings.letterboxd.takeIf { showLetterboxd },
             tomatoes = allRatings.tomatoes.takeIf { showTomatoes },
@@ -121,7 +81,7 @@ class MDBListRepository internal constructor(
             tomatoesCertified = showTomatoes && allRatings.tomatoesCertified,
             audienceCertified = showAudience && allRatings.audienceCertified
         ).takeUnless { it.isEmpty() } ?: return null
-        return MDBListRatingsResult(ratings, hasImdbRating = ratings.imdb != null)
+        return MDBListRatingsResult(ratings)
     }
 
     private fun resolveMediaRef(

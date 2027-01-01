@@ -10,7 +10,6 @@ import com.nuvio.tv.core.util.isEpisodeReleaseAired
 import com.nuvio.tv.core.util.parseEpisodeReleaseInstant
 import com.nuvio.tv.core.util.parseEpisodeReleaseLocalDate
 import com.nuvio.tv.core.util.selectEpisodeReleaseValue
-import com.nuvio.tv.data.repository.AddonEpisodeAirDate
 import com.nuvio.tv.data.simkl.SimklLibraryEntry
 import com.nuvio.tv.data.simkl.SimklSyncSnapshot
 import com.nuvio.tv.data.simkl.mediaReference
@@ -2206,22 +2205,11 @@ private suspend fun HomeViewModel.enrichInProgressItem(
     } else null
     val imdbRating = tmdbData?.rating?.toFloat() ?: meta.imdbRating
 
-    // Fetch episode rating: external wins over addon (same as detail screen).
+    // Only the user's own media server supplies episode ratings.
     val episodeRating = if (isSeriesTypeCW(item.progress.contentType) &&
         item.progress.season != null && item.progress.episode != null
     ) {
-        val addonRating = resolveVideoForProgress(item.progress, meta)?.rating?.toFloat()
-        val externalRating = run {
-            val imdbId = extractImdbIdFromContentId(item.progress.contentId)
-            val tmdbIdStr = runCatching { tmdbService.ensureTmdbId(item.progress.contentId, item.progress.contentType) }.getOrNull()
-            val tmdbIdInt = tmdbIdStr?.toIntOrNull()
-            if (imdbId != null || tmdbIdInt != null) {
-                runCatching {
-                    imdbEpisodeRatingsRepository.getEpisodeRatings(imdbId, tmdbIdInt, meta.videos.map { AddonEpisodeAirDate(it.season, it.episode, it.released) })
-                }.getOrNull()?.get(item.progress.season!! to item.progress.episode!!)?.toFloat()
-            } else null
-        }
-        externalRating ?: addonRating
+        resolveVideoForProgress(item.progress, meta)?.rating?.toFloat()
     } else null
 
     val settings = currentTmdbSettings
@@ -2319,23 +2307,8 @@ private suspend fun HomeViewModel.enrichNextUpItem(
         hasAired = hasAired
     )
 
-    // Fetch episode rating: external wins over addon (same as detail screen).
-    val episodeRating = run {
-        val s = video?.season ?: item.info.season
-        val e = video?.episode ?: item.info.episode
-        val addonRating = video?.rating?.toFloat()
-        val externalRating = run {
-            val imdbId = extractImdbIdFromContentId(item.info.contentId)
-            val tmdbIdStr = runCatching { tmdbService.ensureTmdbId(item.info.contentId, item.info.contentType) }.getOrNull()
-            val tmdbIdInt = tmdbIdStr?.toIntOrNull()
-            if (imdbId != null || tmdbIdInt != null) {
-                runCatching {
-                    imdbEpisodeRatingsRepository.getEpisodeRatings(imdbId, tmdbIdInt, meta.videos.map { AddonEpisodeAirDate(it.season, it.episode, it.released) })
-                }.getOrNull()?.get(s to e)?.toFloat()
-            } else null
-        }
-        externalRating ?: addonRating
-    }
+    // Only the user's own media server supplies episode ratings.
+    val episodeRating = video?.rating?.toFloat()
 
     val settings = currentTmdbSettings
     val enrichedInfo = item.info.copy(
@@ -3225,22 +3198,13 @@ private suspend fun HomeViewModel.resolveContinueWatchingTmdbData(
 
     if (!isSeriesTypeCW(progress.contentType)) {
         val startedAtMs = SystemClock.elapsedRealtime()
-        val mdbEnabled = mdbListRepository.isAvailable(currentMdbListSettings)
-        val (movieMeta, mdbImdbRating) = coroutineScope {
-            val movieDeferred = async {
-                runCatching {
-                    tmdbMetadataService.fetchEnrichment(
-                        tmdbId = tmdbId,
-                        contentType = ContentType.MOVIE,
-                        language = language
-                    )
-                }.getOrNull()
-            }
-            val mdbDeferred = if (mdbEnabled) async {
-                runCatching { mdbListRepository.getImdbRatingForItem(progress.contentId, progress.contentType) }.getOrNull()
-            } else null
-            movieDeferred.await() to mdbDeferred?.await()
-        }
+        val movieMeta = runCatching {
+            tmdbMetadataService.fetchEnrichment(
+                tmdbId = tmdbId,
+                contentType = ContentType.MOVIE,
+                language = language
+            )
+        }.getOrNull()
         debug?.recordTmdbCall(
             kind = "in-progress-movie-enrichment",
             elapsedMs = SystemClock.elapsedRealtime() - startedAtMs,
@@ -3257,7 +3221,7 @@ private suspend fun HomeViewModel.resolveContinueWatchingTmdbData(
                 airDate = null,
                 overview = it.description?.trim()?.takeIf { t -> t.isNotEmpty() },
                 showDescription = null,
-                rating = mdbImdbRating ?: it.rating,
+                rating = it.rating,
                 contentLanguage = it.language
             )
         }

@@ -473,8 +473,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio utilise MDBList pour les notes, l’historique de visionnage et le suivi de lecture. Neovio n’est ni affilié à MDBList ni approuvé par MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio utilise l’API IntroDB pour les repères temporels d’intro, de résumé, de générique et d’aperçu fournis par la communauté et utilisés par les commandes de saut. Neovio n’est ni affilié à IntroDB ni approuvé par IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">Jeux de données non commerciaux d’IMDb</string>
-    <string name="licenses_attributions_imdb_body">Neovio utilise les jeux de données non commerciaux d’IMDb, dont title.ratings.tsv.gz, pour les notes et le nombre de votes IMDb. Informations fournies par IMDb (https://www.imdb.com). Utilisées avec autorisation. Les données d’IMDb sont destinées à un usage personnel et non commercial, conformément aux conditions d’IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Utilisé comme moteur de lecture Android. Distribué sous licence Apache, version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -1011,19 +1009,6 @@
     <string name="sub_shadow_opacity">Opacité de l’ombre</string>
     <string name="sub_shadow_size">Taille de l’ombre</string>
     <string name="sub_reset_appearance">Réinitialiser l’apparence</string>
-    <string name="sub_advanced_section">Rendu avancé des sous-titres</string>
-    <string name="sub_libass">Utiliser libass pour les sous-titres ASS/SSA</string>
-    <string name="sub_libass_sub">Rendu ASS/SSA avancé (styles, positionnement, animations)</string>
-    <string name="sub_libass_mode">Mode de rendu libass</string>
-    <string name="sub_libass_render_scale">Résolution de rendu des sous-titres</string>
-    <string name="sub_libass_render_scale_sub">Une résolution plus basse améliore les performances avec les mises en forme complexes, au prix d’une moindre netteté.</string>
-    <string name="sub_libass_render_mode">Mode de rendu ASS</string>
-    <string name="sub_libass_render_mode_sub">Manière dont les sous-titres ASS/SSA sont affichés sur la vidéo</string>
-    <string name="sub_libass_render_mode_tunneled_sub">La lecture tunnelisée contourne la chaîne d’effets vidéo. La superposition est utilisée automatiquement.</string>
-    <string name="sub_libass_render_mode_video_effect">Effet vidéo</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Incruste les sous-titres directement dans chaque image vidéo. Synchronisation à l’image près sur tous les appareils. Le contenu HDR est converti en SDR par mappage tonal.</string>
-    <string name="sub_libass_render_mode_overlay">Superposition</string>
-    <string name="sub_libass_render_mode_overlay_sub">Affiche les sous-titres sur une couche de surface distincte. Préserve la sortie HDR. La synchronisation des sous-titres peut manquer de précision sur certains appareils.</string>
     <string name="sub_org_none">Aucune (ordre par défaut)</string>
     <string name="sub_org_by_lang">Par langue</string>
     <string name="sub_org_by_addon">Par addon</string>
@@ -1377,8 +1362,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Une clé API prévaut sur votre compte connecté pour les notes. Effacez-la pour utiliser de nouveau le compte connecté.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Afficher la note Trakt.</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Afficher la note IMDb (et masquer la ligne IMDb par défaut lorsqu’elle est disponible).</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Afficher la note TMDB.</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2762,7 +2745,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">Code QR d’activation Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Ouvrir Découvrir</string>
     <string name="cd_clear_search">Effacer la recherche</string>
     <string name="cd_voice_search">Recherche vocale</string>

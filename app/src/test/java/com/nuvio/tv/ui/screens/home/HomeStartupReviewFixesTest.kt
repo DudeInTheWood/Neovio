@@ -1122,7 +1122,6 @@ class HomeStartupReviewFixesTest {
             tmdbService = mockk(relaxed = true),
             tmdbMetadataService = mockk(relaxed = true),
             mdbListRepository = mdbListRepository,
-            imdbEpisodeRatingsRepository = mockk(relaxed = true),
             trailerService = mockk(relaxed = true),
             watchedSeriesStateHolder = resolvedWatchedSeriesHolder,
             cwEnrichmentCache = cwEnrichmentCache,

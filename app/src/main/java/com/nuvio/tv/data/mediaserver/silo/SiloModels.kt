@@ -220,7 +220,6 @@ internal data class CatalogItemWire(
     @SerialName("duration_seconds") val durationSeconds: Double? = null,
     val overview: String? = null,
     @SerialName("content_rating") val contentRating: String? = null,
-    @SerialName("rating_imdb") val ratingImdb: Double? = null,
     @SerialName("poster_url") val posterUrl: String? = null,
     @SerialName("backdrop_url") val backdropUrl: String? = null,
     @SerialName("logo_url") val logoUrl: String? = null,

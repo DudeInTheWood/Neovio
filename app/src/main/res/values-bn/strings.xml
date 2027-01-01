@@ -413,8 +413,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio রেটিং, দেখার হিস্ট্রি এবং প্লেব্যাক ট্র্যাকিংয়ের জন্য MDBList ব্যবহার করে। Neovio MDBList দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio স্কিপ কন্ট্রোলের মাধ্যমে ইন্ট্রো, রিক্যাপ, ক্রেডিট এবং প্রিভিউ টাইমস্ট্যাম্পের জন্য IntroDB API ব্যবহার করে। Neovio IntroDB দ্বারা অনুমোদিত বা প্রত্যয়িত নয়।</string>
-    <string name="licenses_attributions_imdb_title">IMDb অ-বাণিজ্যিক ডেটাসেট</string>
-    <string name="licenses_attributions_imdb_body">Neovio IMDb রেটিং এবং ভোট কাউন্টের জন্য title.ratings.tsv.gz-সহ IMDb নন-কমার্শিয়াল ডেটাসেট ব্যবহার করে। তথ্যগুলো IMDb (https://www.imdb.com)-এর সৌজন্যে প্রাপ্ত। অনুমতিক্রমে ব্যবহৃত। IMDb-র শর্ত অনুযায়ী IMDb-র ডেটা ব্যক্তিগত এবং নন-কমার্শিয়াল ব্যবহারের জন্য।</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Android প্লেব্যাক ইঞ্জিন হিসেবে ব্যবহৃত হয়। Apache License, Version 2.0-এর অধীনে লাইসেন্সকৃত।</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -855,10 +853,6 @@
     <string name="sub_outline">আউটলাইন</string>
     <string name="sub_outline_sub">ভালো দৃশ্যমানতার জন্য সাবটাইটেল টেক্সটের চারপাশে আউটলাইন যোগ করুন</string>
     <string name="sub_outline_color">আউটলাইনের রঙ</string>
-    <string name="sub_advanced_section">অ্যাডভান্সড সাবটাইটেল রেন্ডারিং</string>
-    <string name="sub_libass">ASS/SSA সাবটাইটেলের জন্য libass ব্যবহার করুন</string>
-    <string name="sub_libass_sub">পরীক্ষামূলক: উন্নত ASS/SSA রেন্ডারিং (স্টাইল, পজিশনিং, অ্যানিমেশন)</string>
-    <string name="sub_libass_mode">libass রেন্ডার মোড</string>
     <string name="sub_org_none">কোনোটিই নয় (ডিফল্ট ক্রম)</string>
     <string name="sub_org_by_lang">ভাষা অনুযায়ী</string>
     <string name="sub_org_by_addon">অ্যাডন অনুযায়ী</string>
@@ -1151,8 +1145,6 @@
     <string name="mdblist_ratings_key_override_subtitle">একটি API কি রেটিংয়ের জন্য আপনার কানেক্ট করা অ্যাকাউন্টকে ওভাররাইড করে। কানেক্ট করা অ্যাকাউন্ট আবার ব্যবহার করতে এটি ক্লিয়ার করুন।</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Trakt স্কোর দেখান</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">IMDb স্কোর দেখান (এবং অ্যাভেইলেবল থাকলে ডিফল্ট IMDb লাইন লুকান)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">TMDB স্কোর দেখান</string>
     <string name="mdblist_letterboxd_title">লেটারবক্সডি</string>
@@ -2350,7 +2342,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt লোগো</string>
     <string name="cd_trakt_qr">Trakt অ্যাক্টিভেশন QR</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">ডিসকভার খুলুন</string>
     <string name="cd_clear_search">সাফ সার্চ</string>
     <string name="cd_voice_search">ভয়েস সার্চ</string>
@@ -3137,15 +3128,6 @@
     <string name="sub_hdr_brightness">HDR উজ্জ্বলতা</string>
     <string name="sub_hdr_dim_player_controls">HDR-এ প্লেয়ার কন্ট্রোল মৃদু করুন</string>
     <string name="sub_hdr_dim_player_controls_sub">HDR এবং Dolby Vision ভিডিওর উপরে প্রদর্শিত প্লেয়ার কন্ট্রোল ও মেনুতে HDR উজ্জ্বলতা প্রয়োগ করুন</string>
-    <string name="sub_libass_render_scale">সাবটাইটেল রেন্ডার রেজোলিউশন</string>
-    <string name="sub_libass_render_scale_sub">কম রেজোলিউশন শার্পনেস কমার বিনিময়ে ভারী টাইপসেটিংয়ে পারফরম্যান্স উন্নত করে</string>
-    <string name="sub_libass_render_mode">ASS রেন্ডার মোড</string>
-    <string name="sub_libass_render_mode_sub">ভিডিওর উপরে ASS/SSA সাবটাইটেল কীভাবে রেন্ডার করা হবে</string>
-    <string name="sub_libass_render_mode_tunneled_sub">টানেলড প্লেব্যাক ভিডিও ইফেক্টস পাইপলাইন বাইপাস করে। স্বয়ংক্রিয়ভাবে ওভারলে ব্যবহৃত হয়।</string>
-    <string name="sub_libass_render_mode_video_effect">ভিডিও ইফেক্ট</string>
-    <string name="sub_libass_render_mode_video_effect_sub">সরাসরি প্রতিটি ভিডিও ফ্রেমে সাবটাইটেল যুক্ত করে। সমস্ত হার্ডওয়্যারে ফ্রেম-নিখুঁত টাইমিং। HDR কন্টেন্ট SDR-এ টোন-ম্যাপ করা হয়।</string>
-    <string name="sub_libass_render_mode_overlay">ওভারলে</string>
-    <string name="sub_libass_render_mode_overlay_sub">একটি পৃথক সারফেস লেয়ারে সাবটাইটেল রেন্ডার করে। HDR আউটপুট বজায় রাখে। কিছু ডিভাইসে সাবটাইটেল টাইমিং পুরোপুরি নিখুঁত নাও হতে পারে।</string>
     <string name="autoplay_preload_next_episode">পরবর্তী পর্বের সোর্সগুলো প্রিলোড করুন</string>
     <string name="autoplay_preload_next_episode_sub">পরবর্তী পর্বের বাটন উপস্থিত হওয়ার আগেই ব্যাকগ্রাউন্ডে সোর্স সার্চ করা শুরু করুন।</string>
     <string name="layout_trailer_play_in_background">ব্যাকগ্রাউন্ডে প্লে করুন</string>

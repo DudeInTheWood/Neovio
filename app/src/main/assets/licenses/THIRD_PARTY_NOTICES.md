@@ -24,13 +24,12 @@ given, that history does not record one.
 | `lib-decoder-iamf` | Apache-2.0 (wrapper), BSD-3-Clause-Clear (libiamf) | Media3 IAMF extension with libiamf (https://github.com/AOMediaCodec/libiamf) |
 | `lib-nuvio-engine-android` 0.1.9 | GPL-3.0 | https://github.com/NuvioMedia/nuvio-engine. Contains libtorrent 2.0.12 (BSD-3-Clause, https://libtorrent.org) |
 | `nextlib-mediainfo-local` | GPL-3.0 | Modified build of https://github.com/anilbeesetti/nextlib with FFmpeg linked in |
-| `nuvio-libass` | No license stated by its repository | https://github.com/NuvioMedia/nuvio-libass. Based on Plezy (GPL-3.0, https://github.com/edde746/plezy) and libass-android (MIT, https://github.com/peerless2012/libass-android); contains libass (ISC) |
-| `quickjs-kt-android` 1.0.5-nuvio | Apache-2.0 (wrapper), MIT (QuickJS) | Modified build of https://github.com/dokar3/quickjs-kt using quickjs-ng |
 | `DV7/libdovi` | MIT | https://github.com/quietvoid/dovi_tool |
 | `native/usenet/prebuilt` | GPL-3.0 | https://github.com/NuvioMedia/nuvio-usenet-engine at the commit in `native/usenet/engine-source.json` |
 
 NuvioTV also includes an MPEG-H decoder made from Fraunhofer software. Neovio
-removed it because that license is not compatible with the GPL.
+removed it because that license is not compatible with the GPL. Neovio also
+removed `nuvio-libass`, which states no license, and all use of IMDb data.
 
 ## Libraries downloaded by the build
 
@@ -41,6 +40,7 @@ removed it because that license is not compatible with the GPL.
 | sherpa-onnx | Apache-2.0, see `audio_sync_NOTICE.md` |
 | AndroidX, Jetpack Compose, Media3, Kotlin, kotlinx, Ktor, Hilt, Guava, Retrofit, OkHttp, Moshi, Gson, Jackson, Coil, Lottie, Haze, Conscrypt, ZXing | Apache-2.0 |
 | Markdown renderer | Apache-2.0 |
+| quickjs-kt 1.0.5 | Apache-2.0 (wrapper), MIT (QuickJS) |
 | Supabase Kotlin, jsoup, crypto-js, Sentry for Android | MIT |
 | NanoHTTPD, RE2/J | BSD-3-Clause |
 
@@ -53,12 +53,11 @@ removed it because that license is not compatible with the GPL.
 | `CustomDefaultTrackNameProvider` | Ported from Just (Video) Player (https://github.com/moneytoo/Player), Unlicense |
 | `StackBlur` in `BlurTransformation` | Based on the stack blur algorithm by Mario Klingemann |
 | Inter, DM Sans, Open Sans | SIL Open Font License 1.1, see `fonts_OFL-1.1.txt` |
-| IMDb ratings | IMDb Non-Commercial Datasets, for personal and non-commercial use only |
 
 ## Trademarks
 
-Plex, Jellyfin, Emby, Silo, Trakt, Simkl, TMDB, IMDb, MDBList, Letterboxd,
+Plex, Jellyfin, Emby, Silo, Trakt, Simkl, TMDB, MDBList, Letterboxd,
 MyAnimeList, Rotten Tomatoes, Metacritic, Premiumize, TorBox, and other names
-and logos belong to their owners. Silo and the Silo mark are trademarks of Silo
+belong to their owners. Silo and the Silo mark are trademarks of Silo
 Media L.L.C. Neovio uses them only to show which service a feature works with
 and is not endorsed by any of them, or by the Nuvio team.

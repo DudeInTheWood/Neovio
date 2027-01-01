@@ -17,8 +17,6 @@ import com.nuvio.tv.data.local.PlayerSettingsDataStore
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.local.TraktSettingsDataStore
 import com.nuvio.tv.data.local.TmdbSettingsDataStore
-import com.nuvio.tv.data.repository.AddonEpisodeAirDate
-import com.nuvio.tv.data.repository.ImdbEpisodeRatingsRepository
 import com.nuvio.tv.data.repository.MDBListRepository
 import com.nuvio.tv.data.repository.TraktCommentsService
 import com.nuvio.tv.data.repository.TraktRelatedService
@@ -119,7 +117,6 @@ class MetaDetailsViewModel @Inject constructor(
     private val tmdbSettingsDataStore: TmdbSettingsDataStore,
     private val tmdbService: TmdbService,
     private val tmdbMetadataService: TmdbMetadataService,
-    private val imdbEpisodeRatingsRepository: ImdbEpisodeRatingsRepository,
     private val mdbListRepository: MDBListRepository,
     private val mdbListSettingsDataStore: MDBListSettingsDataStore,
     private val libraryRepository: LibraryRepository,
@@ -178,7 +175,6 @@ class MetaDetailsViewModel @Inject constructor(
     private var collectionJob: Job? = null
 
     val lastFocusedEpisodeIdBySeason = mutableMapOf<Int, String>()
-    private var episodeRatingsJob: Job? = null
     private var nextToWatchJob: Job? = null
     private var commentsJob: Job? = null
     private var commentsLoadMoreJob: Job? = null
@@ -879,9 +875,7 @@ class MetaDetailsViewModel @Inject constructor(
                 it.copy(
                     isLoading = true,
                     error = null,
-                    episodeImdbRatings = emptyMap(),
-                    isEpisodeRatingsLoading = false,
-                    episodeRatingsError = null,
+                    episodeRatings = emptyMap(),
                     mdbListRatings = null,
                     isMdbListRatingsActive = isMdbListActive,
                     tmdbRating = null,
@@ -1173,7 +1167,7 @@ class MetaDetailsViewModel @Inject constructor(
         // Ratings don't depend on watch progress, so start them before the remote
         // progress wait below, which can take long or never finish if the sync keeps failing.
         if (!isServerItem) {
-            loadEpisodeRatingsAsync(enriched)
+            loadEpisodeRatings(enriched)
             if (cachedMdbListRatings == null) viewModelScope.launch { loadMDBListRatings(enriched) }
         }
 
@@ -1608,115 +1602,15 @@ class MetaDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun loadEpisodeRatingsAsync(meta: Meta) {
-        episodeRatingsJob?.cancel()
-
-        val isSeries = meta.type == ContentType.SERIES || meta.type == ContentType.TV || isSeriesLikeType(meta.apiType)
-        if (!isSeries) {
-            _uiState.update {
-                it.copy(
-                    episodeImdbRatings = emptyMap(),
-                    isEpisodeRatingsLoading = false,
-                    episodeRatingsError = null
-                )
-            }
-            return
-        }
-
-        episodeRatingsJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    episodeImdbRatings = emptyMap(),
-                    isEpisodeRatingsLoading = true,
-                    episodeRatingsError = null
-                )
-            }
-
-            // Ratings the addon supplied on meta.videos[].rating. The repository below
-            // still wins wherever it has an entry.
-            val addonRatings: Map<Pair<Int, Int>, Double> = meta.videos.mapNotNull { video ->
-                val season = video.season ?: return@mapNotNull null
-                val episode = video.episode ?: return@mapNotNull null
-                val rating = video.rating ?: return@mapNotNull null
-                (season to episode) to rating
-            }.toMap()
-
-            try {
-                val tmdbContentType = resolveTmdbContentType(meta)
-                if (tmdbContentType !in listOf(ContentType.SERIES, ContentType.TV)) {
-                    _uiState.update {
-                        it.copy(
-                            episodeImdbRatings = addonRatings,
-                            isEpisodeRatingsLoading = false,
-                            episodeRatingsError = null
-                        )
-                    }
-                    return@launch
-                }
-
-                val tmdbLookupType = tmdbContentType.toApiString()
-                val tmdbIdString = tmdbService.ensureTmdbId(meta.id, tmdbLookupType, fallbackImdbId = meta.imdbId)
-                    ?: tmdbService.ensureTmdbId(itemId, itemType, fallbackImdbId = meta.imdbId)
-                val tmdbId = tmdbIdString?.toIntOrNull()
-                val imdbId = extractImdbId(meta.id) ?: extractImdbId(itemId) ?: meta.imdbId
-
-                if (tmdbId == null && imdbId == null) {
-                    _uiState.update { state ->
-                        if (state.meta == null || state.meta.id != meta.id) {
-                            state
-                        } else {
-                            state.copy(
-                                episodeImdbRatings = addonRatings,
-                                isEpisodeRatingsLoading = false,
-                                episodeRatingsError = if (addonRatings.isEmpty()) {
-                                    localizedContext.getString(R.string.ratings_unavailable)
-                                } else {
-                                    null
-                                }
-                            )
-                        }
-                    }
-                    return@launch
-                }
-
-                val ratings = imdbEpisodeRatingsRepository.getEpisodeRatings(
-                    imdbId = imdbId,
-                    tmdbId = tmdbId,
-                    addonEpisodes = meta.videos.map { AddonEpisodeAirDate(it.season, it.episode, it.released) }
-                )
-
-                _uiState.update { state ->
-                    if (state.meta == null || state.meta.id != meta.id) {
-                        state
-                    } else {
-                        state.copy(
-                            episodeImdbRatings = addonRatings + ratings,
-                            isEpisodeRatingsLoading = false,
-                            episodeRatingsError = null
-                        )
-                    }
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                Log.w(TAG, "Failed to load episode ratings for ${meta.id}: ${error.message}")
-                _uiState.update { state ->
-                    if (state.meta == null || state.meta.id != meta.id) {
-                        state
-                    } else {
-                        state.copy(
-                            episodeImdbRatings = addonRatings,
-                            isEpisodeRatingsLoading = false,
-                            episodeRatingsError = if (addonRatings.isEmpty()) {
-                                localizedContext.getString(R.string.ratings_load_error)
-                            } else {
-                                null
-                            }
-                        )
-                    }
-                }
-            }
-        }
+    /** Only the user's own media server supplies episode ratings, so there is nothing to look up. */
+    private fun loadEpisodeRatings(meta: Meta) {
+        val ratings = meta.videos.mapNotNull { video ->
+            val season = video.season ?: return@mapNotNull null
+            val episode = video.episode ?: return@mapNotNull null
+            val rating = video.rating ?: return@mapNotNull null
+            (season to episode) to rating
+        }.toMap()
+        _uiState.update { it.copy(episodeRatings = ratings) }
     }
 
     private suspend fun enrichMeta(meta: Meta): Meta {

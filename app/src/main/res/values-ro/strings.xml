@@ -467,8 +467,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio folosește MDBList pentru note, istoric de vizionare și urmărirea redării. Neovio nu este afiliat cu și nu este aprobat de MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio folosește API-ul IntroDB pentru marcaje de intro, recapitulare, generic și previzualizare oferite de comunitate, folosite la butoanele de salt. Neovio nu este afiliat cu și nu este aprobat de IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio folosește IMDb Non-Commercial Datasets, inclusiv title.ratings.tsv.gz, pentru notele și numărul de voturi IMDb. Informații oferite de IMDb (https://www.imdb.com). Folosite cu permisiune. Datele IMDb sunt pentru uz personal și necomercial, conform termenilor IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Folosit ca motor de redare Android. Licențiat sub Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -985,19 +983,6 @@
     <string name="sub_shadow_opacity">Opacitate umbră</string>
     <string name="sub_shadow_size">Dimensiune umbră</string>
     <string name="sub_reset_appearance">Resetează aspectul</string>
-    <string name="sub_advanced_section">Afișare avansată subtitrări</string>
-    <string name="sub_libass">Folosește libass pentru subtitrări ASS/SSA</string>
-    <string name="sub_libass_sub">Afișare avansată ASS/SSA (stiluri, poziționare, animații)</string>
-    <string name="sub_libass_mode">Mod afișare libass</string>
-    <string name="sub_libass_render_scale">Calitate afișare subtitrări</string>
-    <string name="sub_libass_render_scale_sub">O rezoluție mai mică îmbunătățește performanța la stilizări complexe, dar scade claritatea</string>
-    <string name="sub_libass_render_mode">Mod afișare ASS</string>
-    <string name="sub_libass_render_mode_sub">Cum sunt desenate subtitrările ASS/SSA peste video</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Redarea tunelată ocolește lanțul de efecte video. Modul Overlay este folosit automat.</string>
-    <string name="sub_libass_render_mode_video_effect">Efect video</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Desenează subtitrările direct pe fiecare cadru video. Sincronizare exactă pe orice hardware. Conținutul HDR este convertit la SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Overlay</string>
-    <string name="sub_libass_render_mode_overlay_sub">Randează subtitrările pe un strat separat. Păstrează ieșirea HDR. Sincronizarea subtitrărilor poate să nu fie perfectă pe unele dispozitive.</string>
     <string name="sub_org_none">Fără (ordinea implicită)</string>
     <string name="sub_org_by_lang">După limbă</string>
     <string name="sub_org_by_addon">După addon</string>
@@ -1339,8 +1324,6 @@
     <string name="mdblist_ratings_key_override_subtitle">O cheie API înlocuiește contul conectat pentru note. Șterge-o pentru a folosi din nou contul conectat.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Afișează nota Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Afișează nota IMDb (și ascunde linia IMDb implicită când este disponibilă)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Afișează nota TMDB</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2693,7 +2676,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">QR activare Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Deschide Descoperă</string>
     <string name="cd_clear_search">Șterge căutarea</string>
     <string name="cd_voice_search">Căutare vocală</string>

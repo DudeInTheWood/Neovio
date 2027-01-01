@@ -130,8 +130,7 @@ internal fun HomeViewModel.replaceCatalogRow(key: String, row: CatalogRow) {
                 if (prev?.mdbListRatings != null && newItem.mdbListRatings == null) {
                     newItem.copy(
                         mdbListRatings = prev.mdbListRatings,
-                        mdbListRatingOrder = prev.mdbListRatingOrder,
-                        imdbRating = prev.mdbListRatings.imdb?.toFloat() ?: newItem.imdbRating
+                        mdbListRatingOrder = prev.mdbListRatingOrder
                     )
                 } else newItem
             }

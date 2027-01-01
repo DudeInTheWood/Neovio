@@ -304,10 +304,6 @@
     <string name="sub_outline">Kontūras (Outline)</string>
     <string name="sub_outline_sub">Pridėti kontūrą aplink subtitrus geresniam matomumui</string>
     <string name="sub_outline_color">Kontūro spalva</string>
-    <string name="sub_advanced_section">Išplėstinis subtitrų atvaizdavimas</string>
-    <string name="sub_libass">Naudoti „libass“ ASS/SSA subtitrams</string>
-    <string name="sub_libass_sub">Išplėstinis ASS/SSA atvaizdavimas (stiliai, pozicionavimas, animacijos)</string>
-    <string name="sub_libass_mode">„Libass“ atvaizdavimo režimas</string>
     <string name="sub_org_none">Nėra (numatytoji tvarka)</string>
     <string name="sub_org_by_lang">Pagal kalbą</string>
     <string name="sub_org_by_addon">Pagal priedą</string>
@@ -452,8 +448,6 @@
     <string name="mdblist_api_key_subtitle">Reikalingas, kad būtų galima gauti įvertinimus iš „MDBList“</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Rodyti „Trakt“ įvertinimą</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Rodyti IMDb įvertinimą (ir paslėpti numatytąją IMDb eilutę, kai prieinama)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Rodyti TMDB įvertinimą</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -1269,8 +1263,6 @@
     <string name="licenses_attributions_mdblist_body">„Neovio“ naudoja „MDBList“ įvertinimams, žiūrėjimo istorijai ir atkūrimui sekti. „Neovio“ nėra susijusi su „MDBList“ ar jos patvirtinta.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">„Neovio“ naudoja „IntroDB“ API bendruomenės pateiktoms pradžios, santraukos, titrų ir peržiūros laiko žymoms, naudojamoms praleidimo valdikliuose. „Neovio“ nėra susijusi su „IntroDB“ ar jos patvirtinta.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">„Neovio“ naudoja IMDb nekomercinius duomenų rinkinius, įskaitant title.ratings.tsv.gz, IMDb įvertinimams ir balsų skaičiui. Informaciją suteikė IMDb (https://www.imdb.com). Naudojama gavus leidimą. Pagal IMDb sąlygas duomenys skirti asmeniniam ir nekomerciniam naudojimui.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Naudojamas kaip „Android“ atkūrimo variklis. Licencijuotas pagal „Apache License“, 2.0 versiją.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -1608,15 +1600,6 @@
     <string name="sub_hdr_brightness">HDR ryškumas</string>
     <string name="sub_hdr_dim_player_controls">Pritemdyti grotuvo valdiklius žiūrint HDR</string>
     <string name="sub_hdr_dim_player_controls_sub">Taikyti HDR ryškumą grotuvo valdikliams ir meniu, rodomiems virš HDR ir „Dolby Vision“ vaizdo</string>
-    <string name="sub_libass_render_scale">Subtitrų atvaizdavimo skiriamoji geba</string>
-    <string name="sub_libass_render_scale_sub">Mažesnė skiriamoji geba pagerina sudėtingo teksto atvaizdavimo našumą, bet sumažina ryškumą</string>
-    <string name="sub_libass_render_mode">ASS atvaizdavimo režimas</string>
-    <string name="sub_libass_render_mode_sub">Kaip ASS/SSA subtitrai piešiami ant vaizdo</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Tunelinis atkūrimas apeina vaizdo efektų apdorojimą. Automatiškai naudojama perdanga.</string>
-    <string name="sub_libass_render_mode_video_effect">Vaizdo efektas</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Piešia subtitrus tiesiai ant kiekvieno vaizdo kadro. Tikslus laikas pagal kadrus visoje aparatinėje įrangoje. HDR turinio tonai pritaikomi SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Perdanga</string>
-    <string name="sub_libass_render_mode_overlay_sub">Atvaizduoja subtitrus atskirame paviršiaus sluoksnyje. Išsaugo HDR išvestį. Kai kuriuose įrenginiuose subtitrų laikas gali būti ne visai tikslus.</string>
     <string name="autoplay_preload_next_episode">Iš anksto įkelti kitos serijos šaltinius</string>
     <string name="autoplay_preload_next_episode_sub">Pradėti ieškoti šaltinių fone dar prieš pasirodant kitos serijos mygtukui.</string>
     <string name="cache_duration_hour_one">%1$d val.</string>
@@ -2570,7 +2553,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">„Trakt“ logotipas</string>
     <string name="cd_trakt_qr">„Trakt“ aktyvavimo QR kodas</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Atidaryti skiltį „Atrasti“</string>
     <string name="cd_clear_search">Išvalyti paiešką</string>
     <string name="cd_voice_search">Paieška balsu</string>

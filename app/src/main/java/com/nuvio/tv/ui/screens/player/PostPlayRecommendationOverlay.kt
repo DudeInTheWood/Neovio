@@ -87,7 +87,7 @@ import coil3.request.crossfade
 import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.domain.model.ContentType
-import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
+import com.nuvio.tv.ui.components.RatingStarLabel
 import com.nuvio.tv.ui.components.MDBListRatingsRow
 import com.nuvio.tv.ui.components.PlayManualOverrideDialog
 import com.nuvio.tv.ui.components.SynopsisDescription
@@ -664,8 +664,7 @@ private fun StandardRatingsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         imdbRating?.let { rating ->
-            ImdbRatingSourceLabel(
-                logoModifier = Modifier.size(30.dp),
+            RatingStarLabel(
                 textStyle = MaterialTheme.typography.labelLarge,
                 textColor = NuvioTheme.extendedColors.textSecondary
             )
@@ -683,11 +682,10 @@ private fun StandardRatingsRow(
             )
         }
         tmdbRating?.let { rating ->
-            AsyncImage(
-                model = R.raw.mdblist_tmdb,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(NuvioTheme.spacing.xl)
+            Text(
+                text = "TMDB",
+                style = MaterialTheme.typography.labelLarge,
+                color = NuvioTheme.extendedColors.textTertiary
             )
             Text(
                 text = (rating * 10).toInt().toString(),

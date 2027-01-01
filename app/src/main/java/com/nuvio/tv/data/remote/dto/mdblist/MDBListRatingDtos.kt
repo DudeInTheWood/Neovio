@@ -33,11 +33,11 @@ data class MDBListMediaResponseDto(
             val source = when (rating.source) {
                 "popcorn", "audience", "tomatoesaudience" -> "audience"
                 "myanimelist", "mal" -> "mal"
-                "imdb", "trakt", "tmdb", "letterboxd", "tomatoes", "metacritic" -> rating.source
+                "trakt", "tmdb", "letterboxd", "tomatoes", "metacritic" -> rating.source
                 else -> return@mapNotNull null
             }
             val maximum = when (source) {
-                "imdb", "mal" -> 10.0
+                "mal" -> 10.0
                 "letterboxd" -> 5.0
                 else -> 100.0
             }
@@ -48,7 +48,6 @@ data class MDBListMediaResponseDto(
         }.distinctBy { it.first }.toMap()
         return MDBListRatings(
             trakt = values["trakt"],
-            imdb = values["imdb"],
             tmdb = values["tmdb"],
             letterboxd = values["letterboxd"],
             tomatoes = values["tomatoes"],

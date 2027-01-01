@@ -20,7 +20,8 @@ fun MetaPreviewDto.toDomainOrNull(catalogType: String, sourceAddonBaseUrl: Strin
         logo = logo,
         description = description,
         releaseInfo = releaseInfo,
-        imdbRating = imdbRating?.toFloatOrNull(),
+        // Addon ratings are usually copied from IMDb, which Neovio does not use.
+        imdbRating = null,
         genres = genres ?: emptyList(),
         runtime = runtime,
         status = status?.trim()?.takeIf { it.isNotBlank() },

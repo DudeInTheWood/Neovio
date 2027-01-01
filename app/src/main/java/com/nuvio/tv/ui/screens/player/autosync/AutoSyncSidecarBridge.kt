@@ -31,11 +31,10 @@ internal suspend fun prepareAutoSyncSidecar(
     url: String,
     headers: Map<String, String>,
     rawBody: String?,
-    useLibass: Boolean,
     timeline: AutoSyncTimelineRetimeResult,
 ): PreparedAutoSyncSidecar? {
     if (!timeline.confident) return null
-    if (!sidecar.canAttachAddonSubtitleViaSidecar(url, useLibass)) return null
+    if (!canAttachAddonSubtitleViaSidecar(url)) return null
 
     return try {
         val originalCues: List<CuesWithTiming> = when {

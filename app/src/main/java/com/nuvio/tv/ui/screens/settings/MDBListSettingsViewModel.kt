@@ -80,7 +80,6 @@ class MDBListSettingsViewModel @Inject constructor(
         when (event) {
             is MDBListSettingsEvent.ToggleEnabled -> update { dataStore.setEnabled(event.enabled) }
             is MDBListSettingsEvent.ToggleTrakt -> update { dataStore.setShowTrakt(event.enabled) }
-            is MDBListSettingsEvent.ToggleImdb -> update { dataStore.setShowImdb(event.enabled) }
             is MDBListSettingsEvent.ToggleTmdb -> update { dataStore.setShowTmdb(event.enabled) }
             is MDBListSettingsEvent.ToggleLetterboxd -> update { dataStore.setShowLetterboxd(event.enabled) }
             is MDBListSettingsEvent.ToggleTomatoes -> update { dataStore.setShowTomatoes(event.enabled) }
@@ -231,7 +230,6 @@ data class MDBListSettingsUiState(
     val apiKey: String = "",
     val isConnected: Boolean = false,
     val showTrakt: Boolean = true,
-    val showImdb: Boolean = true,
     val showTmdb: Boolean = true,
     val showLetterboxd: Boolean = true,
     val showTomatoes: Boolean = true,
@@ -246,7 +244,6 @@ data class MDBListSettingsUiState(
         enabled = settings.enabled,
         apiKey = settings.apiKey,
         showTrakt = settings.showTrakt,
-        showImdb = settings.showImdb,
         showTmdb = settings.showTmdb,
         showLetterboxd = settings.showLetterboxd,
         showTomatoes = settings.showTomatoes,
@@ -261,7 +258,6 @@ data class MDBListSettingsUiState(
 sealed class MDBListSettingsEvent {
     data class ToggleEnabled(val enabled: Boolean) : MDBListSettingsEvent()
     data class ToggleTrakt(val enabled: Boolean) : MDBListSettingsEvent()
-    data class ToggleImdb(val enabled: Boolean) : MDBListSettingsEvent()
     data class ToggleTmdb(val enabled: Boolean) : MDBListSettingsEvent()
     data class ToggleLetterboxd(val enabled: Boolean) : MDBListSettingsEvent()
     data class ToggleTomatoes(val enabled: Boolean) : MDBListSettingsEvent()

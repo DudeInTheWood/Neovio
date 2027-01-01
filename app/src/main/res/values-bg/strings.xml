@@ -453,8 +453,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio използва MDBList за оценки, история на гледане и проследяване на възпроизвеждане. Neovio не е свързан с MDBList или не е одобрен от него.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio използва IntroDB API за предоставяни от общността интро, резюме, надписи и времеви отпечатъци за предварителен преглед, използвани от контролите за пропускане. Neovio не е свързан с или одобрен от IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb некомерсиални набори от данни</string>
-    <string name="licenses_attributions_imdb_body">Neovio използва некомерсиални набори от данни на IMDb, включително title.ratings.tsv.gz, за оценки и брой гласове в IMDb. Информацията е предоставена от IMDb (https://www.imdb.com). Използва се с разрешение. Данните от IMDb са за лична и некомерсиална употреба съгласно условията на IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Използва се като енджин за възпроизвеждане на Android. Лицензиран под Apache License, версия 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -910,12 +908,6 @@
     <string name="sub_hdr_style_sub">Използвайте различен цвят на текста и по-слаба яркост за субтитри на HDR и Dolby Vision видео</string>
     <string name="sub_hdr_text_color">Цвят на HDR текст</string>
     <string name="sub_hdr_brightness">Яркост на HDR субтитрите</string>
-    <string name="sub_advanced_section">Разширено рендиране на субтитри</string>
-    <string name="sub_libass">Използване на libass за субтитри ASS/SSA</string>
-    <string name="sub_libass_sub">Разширено ASS/SSA рендиране (стилове, позициониране, анимации)</string>
-    <string name="sub_libass_mode">Режим на рендериране на Libass</string>
-    <string name="sub_libass_render_scale">Разделителна способност на рендирането на субтитрите</string>
-    <string name="sub_libass_render_scale_sub">По-ниската резолюция подобрява производителността при тежък набор на текст, но за сметка на остротата</string>
     <string name="sub_org_none">Няма (ред по подразбиране)</string>
     <string name="sub_org_by_lang">По език</string>
     <string name="sub_org_by_addon">От добавка</string>
@@ -1231,8 +1223,6 @@
     <string name="mdblist_ratings_key_override_subtitle">API ключът отменя свързания ви акаунт за оценки. Изчистете го, за да използвате отново свързания акаунт.</string>
     <string name="mdblist_trakt_title">Тракт</string>
     <string name="mdblist_trakt_subtitle">Показване на резултата от Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Показване на IMDb резултата (и скриване на реда по подразбиране за IMDb, когато е наличен)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Показване на TMDB резултата</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2551,7 +2541,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Лого на Trakt</string>
     <string name="cd_trakt_qr">QR код за активиране на Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Отваряне на Discover</string>
     <string name="cd_clear_search">Изчистване на търсенето</string>
     <string name="cd_voice_search">Гласово търсене</string>

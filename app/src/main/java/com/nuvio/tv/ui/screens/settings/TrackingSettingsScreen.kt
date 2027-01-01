@@ -602,8 +602,6 @@ internal fun TrackingSettingsOverview(
                             subtitle = traktPresentation.subtitle,
                             value = traktPresentation.value,
                             valueColor = traktPresentation.color,
-                            leadingRawIconRes = R.raw.trakt_tv_favicon,
-                            leadingArtworkSize = 40.dp,
                             onClick = onTraktClick,
                             modifier = Modifier
                                 .focusRequester(traktFocusRequester)
@@ -614,8 +612,6 @@ internal fun TrackingSettingsOverview(
                             subtitle = simklPresentation.subtitle,
                             value = simklPresentation.value,
                             valueColor = simklPresentation.color,
-                            leadingRawIconRes = R.raw.simkl_tv_glyph,
-                            leadingArtworkSize = 40.dp,
                             onClick = onSimklClick,
                             modifier = Modifier
                                 .focusRequester(simklFocusRequester)
@@ -626,8 +622,6 @@ internal fun TrackingSettingsOverview(
                             subtitle = mdbListPresentation.subtitle,
                             value = mdbListPresentation.value,
                             valueColor = mdbListPresentation.color,
-                            leadingRawIconRes = R.raw.mdblist_logo,
-                            leadingArtworkSize = 40.dp,
                             onClick = onMdbListClick,
                             modifier = Modifier
                                 .focusRequester(mdbListFocusRequester)

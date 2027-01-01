@@ -417,8 +417,6 @@
 <string name="licenses_attributions_mdblist_body">Neovio utilizza MDBList per le valutazioni e i dati di fornitori esterni. Neovio non è affiliato né approvato da MDBList.</string>
 <string name="licenses_attributions_introdb_title">IntroDB</string>
 <string name="licenses_attributions_introdb_body">Neovio utilizza l\'API di IntroDB per i timestamp di intro, riassunti, crediti e anteprime forniti dalla community, utilizzati per i controlli di salto. Neovio non è affiliato né approvato da IntroDB.</string>
-<string name="licenses_attributions_imdb_title">Dataset IMDb non commerciali</string>
-<string name="licenses_attributions_imdb_body">Neovio utilizza i dataset non commerciali di IMDb per valutazioni e conteggio voti. Informazioni per gentile concessione di IMDb (https://www.imdb.com). Utilizzato con autorizzazione. I dati IMDb sono per uso personale e non commerciale secondo i termini di IMDb.</string>
 <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
 <string name="licenses_attributions_exoplayer_body">Utilizzato come motore di riproduzione Android. Distribuito sotto licenza Apache, Versione 2.0.</string>
 <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -840,10 +838,6 @@
 <string name="sub_outline">Contorno</string>
 <string name="sub_outline_sub">Aggiungi un contorno al testo dei sottotitoli per una migliore visibilità</string>
 <string name="sub_outline_color">Colore del contorno</string>
-<string name="sub_advanced_section">Rendering avanzato sottotitoli</string>
-<string name="sub_libass">Usa libass per sottotitoli ASS/SSA</string>
-<string name="sub_libass_sub">Sperimentale: rendering ASS/SSA avanzato (stili, posizionamento, animazioni)</string>
-<string name="sub_libass_mode">Modalità rendering Libass</string>
 <string name="sub_org_none">Nessuna (ordine predefinito)</string>
 <string name="sub_org_by_lang">Per lingua</string>
 <string name="sub_org_by_addon">Per addon</string>
@@ -1091,8 +1085,6 @@
 <string name="mdblist_api_key_subtitle">Richiesta per recuperare le valutazioni da MDBList</string>
 <string name="mdblist_trakt_title">Trakt</string>
 <string name="mdblist_trakt_subtitle">Mostra il punteggio Trakt</string>
-<string name="mdblist_imdb_title">IMDb</string>
-<string name="mdblist_imdb_subtitle">Mostra il punteggio IMDb (e nasconde la riga IMDb predefinita quando disponibile)</string>
 <string name="mdblist_tmdb_title">TMDB</string>
 <string name="mdblist_tmdb_subtitle">Mostra il punteggio TMDB</string>
 <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2377,7 +2369,6 @@
 <string name="cd_nuvio_logo">Neovio</string>
 <string name="cd_trakt_logo">Logo Trakt</string>
 <string name="cd_trakt_qr">QR attivazione Trakt</string>
-<string name="cd_imdb">IMDb</string>
 <string name="cd_open_discover">Apri Scopri</string>
 <string name="cd_clear_search">Cancella ricerca</string>
 <string name="cd_voice_search">Ricerca vocale</string>
@@ -3497,15 +3488,6 @@
     <string name="sub_shadow_opacity">Opacità ombra</string>
     <string name="sub_shadow_size">Dimensione ombra</string>
     <string name="sub_reset_appearance">Ripristina aspetto</string>
-    <string name="sub_libass_render_scale">Risoluzione di rendering dei sottotitoli</string>
-    <string name="sub_libass_render_scale_sub">Una risoluzione più bassa migliora le prestazioni con tipografie complesse, a scapito della nitidezza</string>
-    <string name="sub_libass_render_mode">Modalità di rendering ASS</string>
-    <string name="sub_libass_render_mode_sub">Come vengono disegnati i sottotitoli ASS/SSA sul video</string>
-    <string name="sub_libass_render_mode_tunneled_sub">La riproduzione tunneled bypassa la pipeline degli effetti video. Viene usato automaticamente l\'overlay.</string>
-    <string name="sub_libass_render_mode_video_effect">Effetto video</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Disegna i sottotitoli direttamente su ogni fotogramma. Temporizzazione accurata al fotogramma su qualsiasi hardware. I contenuti HDR vengono mappati su SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Overlay</string>
-    <string name="sub_libass_render_mode_overlay_sub">Disegna i sottotitoli su un livello separato. Preserva l\'uscita HDR. La temporizzazione dei sottotitoli potrebbe non essere perfetta su alcuni dispositivi.</string>
     <string name="layout_modern_poster_labels_sub">Mostra il titolo e l\'anno sotto i poster nelle righe della Home.</string>
     <string name="layout_season_posters">Poster delle stagioni</string>
     <string name="layout_season_posters_sub">Mostra le stagioni come poster invece che come schede di testo, quando disponibili.</string>

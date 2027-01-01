@@ -435,8 +435,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio 使用 MDBList 獲取評分、觀看歷史和播放追蹤。Neovio 與 MDBList 無關聯或未經其認可。</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio 使用 IntroDB API 獲取社群提供的片頭、前情提要、片尾和工作人員名單時間戳，用於跳過控制。Neovio 與 IntroDB 無關聯或未經其認可。</string>
-    <string name="licenses_attributions_imdb_title">IMDb 非商業資料集</string>
-    <string name="licenses_attributions_imdb_body">Neovio 使用 IMDb 非商業資料集，包括 title.ratings.tsv.gz，以獲取 IMDb 評分和投票數。資訊由 IMDb 提供 (https://www.imdb.com)。經許可使用。IMDb 資料根據 IMDb 條款僅供個人和非商業使用。</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">用作 Android 播放引擎。基於 Apache License, Version 2.0 授權。</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -861,10 +859,6 @@
     <string name="sub_outline">外框</string>
     <string name="sub_outline_sub">為字幕文字添加外框以獲得更好的可視性</string>
     <string name="sub_outline_color">外框顏色</string>
-    <string name="sub_advanced_section">進階字幕渲染</string>
-    <string name="sub_libass">對 ASS/SSA 字幕使用 libass</string>
-    <string name="sub_libass_sub">實驗性：進階 ASS/SSA 渲染 (樣式、定位、動畫)</string>
-    <string name="sub_libass_mode">Libass 渲染模式</string>
     <string name="sub_org_none">無 (預設順序)</string>
     <string name="sub_org_by_lang">依語言</string>
     <string name="sub_org_by_addon">依擴充套件</string>
@@ -1153,8 +1147,6 @@
     <string name="mdblist_ratings_key_override_subtitle">API 金鑰將覆蓋您已連接的帳戶用於評分。清除它以再次使用已連接的帳戶。</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">顯示 Trakt 分數</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">顯示 IMDb 分數 (並在可用時隱藏預設的 IMDb 行)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">顯示 TMDB 分數</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2417,7 +2409,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt 標誌</string>
     <string name="cd_trakt_qr">Trakt 啟用 QR</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">開啟探索</string>
     <string name="cd_clear_search">清除搜尋</string>
     <string name="cd_voice_search">語音搜尋</string>

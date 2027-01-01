@@ -8,6 +8,8 @@ Bring your own sources. Neovio turns them into a library with artwork, ratings, 
 
 > Neovio is an independent project. It is not made, supported, or endorsed by the Nuvio team.
 
+> **Content:** Neovio is a player. It does not host, sell, or supply any movies, shows, or other content, and it comes with no sources for them. You add your own, and you are responsible for using Neovio only with content you have the right to watch.
+
 ## What's different from NuvioTV
 
 Neovio starts from NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364)) and changes the following.
@@ -88,4 +90,4 @@ Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio
 
 The libraries, fonts, and prebuilt files it includes keep their own licenses. See [third-party notices](./app/src/main/assets/licenses/THIRD_PARTY_NOTICES.md).
 
-Product names and logos of other services belong to their owners. They are used only to show which service a feature works with.
+Names of other services belong to their owners. They are used only to show which service a feature works with. The one logo included is TMDB's, on the **Licenses & Attribution** screen, because TMDB asks apps to show it there.

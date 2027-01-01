@@ -138,7 +138,6 @@ private fun ColumnScope.PlexServersStep(state: PlexSignInState, onPick: (PlexSer
                 value = if (state.serversLoading) null else server.reach.label(),
                 onClick = { onPick(server) },
                 enabled = !state.busy && !state.serversLoading && server.reach != PlexReach.OFFLINE,
-                leadingRawIconRes = R.raw.plex_logo,
                 modifier = modifier
             )
         }

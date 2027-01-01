@@ -251,14 +251,10 @@ fun CommentsSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.trakt_logo_wordmark),
-                contentDescription = stringResource(R.string.cd_trakt_logo),
-                modifier = Modifier
-                    .offset(y = (-1).dp)
-                    .width(47.dp)
-                    .height(20.dp),
-                colorFilter = ColorFilter.tint(NuvioTheme.colors.TextPrimary)
+            Text(
+                text = stringResource(R.string.trakt_name),
+                style = MaterialTheme.typography.titleLarge,
+                color = NuvioTheme.colors.TextPrimary
             )
             Text(
                 text = stringResource(R.string.detail_comments_title),
@@ -870,7 +866,7 @@ fun CommentOverlay(
                     .padding(top = 6.dp, end = NuvioTheme.spacing.xs)
                     .focusRequester(primaryFocusRequester)
                     .focusable()
-                    // The node itself has no text: it is the Trakt wordmark plus the
+                    // The node itself has no text: it is the Trakt name plus the
                     // "click back to close" hint, so merge those two children into its name.
                     .semantics(mergeDescendants = true) { }
                     .focusProperties {
@@ -879,11 +875,11 @@ fun CommentOverlay(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.trakt_logo_wordmark),
-                    contentDescription = stringResource(R.string.cd_trakt_logo),
-                    modifier = Modifier.width(168.dp),
-                    colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.92f))
+                Text(
+                    text = stringResource(R.string.trakt_name),
+                    modifier = Modifier.padding(start = 18.dp),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White.copy(alpha = 0.92f)
                 )
                 Text(
                     text = stringResource(R.string.detail_comments_back_hint),

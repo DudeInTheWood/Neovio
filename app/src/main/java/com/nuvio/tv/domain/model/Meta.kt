@@ -20,6 +20,7 @@ data class Meta(
     val description: String?,
     val releaseInfo: String?,
     val status: String? = null,
+    /** A 0-10 rating from TMDB, Trakt or the user's media server. Never IMDb data; the name is kept for stored entries. */
     val imdbRating: Float?,
     val genres: List<String>,
     val runtime: String?,
