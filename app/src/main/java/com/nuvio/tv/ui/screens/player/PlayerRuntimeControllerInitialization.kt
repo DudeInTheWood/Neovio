@@ -97,7 +97,6 @@ import androidx.media3.common.Tracks
 private const val MPV_AFR_SETTLE_DELAY_MS = 2_000L
 private const val AUDIO_DELAY_REFRESH_DEBOUNCE_MS = 120L
 private const val PLAYER_RELEASE_TIMEOUT_MS = 3000L
-private const val PLAYER_REBUILD_SETTLE_DELAY_MS = 120L
 private const val ADAPTIVE_QUALITY_INCREASE_MIN_DURATION_MS = 2_000
 private const val ADAPTIVE_INITIAL_BITRATE_ESTIMATE_BPS = 25_000_000L
 
@@ -169,6 +168,7 @@ private fun PlayerRuntimeController.disposeExoPlayerBeforeRebuild() {
         // Release native libass resources (renderer, tracks, fonts) before the player.
         runCatching { player.releaseAssHandlerCompat() }
         runCatching { player.release() }
+        com.nuvio.tv.core.player.DecoderRelease.mark()
     }
     _exoPlayer = null
     playbackSpeedAwareAudioSink = null
@@ -1076,7 +1076,7 @@ internal fun PlayerRuntimeController.initializePlayer(
             }
 
             disposeExoPlayerBeforeRebuild()
-            delay(PLAYER_REBUILD_SETTLE_DELAY_MS)
+            delay(com.nuvio.tv.core.player.DecoderRelease.remainingSettleMs())
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
             // Sync background state in case the host activity already left RESUMED before
             // PlayerScreen registered its lifecycle observer.

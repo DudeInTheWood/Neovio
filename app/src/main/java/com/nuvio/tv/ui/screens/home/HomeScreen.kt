@@ -66,6 +66,8 @@ private data class HomePosterOptionsTarget(
 )
 
 private const val HOME_STABLE_GATE_TIMEOUT_MS = 5_000L
+/** How long ready catalogs wait for Continue Watching, so a slow tracking service cannot hide Home. */
+private const val CONTINUE_WATCHING_GATE_GRACE_MS = 1_000L
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -180,13 +182,11 @@ fun HomeScreen(
     }
 
     val effectiveCatalogLoadingStarted = catalogLoadingStarted || uiState.installedAddonsCount > 0
-    val effectiveGateReleased = homeStableGateReleased || (
-        effectiveCatalogLoadingStarted &&
-            !uiState.isLoading &&
-            initialCwResolved &&
-            modernPresentationReady &&
-            (hasCatalogContent || uiState.installedAddonsCount == 0)
-        )
+    val catalogsReady = effectiveCatalogLoadingStarted &&
+        !uiState.isLoading &&
+        modernPresentationReady &&
+        (hasCatalogContent || uiState.installedAddonsCount == 0)
+    val effectiveGateReleased = homeStableGateReleased || (catalogsReady && initialCwResolved)
     SideEffect {
         if (effectiveCatalogLoadingStarted && !catalogLoadingStarted) {
             catalogLoadingStarted = true
@@ -195,6 +195,12 @@ fun HomeScreen(
             Log.d("HomeGate", "RELEASE: catalogs=$hasCatalogContent cwResolved=$initialCwResolved cwItems=${uiState.continueWatchingItems.size} addons=${uiState.installedAddonsCount}")
             homeStableGateReleased = true
         }
+    }
+
+    LaunchedEffect(catalogsReady) {
+        if (!catalogsReady || homeStableGateReleased) return@LaunchedEffect
+        delay(CONTINUE_WATCHING_GATE_GRACE_MS)
+        homeStableGateReleased = true
     }
 
     LaunchedEffect(Unit) {

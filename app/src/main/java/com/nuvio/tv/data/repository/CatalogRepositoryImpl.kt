@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.network.safeApiCall
+import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.poster.withCustomPosterUrls
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.data.mapper.toDomainOrNull
@@ -13,6 +14,7 @@ import com.nuvio.tv.data.mediaserver.messageRes
 import com.nuvio.tv.data.mediaserver.serverFailure
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.remote.api.AddonApi
+import com.nuvio.tv.data.remote.dto.CatalogResponseDto
 import com.nuvio.tv.domain.model.CatalogRow
 import com.nuvio.tv.domain.model.ContentType
 import com.nuvio.tv.domain.repository.CatalogRepository
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -324,38 +327,22 @@ class CatalogRepositoryImpl(
 
         return when (val result = safeApiCall(context) { api.getCatalog(url) }) {
             is NetworkResult.Success -> {
-                val rawItemCount = result.data.metas.size
-                val posterPattern = layoutPreferenceDataStore.customPosterUrlPattern
-                    .let { flow -> flow.first() }
-                val enabledScreens = layoutPreferenceDataStore.customPosterEnabledScreens.first()
-
-                val items = result.data.metas
-                    .mapNotNull { it?.toDomainOrNull(type, addonBaseUrl) }
-                    .distinctBy { it.id }
-                    .withCustomPosterUrls(
-                        com.nuvio.tv.core.poster.patternForScreen(posterPattern, posterScreen, enabledScreens)
-                    )
-                Log.d(
-                    TAG,
-                    "Catalog fetch success addonId=$addonId type=$type catalogId=$catalogId items=${items.size}"
-                )
-
-                val catalogRow = CatalogRow(
+                val catalogRow = result.data.toCatalogRow(
+                    addonBaseUrl = addonBaseUrl,
                     addonId = addonId,
                     addonName = addonName,
-                    addonBaseUrl = addonBaseUrl,
                     catalogId = catalogId,
                     catalogName = catalogName,
-                    type = ContentType.fromString(type),
-                    rawType = type,
-                    items = items,
-                    isLoading = false,
-                    hasMore = supportsSkip && rawItemCount > 0,
-                    currentPage = if (skipStep > 0) skip / skipStep else 0,
-                    supportsSkip = supportsSkip,
+                    type = type,
+                    skip = skip,
                     skipStep = skipStep,
-                    nextSkip = if (supportsSkip && rawItemCount > 0) skip + rawItemCount else skip,
-                    extraArgs = extraArgs
+                    extraArgs = extraArgs,
+                    supportsSkip = supportsSkip,
+                    posterScreen = posterScreen
+                )
+                Log.d(
+                    TAG,
+                    "Catalog fetch success addonId=$addonId type=$type catalogId=$catalogId items=${catalogRow.items.size}"
                 )
                 NetworkResult.Success(catalogRow)
             }
@@ -368,6 +355,84 @@ class CatalogRepositoryImpl(
             }
             NetworkResult.Loading -> NetworkResult.Loading
         }
+    }
+
+    override suspend fun getSavedCatalog(
+        addonBaseUrl: String,
+        addonId: String,
+        addonName: String,
+        catalogId: String,
+        catalogName: String,
+        type: String,
+        skipStep: Int,
+        extraArgs: Map<String, String>,
+        supportsSkip: Boolean
+    ): CatalogRow? {
+        if (ServerCatalog.isServerAddon(addonBaseUrl)) return null
+        val url = buildCatalogUrl(addonBaseUrl, type, catalogId, skip = 0, extraArgs = extraArgs)
+        return try {
+            withContext(Dispatchers.IO) {
+                api.getSavedCatalog(url).execute().body()?.toCatalogRow(
+                    addonBaseUrl = addonBaseUrl,
+                    addonId = addonId,
+                    addonName = addonName,
+                    catalogId = catalogId,
+                    catalogName = catalogName,
+                    type = type,
+                    skip = 0,
+                    skipStep = skipStep,
+                    extraArgs = extraArgs,
+                    supportsSkip = supportsSkip,
+                    posterScreen = CustomPosterScreen.HOME
+                )
+            }?.takeIf { it.items.isNotEmpty() }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Saved catalog unreadable addonId=$addonId type=$type catalogId=$catalogId", error)
+            null
+        }
+    }
+
+    private suspend fun CatalogResponseDto.toCatalogRow(
+        addonBaseUrl: String,
+        addonId: String,
+        addonName: String,
+        catalogId: String,
+        catalogName: String,
+        type: String,
+        skip: Int,
+        skipStep: Int,
+        extraArgs: Map<String, String>,
+        supportsSkip: Boolean,
+        posterScreen: CustomPosterScreen
+    ): CatalogRow {
+        val rawItemCount = metas.size
+        val posterPattern = layoutPreferenceDataStore.customPosterUrlPattern.first()
+        val enabledScreens = layoutPreferenceDataStore.customPosterEnabledScreens.first()
+        val items = metas
+            .mapNotNull { it?.toDomainOrNull(type, addonBaseUrl) }
+            .distinctBy { it.id }
+            .withCustomPosterUrls(
+                com.nuvio.tv.core.poster.patternForScreen(posterPattern, posterScreen, enabledScreens)
+            )
+        return CatalogRow(
+            addonId = addonId,
+            addonName = addonName,
+            addonBaseUrl = addonBaseUrl,
+            catalogId = catalogId,
+            catalogName = catalogName,
+            type = ContentType.fromString(type),
+            rawType = type,
+            items = items,
+            isLoading = false,
+            hasMore = supportsSkip && rawItemCount > 0,
+            currentPage = if (skipStep > 0) skip / skipStep else 0,
+            supportsSkip = supportsSkip,
+            skipStep = skipStep,
+            nextSkip = if (supportsSkip && rawItemCount > 0) skip + rawItemCount else skip,
+            extraArgs = extraArgs
+        )
     }
 
     private fun buildCatalogUrl(

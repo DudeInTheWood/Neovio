@@ -58,6 +58,7 @@ import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.isPlaceholder
+import com.nuvio.tv.ui.screens.settings.MemoryBudget
 import com.nuvio.tv.ui.util.StableList
 import com.nuvio.tv.ui.util.StableMap
 import com.nuvio.tv.ui.util.StableRef
@@ -68,6 +69,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
+
+private const val MAX_PREFETCH_ITEMS_PER_ROW = 8
+/** Shorter than the gap between two single D-pad presses, longer than the repeats of a held key. */
+private const val PREFETCH_SETTLE_MS = 120L
 
 @OptIn(
     ExperimentalFoundationApi::class,
@@ -178,13 +183,17 @@ internal fun ModernHomeRowsList(
         landscapeCatalogCardWidth,
         landscapeCatalogCardHeight
     ) {
-        val prefetchAheadRows = 1
-        val prefetchItemsPerRow = 1
+        val prefetchAheadRows = if (MemoryBudget.isLowRamTier) 1 else 2
+        val cardWidth = if (useLandscapePosters) landscapeCatalogCardWidth else portraitCatalogCardWidth
+        val screenWidthPx = context.resources.displayMetrics.widthPixels
+        // The cards that will be on screen when the row scrolls in.
+        val prefetchItemsPerRow = (screenWidthPx / with(density) { cardWidth.toPx() }.coerceAtLeast(1f)).toInt()
+            .coerceIn(1, MAX_PREFETCH_ITEMS_PER_ROW)
         snapshotFlow {
             verticalRowListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
         }
             .distinctUntilChanged()
-            .debounce(240L) // VERTICAL_PREFETCH_DEBOUNCE_MS
+            .debounce(PREFETCH_SETTLE_MS)
             .collect { lastVisibleRowIndex ->
                 withContext(Dispatchers.IO) {
                     for (rowOffset in 1..prefetchAheadRows) {
@@ -233,8 +242,8 @@ internal fun ModernHomeRowsList(
         }.collectLatest { (firstVisible, lastVisible) ->
             if (lastVisible < 0) return@collectLatest
             // Debounce: restarts on every new emission during rapid scroll.
-            // Only fires when visible indices stabilize for 240ms.
-            delay(240)
+            // Only fires once the visible indices hold still.
+            delay(PREFETCH_SETTLE_MS)
             val rows = latestCarouselRowsForLazy.value
             for (idx in firstVisible.coerceAtLeast(0)..(lastVisible + prefetchAheadForLazy)) {
                 val row = rows.list.getOrNull(idx) ?: continue
