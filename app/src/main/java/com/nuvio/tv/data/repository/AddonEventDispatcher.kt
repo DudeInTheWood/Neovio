@@ -2,6 +2,7 @@ package com.nuvio.tv.data.repository
 
 import android.util.Log
 import com.nuvio.tv.core.streams.supportsResource
+import com.nuvio.tv.data.local.TrackingAddonConsentStore
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.domain.model.Addon
@@ -46,7 +47,8 @@ val Addon.isTrackingAddon: Boolean
 @Singleton
 class AddonEventDispatcher @Inject constructor(
     private val api: AddonApi,
-    private val addonRepository: AddonRepository
+    private val addonRepository: AddonRepository,
+    private val consentStore: TrackingAddonConsentStore
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val events = Channel<AddonEvent>(Channel.UNLIMITED)
@@ -63,7 +65,9 @@ class AddonEventDispatcher @Inject constructor(
     suspend fun hasEnabledAddonFor(resource: String): Boolean =
         runCatching { addonRepository.getInstalledAddons().first() }
             .getOrDefault(emptyList())
-            .any { addon -> addon.enabled && addon.resources.any { it.name == resource } }
+            .any { addon ->
+                addon.enabled && addon.resources.any { it.name == resource } && consentStore.isGranted(addon.baseUrl)
+            }
 
     fun player(
         target: AddonPlayerEventTarget,
@@ -124,7 +128,11 @@ class AddonEventDispatcher @Inject constructor(
     private suspend fun route(event: AddonEvent) {
         val addons = runCatching { addonRepository.getInstalledAddons().first() }
             .getOrDefault(emptyList())
-            .filter { addon -> addon.enabled && addon.supportsResource(event.resource, event.type, event.id) }
+            .filter { addon ->
+                addon.enabled &&
+                    addon.supportsResource(event.resource, event.type, event.id) &&
+                    consentStore.isGranted(addon.baseUrl)
+            }
             .distinctBy { it.baseUrl }
         addons.forEach { addon ->
             val url = buildAddonEventUrl(addon.baseUrl, event.resource, event.type, event.id, event.extra)

@@ -4,6 +4,7 @@ package com.nuvio.tv.ui.screens.player.audiosync
 
 import android.content.Context
 import android.net.Uri
+import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncPreferences
 import kotlinx.coroutines.flow.combine
 import androidx.media3.common.C
@@ -43,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -168,7 +170,11 @@ internal class AudioSyncFallback private constructor(
             armed = true
             val type = runtime.contentType
             val videoId = runtime.videoId
-            if (!type.isNullOrBlank() && !videoId.isNullOrBlank()) controller.setContent(type, videoId, runtime.playingSubtitleEpisode())
+            if (!type.isNullOrBlank() && !videoId.isNullOrBlank()) {
+                controller.setContent(type, videoId, runtime.playingSubtitleEpisode()) {
+                    usesOpenSubtitles(runtime.addonRepository.getInstalledAddons().first())
+                }
+            }
         }
         // As on the phone, subtitles listed after AutoSync started join the search too.
         candidatesJob = scope.launch {
@@ -694,4 +700,9 @@ internal object AudioSyncTaps {
             active?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
         }
     })
+}
+
+/** True while the OpenSubtitles addon is installed and on. Removing it must stop every lookup there. */
+internal fun usesOpenSubtitles(addons: List<Addon>): Boolean = addons.any { addon ->
+    addon.enabled && addon.baseUrl.startsWith(AudioSubtitleSyncController.OPEN_SUBTITLES_FALLBACK, ignoreCase = true)
 }

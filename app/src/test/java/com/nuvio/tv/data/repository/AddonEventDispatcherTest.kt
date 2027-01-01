@@ -1,5 +1,7 @@
 package com.nuvio.tv.data.repository
 
+import com.nuvio.tv.data.local.TrackingAddonConsentStore
+import com.nuvio.tv.data.local.consentKey
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
@@ -79,7 +81,8 @@ class AddonEventDispatcherTest {
                 trackingAddon("https://tt-only.example", idPrefixes = listOf("tt")),
                 trackingAddon("https://disabled.example", enabled = false),
                 trackingAddon("https://player-only.example", resources = listOf(ADDON_PLAYER_RESOURCE))
-            )
+            ),
+            agreedToAll()
         )
 
         dispatcher.library("series", "kitsu:48239", AddonLibraryAction.LIBRARY_ADD)
@@ -101,7 +104,8 @@ class AddonEventDispatcherTest {
         }
         val dispatcher = AddonEventDispatcher(
             api,
-            repositoryWith(trackingAddon("https://slow.example"), trackingAddon("https://fast.example"))
+            repositoryWith(trackingAddon("https://slow.example"), trackingAddon("https://fast.example")),
+            agreedToAll()
         )
 
         dispatcher.player(
@@ -125,7 +129,7 @@ class AddonEventDispatcherTest {
     fun `events for one addon keep their order`() = runBlocking {
         val delivered = Collections.synchronizedList(mutableListOf<String>())
         val api = recordingApi(delivered)
-        val dispatcher = AddonEventDispatcher(api, repositoryWith(trackingAddon("https://addon.example")))
+        val dispatcher = AddonEventDispatcher(api, repositoryWith(trackingAddon("https://addon.example")), agreedToAll())
         val target = AddonPlayerEventTarget("series", "tt1:1:7")
 
         listOf(AddonPlayerAction.START, AddonPlayerAction.PAUSE, AddonPlayerAction.START, AddonPlayerAction.STOP)
@@ -147,12 +151,47 @@ class AddonEventDispatcherTest {
             repositoryWith(
                 trackingAddon("https://player.example", resources = listOf(ADDON_PLAYER_RESOURCE)),
                 trackingAddon("https://library-off.example", resources = listOf(ADDON_LIBRARY_RESOURCE), enabled = false)
-            )
+            ),
+            agreedToAll()
         )
 
         assertTrue(dispatcher.hasEnabledAddonFor(ADDON_PLAYER_RESOURCE))
         assertFalse(dispatcher.hasEnabledAddonFor(ADDON_LIBRARY_RESOURCE))
     }
+
+    @Test
+    fun `an addon the user has not agreed to gets no events`() = runBlocking {
+        val delivered = Collections.synchronizedList(mutableListOf<String>())
+        val consent = mockk<TrackingAddonConsentStore> {
+            every { isGranted(any()) } answers { firstArg<String>() == "https://agreed.example" }
+        }
+        val dispatcher = AddonEventDispatcher(
+            recordingApi(delivered),
+            repositoryWith(
+                trackingAddon("https://started-asking-later.example", resources = listOf(ADDON_PLAYER_RESOURCE)),
+                trackingAddon("https://agreed.example", resources = listOf(ADDON_LIBRARY_RESOURCE, ADDON_PLAYER_RESOURCE))
+            ),
+            consent
+        )
+
+        dispatcher.player(AddonPlayerEventTarget("movie", "tt1"), AddonPlayerAction.START, 0L, 1_000L)
+        dispatcher.player(AddonPlayerEventTarget("movie", "tt1"), AddonPlayerAction.STOP, 500L, 1_000L)
+
+        withTimeout(2_000) { while (delivered.size < 2) kotlinx.coroutines.delay(10) }
+        Thread.sleep(200)
+        assertEquals(2, delivered.size)
+        assertTrue(delivered.all { it.startsWith("https://agreed.example/") })
+    }
+
+    @Test
+    fun `consent is found again whichever form of the address is used`() {
+        val key = consentKey("https://addon.example/token?lang=pl")
+        assertEquals(key, consentKey("https://addon.example/token/manifest.json?lang=pl"))
+        assertEquals(key, consentKey(" stremio://addon.example/token/manifest.json?lang=pl "))
+        assertFalse(key == consentKey("https://addon.example/other?lang=pl"))
+    }
+
+    private fun agreedToAll() = mockk<TrackingAddonConsentStore> { every { isGranted(any()) } returns true }
 
     private fun recordingApi(delivered: MutableList<String>): AddonApi = mockk<AddonApi>().also { api ->
         coEvery { api.sendEvent(any()) } coAnswers {

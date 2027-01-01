@@ -51,7 +51,8 @@ class AndroidTvChannelSyncServiceProfileTest {
                 every { dismissedNextUpKeys } returns activeProfile.map { if (it == 1) setOf("tt_p3_show") else emptySet() }
             },
             mockk(relaxed = true),
-            profileManagerMock(activeProfile, ready)
+            profileManagerMock(activeProfile, ready),
+            mockk { every { publishWatching } returns flowOf(true) }
         )
 
         val reconcile = launch(start = CoroutineStart.UNDISPATCHED) { service.reconcileFromCache() }

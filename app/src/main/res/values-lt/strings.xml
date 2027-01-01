@@ -1389,25 +1389,8 @@
     <string name="network_connection_offline">Neprisijungta</string>
     <string name="advanced_section_performance">Našumas ir naršymas</string>
     <string name="advanced_section_diagnostics">Diagnostika</string>
-    <string name="advanced_sentry_reports">„Sentry“ strigčių ataskaitos</string>
-    <string name="advanced_sentry_reports_subtitle">Siųsti strigčių ir ANR ataskaitas su saugiu kontekstu. Pagal numatytuosius nustatymus įjungta.</string>
-    <string name="advanced_playback_issue_reports">Atkūrimo problemų ataskaitos</string>
-    <string name="advanced_playback_issue_reports_subtitle">Rodyti pranešimo mygtukus atkuriant, ilgai įkeliant ir įvykus atkūrimo klaidai</string>
     <string name="advanced_player_stats_hud">Atkūrimo statistikos sluoksnis</string>
     <string name="advanced_player_stats_hud_subtitle">Srauto informacijoje rodyti mygtuką, kuriuo atkuriant įjungiami arba išjungiami CPU, atminties, buferio, bitų spartos ir temperatūros rodmenys</string>
-    <string name="sentry_enable_dialog_title">Įjungti strigčių ataskaitas?</string>
-    <string name="sentry_enable_dialog_subtitle">Strigčių ataskaitos padeda nustatyti konkretaus įrenginio klaidas neprašant jūsų atkartoti problemos su ADB žurnalais.</string>
-    <string name="sentry_disable_dialog_title">Išjungti strigčių ataskaitas?</string>
-    <string name="sentry_disable_dialog_subtitle">Apie būsimas šio įrenginio strigtis ir dabartinius ANR nebus pranešama. Dėl to konkretaus įrenginio klaidas gali būti daug sunkiau ištaisyti.</string>
-    <string name="sentry_help_title">Kaip tai padeda</string>
-    <string name="sentry_help_body">Ataskaitos grupuojamos pagal programos versiją, įrenginio modelį, „Android“ versiją ir steko pėdsaką, kad dažniausias strigtis būtų galima ištaisyti pirmiausia.</string>
-    <string name="sentry_sent_title">Siunčiama</string>
-    <string name="sentry_sent_body">Strigtys, dabartiniai ANR, steko pėdsakai, programos versija, komponavimo tipas ir variantas, įrenginio bei OS metaduomenys ir saugūs tinklo įvykių duomenys: metodas, serveris, kelias, būsena, trukmė ir išimties tipas.</string>
-    <string name="sentry_not_sent_title">Nesiunčiama</string>
-    <string name="sentry_not_sent_body">Slaptažodžiai, prieigos ir atnaujinimo prieigos raktai, užklausų ir atsakymų turinys, antraštės, slapukai, ekrano kopijos, rodinių hierarchija, seanso įrašas, neapdorota diagnostika ir srauto URL užklausos arba fragmento reikšmės.</string>
-    <string name="sentry_keep_enabled">Palikti įjungtą</string>
-    <string name="sentry_turn_off">Išjungti</string>
-    <string name="sentry_turn_on">Įjungti</string>
     <string name="advanced_section_cache">Podėlis</string>
     <string name="advanced_section_startup">Paleidimas ir išėjimas</string>
     <string name="advanced_section_network_tests">Tinklo testai</string>
@@ -2180,13 +2163,6 @@
     <string name="player_live_watched">TIESIOGIAI  %1$s</string>
     <string name="season_episode_format">S%1$d E%2$d</string>
     <string name="player_switch_to_mpv">Perjungti į MPV grotuvą</string>
-    <string name="player_report_issue">Pranešti apie problemą</string>
-    <string name="player_report_issue_sending">Siunčiamas atkūrimo pranešimas...</string>
-    <string name="player_report_issue_sending_button">Siunčiama...</string>
-    <string name="player_report_issue_sent">Pranešimas išsiųstas: %1$s</string>
-    <string name="player_report_issue_sent_button">Pranešimas išsiųstas</string>
-    <string name="player_report_issue_failed">Nepavyko išsiųsti pranešimo</string>
-    <string name="player_report_loading_issue">Pranešti apie įkėlimo problemą</string>
     <string name="player_error_no_stream_url">Nenurodytas srauto URL</string>
     <string name="stream_info_section_source">ŠALTINIS</string>
     <string name="stream_info_section_file">FAILAS</string>
@@ -2241,12 +2217,6 @@
     <string name="subtitle_style_text_opacity_hdr">Teksto nepermatomumas (HDR)</string>
     <string name="subtitle_style_brightness_hdr">Ryškumas (HDR)</string>
     <string name="subtitle_style_weight">Storis</string>
-    <plurals name="player_report_loading_issue_prompt">
-        <item quantity="one">Vis dar įkeliama po %1$d sekundės</item>
-        <item quantity="few">Vis dar įkeliama po %1$d sekundžių</item>
-        <item quantity="many">Vis dar įkeliama po %1$d sekundės</item>
-        <item quantity="other">Vis dar įkeliama po %1$d sekundžių</item>
-    </plurals>
 
     <string name="player_next_episode_prompt_title">Tęsti žiūrėjimą?</string>
     <string name="player_next_episode_prompt_message">Ar norite paleisti kitą seriją?</string>
