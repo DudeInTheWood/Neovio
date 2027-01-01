@@ -116,6 +116,8 @@ fun HeroContentSection(
     nextToWatch: NextToWatch?,
     onPlayClick: () -> Unit,
     isPlayEnabled: Boolean = true,
+    /** Set when no stream source is installed: the Play button then offers to add one. */
+    onAddSourceClick: (() -> Unit)? = null,
     onPlayLongPress: (() -> Unit)? = null,
     isInLibrary: Boolean,
     onToggleLibrary: () -> Unit,
@@ -300,9 +302,13 @@ fun HeroContentSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PlayButton(
-                            text = if (isPlayEnabled) nextToWatch?.displayText else stringResource(R.string.playback_unavailable),
-                            enabled = isPlayEnabled,
-                            onClick = onPlayClick,
+                            text = when {
+                                isPlayEnabled -> nextToWatch?.displayText
+                                onAddSourceClick != null -> stringResource(R.string.playback_add_source)
+                                else -> stringResource(R.string.playback_unavailable)
+                            },
+                            enabled = isPlayEnabled || onAddSourceClick != null,
+                            onClick = if (isPlayEnabled) onPlayClick else onAddSourceClick ?: onPlayClick,
                             onLongPress = onPlayLongPress,
                             focusRequester = playButtonFocusRequester,
                             restoreFocusToken = restorePlayFocusToken,

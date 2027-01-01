@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.streams.PlaybackAvailability
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
@@ -80,6 +82,11 @@ internal fun PlaybackAvailabilityProvider(content: @Composable () -> Unit) {
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalPlaybackAvailability provides availability, content = content)
 }
+
+/** Why a title cannot play, as a message that says what to do when a source is missing. */
+@get:StringRes
+internal val PlaybackAvailability.unavailableMessage: Int
+    get() = if (needsStreamSource) R.string.playback_add_source_message else R.string.playback_unavailable_message
 
 internal fun PlaybackAvailability.canStream(item: ContinueWatchingItem): Boolean = when (item) {
     is ContinueWatchingItem.InProgress -> canStream(

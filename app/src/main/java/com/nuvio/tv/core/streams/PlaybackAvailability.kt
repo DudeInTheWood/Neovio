@@ -29,6 +29,17 @@ internal data class PlaybackAvailability(
     private val cachedMeta: (String, String) -> Meta? = { _, _ -> null },
     private val serverStreams: (String, String) -> Boolean = { _, _ -> false }
 ) {
+    /**
+     * True when nothing installed can look up streams at all, so no title can play until the user adds
+     * a source. A connected debrid account does not count: it only plays what a source finds.
+     * An addon with no resources is still loading its manifest, so it is not counted as missing.
+     */
+    val needsStreamSource: Boolean =
+        isLoaded && !usenetReady && scrapers.none { it.enabled } &&
+            addons.none { addon ->
+                addon.enabled && (addon.resources.isEmpty() || addon.resources.any { it.name == "stream" })
+            }
+
     fun canStream(
         type: String,
         videoId: String,

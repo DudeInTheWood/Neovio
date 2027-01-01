@@ -22,6 +22,20 @@ class PlaybackAvailabilityTest {
     }
 
     @Test
+    fun `a source is needed only when nothing installed can look up streams`() {
+        val metaAddon = addon().copy(resources = listOf(AddonResource("meta", listOf("movie"), null)))
+        val onlyMeta = PlaybackAvailability(addons = listOf(metaAddon), isLoaded = true)
+        assertTrue(onlyMeta.needsStreamSource)
+        assertTrue(onlyMeta.copy(addons = listOf(metaAddon, addon().copy(enabled = false))).needsStreamSource)
+
+        assertFalse(onlyMeta.copy(addons = listOf(metaAddon, addon())).needsStreamSource)
+        assertFalse(onlyMeta.copy(usenetReady = true).needsStreamSource)
+        // Still loading: the addon list itself, or one addon's manifest.
+        assertFalse(onlyMeta.copy(isLoaded = false).needsStreamSource)
+        assertFalse(onlyMeta.copy(addons = listOf(addon().copy(resources = emptyList()))).needsStreamSource)
+    }
+
+    @Test
     fun `addon must be enabled and match the type and video prefix`() {
         val available = PlaybackAvailability(addons = listOf(addon()))
         assertTrue(available.canStream("movie", "tt123"))

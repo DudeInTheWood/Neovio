@@ -1,5 +1,6 @@
 package com.nuvio.tv.data.local
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -77,7 +78,8 @@ class DebridSettingsDataStore @Inject constructor(
                 )
             val streamSortMode = legacyModeForSortCriteria(streamPreferences.sortCriteria)
             DebridSettings(
-                enabled = prefs[enabledKey] ?: false,
+                // A connected account is used unless the user turned it off.
+                enabled = prefs[enabledKey] ?: hasVisibleApiKey(prefs),
                 cloudLibraryEnabled = prefs[cloudLibraryEnabledKey] ?: true,
                 torboxApiKey = prefs[torboxApiKeyKey] ?: "",
                 premiumizeApiKey = prefs[premiumizeApiKeyKey] ?: "",
@@ -136,6 +138,10 @@ class DebridSettingsDataStore @Inject constructor(
         val provider = DebridProviders.byId(providerId) ?: return
         val normalized = apiKey.trim()
         store().edit { prefs ->
+            // Connecting the first account turns it on; otherwise its links are never resolved.
+            if (normalized.isNotBlank() && provider.visibleInUi && !hasVisibleApiKey(prefs)) {
+                prefs[enabledKey] = true
+            }
             providerKey(provider.id)?.let { key -> prefs[key] = normalized }
             if (normalized.isBlank() && !hasAnyVisibleApiKeyAfter(prefs, provider.id)) {
                 prefs[enabledKey] = false
@@ -304,6 +310,11 @@ class DebridSettingsDataStore @Inject constructor(
             provider.id != updatedProviderId && !prefs[key].isNullOrBlank()
         }
     }
+
+    private fun hasVisibleApiKey(prefs: Preferences): Boolean =
+        DebridProviders.visible().any { provider ->
+            providerKey(provider.id)?.let { key -> !prefs[key].isNullOrBlank() } == true
+        }
 
     private fun preferredResolverProviderId(
         stored: String?,

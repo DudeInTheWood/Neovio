@@ -19,6 +19,11 @@
 -keep class com.google.gson.reflect.TypeToken { *; }
 -keep class * extends com.google.gson.reflect.TypeToken
 
+# Saved to disk with Gson by field name. If R8 renames these fields, each build writes different names
+# and an update cannot read what the previous version saved.
+-keep class com.nuvio.tv.data.local.Cached* { *; }
+-keep class com.nuvio.tv.core.sync.Pending*Upsert { *; }
+
 # ── Retrofit ───────────────────────────────────────────────────────────────────
 # Keep generic signatures for Retrofit service methods
 -keepattributes Signature
