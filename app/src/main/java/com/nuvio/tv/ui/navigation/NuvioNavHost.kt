@@ -46,6 +46,7 @@ import com.nuvio.tv.ui.screens.LayoutSelectionScreen
 import com.nuvio.tv.ui.screens.detail.MetaDetailsScreen
 import com.nuvio.tv.ui.screens.home.HomeScreen
 import com.nuvio.tv.ui.screens.addon.AddonManagerScreen
+import com.nuvio.tv.ui.screens.settings.SearchSourcesScreen
 import com.nuvio.tv.ui.screens.addon.CatalogOrderScreen
 import com.nuvio.tv.ui.screens.calendar.CalendarScreen
 import com.nuvio.tv.ui.screens.library.LibraryScreen
@@ -475,7 +476,7 @@ private fun PlaybackNavHost(
                         navController.popBackStack()
                     }
                 },
-                onAddSourceClick = { navController.navigate(Screen.AddonManager.route) },
+                onAddSourceClick = { navController.navigate(Screen.SearchSources.route) },
                 onNavigateToCastDetail = { personId, personName, preferCrew ->
                     childNav.navigate(Screen.CastDetail.createRoute(personId, personName, preferCrew))
                 },
@@ -1436,6 +1437,7 @@ private fun PlaybackNavHost(
             SettingsScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
+                onNavigateToSearchSources = { navController.navigate(Screen.SearchSources.route) },
                 onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
                 onNavigateToCatalogOrder = { navController.navigate(Screen.CatalogOrder.route) },
                 onNavigateToCollections = { navController.navigate(Screen.Collections.route) },
@@ -1528,6 +1530,13 @@ private fun PlaybackNavHost(
         composable(Screen.AddonManager.route) {
             AddonManagerScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
+                onBackPress = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.SearchSources.route) {
+            SearchSourcesScreen(
+                onOpenAddons = { navController.navigate(Screen.AddonManager.route) },
                 onBackPress = { navController.popBackStack() }
             )
         }

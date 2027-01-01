@@ -31,7 +31,9 @@ data class CloudLibraryItem(
     val status: String? = null,
     val sizeBytes: Long? = null,
     val progressFraction: Float? = null,
-    val files: List<CloudLibraryFile> = emptyList()
+    val files: List<CloudLibraryFile> = emptyList(),
+    /** A torrent's info hash, when the provider gives it. */
+    val hash: String? = null
 ) {
     val stableKey: String
         get() = "$providerId:${type.name}:$id"

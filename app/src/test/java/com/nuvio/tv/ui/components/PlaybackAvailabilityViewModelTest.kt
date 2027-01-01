@@ -11,6 +11,9 @@ import com.nuvio.tv.domain.model.Addon
 import com.nuvio.tv.domain.model.AddonResource
 import com.nuvio.tv.core.usenet.UsenetIndexer
 import com.nuvio.tv.core.usenet.UsenetProvider
+import com.nuvio.tv.core.searchsources.SearchSourceConfiguration
+import com.nuvio.tv.core.searchsources.SearchSourceSettings
+import com.nuvio.tv.core.searchsources.TorboxAccountFiles
 import com.nuvio.tv.core.usenet.UsenetSourceConfiguration
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import com.nuvio.tv.domain.model.PluginRepository
@@ -18,6 +21,7 @@ import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.MetaRepository
 import io.mockk.coVerify
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -69,7 +73,9 @@ class PlaybackAvailabilityViewModelTest {
             metaRepository,
             usenetSettings,
             serverRepository,
-            serverStreams
+            serverStreams,
+            noSearchSources(),
+            noAccountFiles()
         )
         try {
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -138,7 +144,8 @@ class PlaybackAvailabilityViewModelTest {
             every { canServe("movie", "server-item") } returns true
         }
         val viewModel = PlaybackAvailabilityViewModel(
-            addonRepository, pluginDataStore, metaRepository, usenetSettings, serverRepository, serverStreams
+            addonRepository, pluginDataStore, metaRepository, usenetSettings, serverRepository, serverStreams,
+            noSearchSources(), noAccountFiles()
         )
         try {
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -166,5 +173,16 @@ class PlaybackAvailabilityViewModelTest {
             Thread.sleep(10)
         }
         runCurrent()
+    }
+
+    private fun noSearchSources() = mockk<SearchSourceSettings> {
+        every { snapshots } returns flowOf(0 to Result.success(SearchSourceConfiguration()))
+    }
+
+    private fun noAccountFiles() = mockk<TorboxAccountFiles> {
+        every { account } returns flowOf(null)
+        every { revision } returns MutableStateFlow(0)
+        every { has(any(), any(), any()) } returns false
+        coEvery { refresh(any()) } returns Unit
     }
 }

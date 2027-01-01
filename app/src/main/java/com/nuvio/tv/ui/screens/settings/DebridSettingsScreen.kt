@@ -90,6 +90,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun DebridSettingsContent(
+    onOpenSources: () -> Unit = {},
     viewModel: DebridSettingsViewModel = hiltViewModel(),
     initialFocusRequester: FocusRequester? = null
 ) {
@@ -117,6 +118,18 @@ fun DebridSettingsContent(
     val formatterFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val activeResolverProvider = uiState.activeResolverProvider
+
+    // Connecting the first account goes straight on to what it still needs: somewhere to look for titles.
+    var connecting by remember { mutableStateOf(false) }
+    LaunchedEffect(activeApiKeyDialog, activeDeviceAuthDialog, uiState.hasResolverProvider) {
+        when {
+            activeApiKeyDialog != null || activeDeviceAuthDialog != null -> if (!uiState.hasResolverProvider) connecting = true
+            connecting && uiState.hasResolverProvider -> {
+                connecting = false
+                if (needsStreamSource) onOpenSources()
+            }
+        }
+    }
 
     LaunchedEffect(uiState.serverError) {
         val error = uiState.serverError ?: return@LaunchedEffect
@@ -204,6 +217,16 @@ fun DebridSettingsContent(
                         if (!uiState.hasResolverProvider) {
                             item(key = "debrid_add_key_first") {
                                 DebridInfoText(text = stringResource(R.string.debrid_add_key_first))
+                            }
+                        }
+
+                        if (uiState.hasResolverProvider) {
+                            item(key = "debrid_sources") {
+                                SettingsActionRow(
+                                    title = stringResource(R.string.search_sources_title),
+                                    subtitle = stringResource(R.string.search_sources_subtitle),
+                                    onClick = onOpenSources
+                                )
                             }
                         }
 

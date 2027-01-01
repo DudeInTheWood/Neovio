@@ -176,6 +176,7 @@ private fun settingsSectionSpec(category: SettingsCategory): SettingsSectionSpec
 fun SettingsScreen(
     showBuiltInHeader: Boolean = true,
     onNavigateToAddons: () -> Unit = {},
+    onNavigateToSearchSources: () -> Unit = {},
     onNavigateToPlugins: () -> Unit = {},
     onNavigateToCatalogOrder: () -> Unit = {},
     onNavigateToCollections: () -> Unit = {},
@@ -673,6 +674,7 @@ fun SettingsScreen(
                                 integrationAnimeSkipFocusRequester = integrationAnimeSkipFocusRequester,
                                 onNavigateToManageProfiles = onNavigateToManageProfiles,
                                 onNavigateToAddons = onNavigateToAddons,
+                                onNavigateToSearchSources = onNavigateToSearchSources,
                                 onNavigateToPlugins = onNavigateToPlugins,
                                 onNavigateToCatalogOrder = onNavigateToCatalogOrder,
                                 onNavigateToCollections = onNavigateToCollections,
@@ -837,6 +839,7 @@ fun SettingsScreen(
                         integrationAnimeSkipFocusRequester = integrationAnimeSkipFocusRequester,
                         onNavigateToManageProfiles = onNavigateToManageProfiles,
                         onNavigateToAddons = onNavigateToAddons,
+                        onNavigateToSearchSources = onNavigateToSearchSources,
                         onNavigateToPlugins = onNavigateToPlugins,
                         onNavigateToCatalogOrder = onNavigateToCatalogOrder,
                         onNavigateToCollections = onNavigateToCollections,
@@ -871,6 +874,7 @@ private fun SettingsDetailPane(
     integrationAnimeSkipFocusRequester: FocusRequester,
     onNavigateToManageProfiles: () -> Unit,
     onNavigateToAddons: () -> Unit,
+    onNavigateToSearchSources: () -> Unit,
     onNavigateToPlugins: () -> Unit,
     onNavigateToCatalogOrder: () -> Unit,
     onNavigateToCollections: () -> Unit,
@@ -956,6 +960,7 @@ private fun SettingsDetailPane(
             )
         }
         SettingsCategory.INTEGRATION -> IntegrationSettingsContent(
+            onNavigateToSearchSources = onNavigateToSearchSources,
             selectedSection = integrationSection,
             onSelectSection = onSelectIntegrationSection,
             hubReturnSection = integrationHubReturnSection,
@@ -1086,6 +1091,7 @@ private fun AccountSettingsInline(
 
 @Composable
 private fun IntegrationSettingsContent(
+    onNavigateToSearchSources: () -> Unit,
     selectedSection: IntegrationSettingsSection,
     onSelectSection: (IntegrationSettingsSection) -> Unit,
     hubReturnSection: IntegrationSettingsSection,
@@ -1223,6 +1229,7 @@ private fun IntegrationSettingsContent(
 
         IntegrationSettingsSection.Debrid -> {
             DebridSettingsContent(
+                onOpenSources = onNavigateToSearchSources,
                 initialFocusRequester = debridFocusRequester
             )
         }

@@ -66,6 +66,7 @@ import com.nuvio.tv.core.cloud.TorboxCloudLibraryPosterUrl
 import com.nuvio.tv.core.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
 
+private const val DebrifyRepositoryUrl = "https://github.com/varunsalian/debrify"
 private const val NuvioRepositoryUrl = "https://github.com/NuvioMedia/NuvioTV"
 private const val NeovioRepositoryUrl = "https://github.com/DudeInTheWood/Neovio"
 private const val TmdbUrl = "https://www.themoviedb.org"
@@ -182,6 +183,7 @@ private fun LicensesAttributionsDetailsPanel(
                         modifier = Modifier.focusRequester(firstFocusRequester)
                     )
                     AttributionDetailRow(item = upstreamLicenseItem())
+                    AttributionDetailRow(item = debrifyLicenseItem())
                 }
 
                 AttributionSection(
@@ -364,6 +366,13 @@ private fun upstreamLicenseItem() = LicenseAttributionItem(
     title = stringResource(R.string.licenses_attributions_upstream_title),
     body = stringResource(R.string.licenses_attributions_upstream_body),
     url = NuvioRepositoryUrl
+)
+
+@Composable
+private fun debrifyLicenseItem() = LicenseAttributionItem(
+    title = stringResource(R.string.licenses_attributions_debrify_title),
+    body = stringResource(R.string.licenses_attributions_debrify_body),
+    url = DebrifyRepositoryUrl
 )
 
 @Composable

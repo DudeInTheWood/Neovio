@@ -9,9 +9,12 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 ### Added
 
 - **Connect Torbox with an API key.** The Torbox dialog has a new **Use API key** button next to the device sign-in. The key is checked with Torbox before it is saved.
+- **Sources of your own.** Import a source list by link, or connect Jackett or Prowlarr, and every title fills with what they find and Torbox can play right away. Links can be pasted on your phone by scanning a code. Neovio comes without any source.
+- **Files already in your Torbox** are listed on their movie or episode, also when no source is added.
 
 ### Changed
 
+- **Add a source to play** opens the new Sources page instead of Addons, and connecting Torbox for the first time leads there.
 - **Neovio has its own look.** New icon, TV banner, logo, and launch animation, in all six icon colors.
 - The app, its web pages, and the names it gives to Plex, Jellyfin, Emby, and MDBList now say Neovio.
 - The app ID is now `com.neovio.tv`. Neovio installs next to NuvioTV and next to older Neovio builds, and its settings start empty.
