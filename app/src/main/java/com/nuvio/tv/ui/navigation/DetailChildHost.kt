@@ -241,7 +241,7 @@ internal fun DetailChildHost(
                         playOnLoad = nestedArgs?.getString("playOnLoad")?.toBooleanStrictOrNull() == true,
                         playOnLoadManually = nestedArgs?.getString("manualSelection")?.toBooleanStrictOrNull() == true,
                         onBackPress = { childNav.popBackStack() },
-                        onAddSourceClick = { parentNavController.navigate(Screen.AddonManager.route) },
+                        onAddSourceClick = { parentNavController.navigate(Screen.SearchSources.route) },
                         onNavigateToCastDetail = { personId, personName, preferCrew ->
                             childNav.navigate(Screen.CastDetail.createRoute(personId, personName, preferCrew))
                         },

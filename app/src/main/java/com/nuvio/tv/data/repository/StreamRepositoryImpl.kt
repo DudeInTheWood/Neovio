@@ -11,6 +11,10 @@ import com.nuvio.tv.core.plugin.PluginManager
 import com.nuvio.tv.domain.model.pluginBingeGroup
 import com.nuvio.tv.core.plugin.resolvePluginSeasonEpisode
 import com.nuvio.tv.core.profile.ProfileManager
+import com.nuvio.tv.core.searchsources.SearchSourceConfiguration
+import com.nuvio.tv.core.searchsources.SearchSourceService
+import com.nuvio.tv.core.searchsources.SearchSourceSettings
+import com.nuvio.tv.core.searchsources.TorboxAccountFiles
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.core.usenet.UnplayableReleases
@@ -32,6 +36,7 @@ import com.nuvio.tv.domain.model.ProxyHeaders
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.model.Stream
 import com.nuvio.tv.domain.model.StreamBehaviorHints
+import com.nuvio.tv.domain.model.StreamDebridCacheState
 import com.nuvio.tv.core.streams.supportsStreamResource
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.AddonRepository
@@ -71,7 +76,10 @@ class StreamRepositoryImpl @Inject constructor(
     private val localDebridAvailabilityService: LocalDebridAvailabilityService,
     private val usenetSourceSettings: UsenetSourceSettings,
     private val builtInUsenetService: BuiltInUsenetService,
-    private val serverStreams: ServerStreams
+    private val serverStreams: ServerStreams,
+    private val searchSourceSettings: SearchSourceSettings,
+    private val searchSourceService: SearchSourceService,
+    private val torboxAccountFiles: TorboxAccountFiles
 ) : StreamRepository {
     private val streamSearchSessions = StreamSearchSessionCache()
     private val localPluginSearchPaused = MutableStateFlow(false)
@@ -94,6 +102,8 @@ class StreamRepositoryImpl @Inject constructor(
     private sealed interface StreamSourceUpdate {
         data class Addon(val group: AddonStreams) : StreamSourceUpdate
         data class Usenet(val groups: List<AddonStreams>) : StreamSourceUpdate
+        /** What one of the user's search sources adds to the group they share. */
+        data class Search(val streams: List<Stream>) : StreamSourceUpdate
     }
 
     private data class StreamSourceConfigurationSnapshot(
@@ -104,7 +114,8 @@ class StreamRepositoryImpl @Inject constructor(
         val groupPluginsByRepository: Boolean,
         val pluginRepositories: List<PluginRepository>,
         val debridSettings: DebridSettings,
-        val usenetSources: UsenetSourceConfiguration
+        val usenetSources: UsenetSourceConfiguration,
+        val searchSources: SearchSourceConfiguration
     )
 
     override fun getStreamsFromAllAddons(
@@ -144,6 +155,9 @@ class StreamRepositoryImpl @Inject constructor(
                     addons = if (isNativeServerRequest) emptyList() else sourceConfiguration.addons,
                     debridSettings = sourceConfiguration.debridSettings,
                     usenetSources = if (isNativeServerRequest) UsenetSourceConfiguration() else sourceConfiguration.usenetSources,
+                    searchSources = if (isNativeServerRequest) SearchSourceConfiguration() else sourceConfiguration.searchSources,
+                    accountFiles = !isNativeServerRequest &&
+                        TorboxAccountFiles.accountKey(sourceConfiguration.debridSettings) != null,
                     hasCompatiblePlugins = !isNativeServerRequest &&
                         sourceConfiguration.pluginsEnabled &&
                         sourceConfiguration.enabledScrapers.any { scraper -> scraper.supportsType(type) },
@@ -202,6 +216,7 @@ class StreamRepositoryImpl @Inject constructor(
                 .withoutRawCredentials()
                 .toString(),
             usenetConfiguration = Json.encodeToString(sourceConfiguration.usenetSources).sha256(),
+            searchConfiguration = Json.encodeToString(sourceConfiguration.searchSources).sha256(),
             serverRevision = serverStreams.revision
         ),
         searchMode = when {
@@ -231,6 +246,8 @@ class StreamRepositoryImpl @Inject constructor(
             // Reading the sources decrypts them with the keystore: keep it off the collector's thread.
             val usenetSources = withContext(Dispatchers.IO) { runCatching { usenetSourceSettings.read(profileId) } }
                 .getOrDefault(UsenetSourceConfiguration())
+            val searchSources = withContext(Dispatchers.IO) { runCatching { searchSourceSettings.read(profileId) } }
+                .getOrDefault(SearchSourceConfiguration())
 
             if (profileManager.activeProfileId.value != profileId) continue
 
@@ -242,7 +259,8 @@ class StreamRepositoryImpl @Inject constructor(
                 groupPluginsByRepository = groupPluginsByRepository,
                 pluginRepositories = pluginRepositories,
                 debridSettings = debridSettings,
-                usenetSources = usenetSources
+                usenetSources = usenetSources,
+                searchSources = searchSources
             )
         }
     }
@@ -256,6 +274,8 @@ class StreamRepositoryImpl @Inject constructor(
         addons: List<Addon>,
         debridSettings: DebridSettings,
         usenetSources: UsenetSourceConfiguration,
+        searchSources: SearchSourceConfiguration,
+        accountFiles: Boolean,
         hasCompatiblePlugins: Boolean,
         serverSources: List<ServerStreamSource>,
         priorityBingeGroup: String?,
@@ -276,9 +296,11 @@ class StreamRepositoryImpl @Inject constructor(
                 }
             }
 
+            val searchesSources = searchSources.ready && !continuePluginOnly
             val usenetAddonName = usenetSources.customAddonName.ifBlank { BuiltInUsenetService.GROUP_NAME }
             val attemptedAddonNames = streamAddons.map { it.displayName } + serverSources.map { it.name } +
-                if (usenetSources.ready) listOf(usenetAddonName) else emptyList()
+                (if (usenetSources.ready) listOf(usenetAddonName) else emptyList()) +
+                (if (searchesSources) searchSources.sources.filter { it.enabled }.map { it.name } else emptyList())
             val attemptedFailures = java.util.Collections.synchronizedList(
                 mutableListOf<StreamAttemptFailure>()
             )
@@ -286,13 +308,15 @@ class StreamRepositoryImpl @Inject constructor(
             // Accumulate results as they arrive
             val accumulatedResults = mutableListOf<AddonStreams>()
             var usenetResults = emptyList<AddonStreams>()
+            // Everything the search sources found, also what is hidden because Torbox does not hold it.
+            var searchResults = emptyList<Stream>()
 
             coroutineScope {
                 // Channel to receive results as they complete
                 val resultChannel = Channel<StreamSourceUpdate>(Channel.UNLIMITED)
                 
                 // Track number of pending jobs
-                val totalJobs = streamAddons.size + 2 + serverSources.size
+                val totalJobs = streamAddons.size + 4 + serverSources.size
                 val completedJobs = java.util.concurrent.atomic.AtomicInteger(0)
 
                 launch {
@@ -313,6 +337,40 @@ class StreamRepositoryImpl @Inject constructor(
                         attemptedFailures += StreamAttemptFailure(usenetAddonName,
                             StreamFailureKind.REQUEST_FAILED,
                             context.getString(com.nuvio.tv.R.string.stream_error_detail_addon_request_failed))
+                    } finally {
+                        if (completedJobs.incrementAndGet() >= totalJobs) resultChannel.close()
+                    }
+                }
+
+                launch {
+                    try {
+                        if (!searchesSources) return@launch
+                        searchSourceService.search(searchSources, type, videoId, season, episode, contentId).collect { result ->
+                            if (result.streams.isNotEmpty()) resultChannel.send(StreamSourceUpdate.Search(result.streams))
+                            else attemptedFailures += StreamAttemptFailure(
+                                addonName = result.source.name,
+                                kind = if (result.failed) StreamFailureKind.REQUEST_FAILED else StreamFailureKind.MISSING,
+                                detail = context.getString(if (result.failed) R.string.stream_error_detail_addon_request_failed
+                                    else R.string.stream_error_detail_no_streams_for_id)
+                            )
+                        }
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.e(TAG, "Search sources failed: ${e.javaClass.simpleName}")
+                    } finally {
+                        if (completedJobs.incrementAndGet() >= totalJobs) resultChannel.close()
+                    }
+                }
+
+                launch {
+                    try {
+                        if (!accountFiles || continuePluginOnly) return@launch
+                        val streams = torboxAccountFiles.streams(type, videoId, season, episode, contentId)
+                        if (streams.isNotEmpty()) resultChannel.send(
+                            StreamSourceUpdate.Addon(AddonStreams(TorboxAccountFiles.GROUP_NAME, null, streams)))
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        Log.e(TAG, "Torbox library failed: ${e.javaClass.simpleName}")
                     } finally {
                         if (completedJobs.incrementAndGet() >= totalJobs) resultChannel.close()
                     }
@@ -465,6 +523,17 @@ class StreamRepositoryImpl @Inject constructor(
                         // Each update replaces the entire snapshot: sorting, deduplication or the
                         // result limit can remove releases from a previously emitted group.
                         is StreamSourceUpdate.Usenet -> usenetResults = result.groups
+                        is StreamSourceUpdate.Search -> {
+                            val found = AddonStreams(SearchSourceService.GROUP_NAME, null, result.streams)
+                            val checked = localDebridAvailabilityService.annotateCachedAvailability(listOf(found)).firstOrNull() ?: found
+                            searchResults = mergeStreams(searchResults, checked.streams)
+                            // Presented from what was found, not from what is shown: presenting rewrites names.
+                            val shown = presentStreams(found.copy(streams = searchResults), debridSettings)
+                            val at = accumulatedResults.indexOfFirst { it.addonName == found.addonName }
+                            if (at >= 0) accumulatedResults[at] = shown
+                            else if (shown.streams.isNotEmpty()) accumulatedResults.add(shown)
+                            else continue
+                        }
                     }
                     val groups = accumulatedResults.associateByTo(linkedMapOf()) { it.addonName }
                     usenetResults.forEach { group ->
@@ -477,7 +546,10 @@ class StreamRepositoryImpl @Inject constructor(
 
             // Emit final result (even if empty)
             if (accumulatedResults.isEmpty() && usenetResults.isEmpty()) {
-                val errorMessage = buildAggregateFailureMessage(
+                val notReady = searchResults.count { it.debridCacheStatus?.state == StreamDebridCacheState.NOT_CACHED }
+                val errorMessage = if (notReady > 0) {
+                    context.resources.getQuantityString(R.plurals.search_sources_none_ready, notReady, notReady)
+                } else buildAggregateFailureMessage(
                     type = type,
                     id = videoId,
                     attemptedAddonNames = attemptedAddonNames,
@@ -504,6 +576,7 @@ class StreamRepositoryImpl @Inject constructor(
         pluginRepositories: List<PluginRepository>,
         debridPresentationConfiguration: String,
         usenetConfiguration: String,
+        searchConfiguration: String,
         serverRevision: Int
     ): String = buildString {
         append("addons:")
@@ -522,6 +595,7 @@ class StreamRepositoryImpl @Inject constructor(
         }
         append("|debrid:").append(debridPresentationConfiguration)
         append("|usenet:").append(usenetConfiguration)
+        append("|search:").append(searchConfiguration)
         append("|servers:").append(serverRevision)
     }.sha256()
 

@@ -17,6 +17,8 @@ Neovio starts from NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/Nuvi
 | Area | NuvioTV 1.2.0 | Neovio |
 | --- | --- | --- |
 | **Torbox** | Connect by device sign-in | Connect by device sign-in or with your API key |
+| **Finding something to play** | Needs a stream addon, a plugin, or a media server | Also searches sources you add yourself: Jackett, Prowlarr, or a source list you import by link, from your phone if you like |
+| **Files in your Torbox** | Only in the cloud library | Also listed on their movie or episode |
 | **Opening the app** | Home waits for your addons to answer | Home shows your last saved rows, then updates them |
 | **Continue Watching** | Can hold Home back for up to 5 seconds | Holds ready rows back for at most 1 second |
 | **Launch animation** | Plays to the end | Ends as soon as Home is ready |
@@ -47,6 +49,18 @@ Some of these services need their own keys at build time. See [Build from source
 3. Choose **Use API key** and enter the key.
 
 Neovio checks the key with Torbox before saving it.
+
+## Add sources
+
+Torbox plays what a source finds. Neovio comes without any, and does not suggest any: you add your own, once.
+
+1. Open **Settings > Integrations > Connected Services > Sources**. Connecting Torbox for the first time takes you there.
+2. Choose **Add from your phone** and scan the code.
+3. Paste a link to your source list, a single source, or a stream addon. Everything in a list is added at once. Or enter the address and API key of your Jackett or Prowlarr.
+
+Open a title, and the list fills with what your sources find and Torbox can play right away. Searches go only to the sources you added, and to Torbox to ask what it has ready. Sources and their keys are stored encrypted on the device and are not synced.
+
+Source lists use the same YAML format as [Debrify](https://github.com/varunsalian/debrify)'s search engines.
 
 ## Known limitations
 
@@ -85,9 +99,13 @@ The APKs are written to `app/build/outputs/apk/full/release/`. Most newer TV box
 
 Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio team and its contributors, starting from commit [`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364) and modified since 1 January 2027. [AUTHORS.md](./AUTHORS.md) names everyone who wrote it, and the [NuvioTV commit history](https://github.com/NuvioMedia/NuvioTV/commits/0c6704a1760bdb2508e5fb62b9cef907fead1364) shows who wrote what. If you like the app, consider [supporting Nuvio](https://nuvio.tv/support).
 
+The search of Jackett, Prowlarr, and imported sources is ported from [Debrify](https://github.com/varunsalian/debrify), copyright © 2025–2026 Varun Salian and contributors.
+
 ## License
 
 [GNU General Public License v3.0](./LICENSE), the same as NuvioTV.
+
+The files ported from Debrify, `SearchDefinition.kt` and `IndexerManagerClient.kt` in [`core/searchsources`](./app/src/main/java/com/nuvio/tv/core/searchsources), are under the [GNU Affero General Public License v3.0 only](./app/src/main/assets/licenses/AGPL-3.0.txt), which section 13 of both licenses allows to be combined with the rest.
 
 The libraries, fonts, and prebuilt files it includes keep their own licenses. See [third-party notices](./app/src/main/assets/licenses/THIRD_PARTY_NOTICES.md).
 

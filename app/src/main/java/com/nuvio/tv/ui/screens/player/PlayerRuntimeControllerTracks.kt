@@ -1092,7 +1092,10 @@ internal fun PlayerRuntimeController.applyPersistedTrackPreference(
                     )
                 }
             } else {
-                val addonSubtitlesStillLoading = state.isLoadingAddonSubtitles || state.addonSubtitles.isEmpty()
+                // A subtitle found online last time is not looked up again by itself, so an
+                // empty list after the lookup means the video's own subtitles are the choice.
+                val addonSubtitlesStillLoading = state.isLoadingAddonSubtitles ||
+                    (state.addonSubtitles.isEmpty() && subtitlesFetchedFor != buildSubtitleFetchRequest())
                 if (addonSubtitlesStillLoading) {
                     // Addon subtitles haven't loaded yet — keep the preference
                     // so it can be restored once they arrive. Block auto-selection

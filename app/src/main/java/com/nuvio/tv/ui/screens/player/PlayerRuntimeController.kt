@@ -221,6 +221,13 @@ class PlayerRuntimeController(
     private val playerSession = com.nuvio.tv.core.player.PlayerSessionTracker.open()
 
     internal var currentVideoHash: String? = navigationArgs.videoHash
+
+    /** The video the viewer asked online subtitles for. Another video or episode starts without. */
+    @Volatile
+    internal var onlineSubtitlesRequestedFor: SubtitleFetchRequest? = null
+
+    /** The video whose subtitle lookup has finished, with or without results. */
+    internal var subtitlesFetchedFor: SubtitleFetchRequest? = null
     internal var currentVideoSize: Long? = navigationArgs.videoSize
     internal var currentFilename: String? = navigationArgs.filename
         ?: streamFilenameFromUrl(initialStreamUrl)
