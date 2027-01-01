@@ -416,6 +416,14 @@ fun DebridSettingsContent(
                 viewModel = viewModel,
                 onConnected = { token -> viewModel.saveProviderCredential(provider.id, token) },
                 onDisconnect = { viewModel.saveProviderCredential(provider.id, "") },
+                onUseApiKey = if (provider.allowsApiKeyEntry) {
+                    {
+                        activeDeviceAuthDialog = null
+                        activeApiKeyDialog = provider.id
+                    }
+                } else {
+                    null
+                },
                 onDismiss = { activeDeviceAuthDialog = null }
             )
         }
@@ -1239,6 +1247,7 @@ private fun DebridDeviceAuthDialog(
     viewModel: DebridSettingsViewModel,
     onConnected: (String) -> Unit,
     onDisconnect: () -> Unit,
+    onUseApiKey: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
     val isConnected = currentValue.isNotBlank()
@@ -1418,6 +1427,12 @@ private fun DebridDeviceAuthDialog(
                         onDismiss()
                     },
                     primary = true
+                )
+            }
+            if (!isConnected && onUseApiKey != null) {
+                SettingsDialogActionButton(
+                    text = stringResource(R.string.debrid_use_api_key),
+                    onClick = onUseApiKey
                 )
             }
             if (!isConnected && !isStarting && session == null) {

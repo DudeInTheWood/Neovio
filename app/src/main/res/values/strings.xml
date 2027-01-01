@@ -1469,6 +1469,7 @@
     <string name="debrid_device_auth_failed">Could not start sign-in.</string>
     <string name="debrid_device_auth_missing_configuration">This sign-in method is not configured in this build.</string>
     <string name="debrid_device_auth_expired">This code expired. Try again.</string>
+    <string name="debrid_use_api_key">Use API key</string>
     <string name="debrid_key_invalid">Could not validate this API key.</string>
     <string name="debrid_invalid_torbox_api_key">Could not validate this API key.</string>
     <string name="debrid_invalid_real_debrid_api_key">Could not validate this API key.</string>

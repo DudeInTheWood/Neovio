@@ -21,4 +21,11 @@ class DebridProvidersTest {
         assertTrue(DebridProviders.isVisible(DebridProviders.TORBOX_ID))
         assertFalse(DebridProviders.isVisible(DebridProviders.REAL_DEBRID_ID))
     }
+
+    @Test
+    fun `torbox keeps device sign-in and also accepts an API key`() {
+        assertEquals(DebridProviderAuthMethod.DeviceCode, DebridProviders.Torbox.authMethod)
+        assertTrue(DebridProviders.Torbox.allowsApiKeyEntry)
+        assertFalse(DebridProviders.Premiumize.allowsApiKeyEntry)
+    }
 }
