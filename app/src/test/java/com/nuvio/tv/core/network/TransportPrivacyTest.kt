@@ -27,7 +27,19 @@ class TransportPrivacyTest {
                 "http://$host:8096/a".toHttpUrl(), "http://$host:8096/b".toHttpUrl()))
         }
         assertTrue(CredentialRedirectGuard.isSameService(
-            "https://api.example.com/a".toHttpUrl(), "https://cdn.example.com/b".toHttpUrl()))
+            "https://api.example.com/a".toHttpUrl(), "https://api.example.com/b".toHttpUrl()))
+    }
+
+    @Test fun `HTTPS sibling hosts require verified registered domain evidence`() {
+        val source = "https://api.example.com/a".toHttpUrl()
+        val target = "https://cdn.example.com/b".toHttpUrl()
+
+        // JVM tests using OkHttp's Android variant may not have the public suffix asset
+        // initialized. A missing list must fail closed, not be treated as a trusted CDN.
+        val sourceDomain = runCatching { source.topPrivateDomain() }.getOrNull()
+        val targetDomain = runCatching { target.topPrivateDomain() }.getOrNull()
+        val verifiedSiblings = sourceDomain == "example.com" && targetDomain == "example.com"
+        assertEquals(verifiedSiblings, CredentialRedirectGuard.isSameService(source, target))
     }
 
     @Test fun `scheme port and plaintext cross host are separate credential boundaries`() {
