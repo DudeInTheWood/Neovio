@@ -42,6 +42,8 @@ sealed interface PostPlayMode {
         val searching: Boolean = false,
         val sourceName: String? = null,
         val countdownSec: Int? = null,
+        /** The search is over and the credits play on until the episode ends. */
+        val waitingForEnd: Boolean = false,
     ) : PostPlayMode
 
     data class StillWatching(
@@ -59,7 +61,7 @@ sealed interface PostPlayMode {
 
     fun blocksNaturalCompletion(): Boolean = when (this) {
         is StillWatching -> true
-        is AutoPlay -> searching || countdownSec != null
+        is AutoPlay -> searching || waitingForEnd || countdownSec != null
     }
 }
 
@@ -218,6 +220,8 @@ data class PlayerUiState(
     val isNextEpisodeMetadataResolved: Boolean = false,
     val postPlayMode: PostPlayMode? = null,
     val postPlayDismissedForCurrentEpisode: Boolean = false,
+    /** The viewer sent the auto-play card away, so this episode's end must not start the next one. */
+    val nextEpisodeDeclined: Boolean = false,
     val streamAutoPlayMode: StreamAutoPlayMode = StreamAutoPlayMode.MANUAL,
     val streamAutoPlayNextEpisodeEnabled: Boolean = false,
     val streamAutoPlayPreferBingeGroupForNextEpisode: Boolean = false,
