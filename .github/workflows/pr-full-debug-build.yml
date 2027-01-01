@@ -1,4 +1,4 @@
-name: Neovio signed TV test APK
+name: Neovio signed ARM TV test APKs
 
 on:
   pull_request:
@@ -29,36 +29,47 @@ jobs:
         run: |
           python3 native/usenet/scripts/fetch_prebuilts.py
           python3 native/usenet/scripts/check_prebuilts.py
-      - name: Assemble optimized test-key signed Full release
-        run: ./gradlew -PprCi=true :app:assembleFullRelease --stacktrace
-      - name: Verify APK and signature
+      - name: Assemble optimized release ABI splits
+        env:
+          CI_USE_DEBUG_SIGNING: 'true'
+        run: ./gradlew :app:assembleFullRelease --stacktrace
+      - name: Verify and size ARM APKs
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t apks < <(find app/build/outputs/apk/full/release -maxdepth 1 -type f -name '*.apk' -print)
-          test "${#apks[@]}" -eq 1
-          apk="${apks[0]}"
           signer="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -1)"
           aapt="$(find "${ANDROID_HOME}/build-tools" -type f -name aapt | sort -V | tail -1)"
-          "$signer" verify --verbose --print-certs "$apk"
-          "$aapt" dump badging "$apk" > "${RUNNER_TEMP}/apk-info.txt"
-          grep -F "package: name='com.neovio.tv'" "${RUNNER_TEMP}/apk-info.txt"
-          grep -F "arm64-v8a" "${RUNNER_TEMP}/apk-info.txt"
-          grep -F "armeabi-v7a" "${RUNNER_TEMP}/apk-info.txt"
-          if grep -q 'application-debuggable' "${RUNNER_TEMP}/apk-info.txt"; then
-            echo "APK is debuggable; expected release build" >&2; exit 1
-          fi
-          cp "$apk" "${RUNNER_TEMP}/Neovio-1.2.0-full-release-test.apk"
-          {
-            echo '### APK signature and checksum'
-            echo 'Source includes security PR #10.'
-            "$signer" verify --print-certs "$apk"
-            sha256sum "${RUNNER_TEMP}/Neovio-1.2.0-full-release-test.apk"
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload signed universal APK
+          for abi in arm64-v8a armeabi-v7a; do
+            mapfile -t apks < <(find app/build/outputs/apk/full/release -maxdepth 1 -type f -name "*-$abi-*.apk" -print)
+            test "${#apks[@]}" -eq 1
+            apk="${apks[0]}"
+            "$signer" verify --verbose --print-certs "$apk"
+            "$aapt" dump badging "$apk" > "${RUNNER_TEMP}/apk-info-$abi.txt"
+            grep -F "package: name='com.neovio.tv'" "${RUNNER_TEMP}/apk-info-$abi.txt"
+            grep -F "native-code: '$abi'" "${RUNNER_TEMP}/apk-info-$abi.txt"
+            if grep -q 'application-debuggable' "${RUNNER_TEMP}/apk-info-$abi.txt"; then
+              echo "APK is debuggable; expected release build" >&2; exit 1
+            fi
+            cp "$apk" "${RUNNER_TEMP}/Neovio-1.2.0-$abi-release-test.apk"
+            {
+              echo "### $abi APK"
+              "$signer" verify --print-certs "$apk"
+              stat -c '%s bytes' "$apk"
+              sha256sum "${RUNNER_TEMP}/Neovio-1.2.0-$abi-release-test.apk"
+              python3 -c 'import zipfile, sys; z=zipfile.ZipFile(sys.argv[1]); entries=z.infolist(); print("Compressed native libs",sum(x.compress_size for x in entries if x.filename.startswith("lib/")),"bytes; compressed DEX",sum(x.compress_size for x in entries if x.filename.startswith("classes") and x.filename.endswith(".dex")),"bytes")' "$apk"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Upload ARM64 APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          path: ${{ runner.temp }}/Neovio-1.2.0-full-release-test.apk
+          path: ${{ runner.temp }}/Neovio-1.2.0-arm64-v8a-release-test.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload ARM32 APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/Neovio-1.2.0-armeabi-v7a-release-test.apk
           archive: false
           if-no-files-found: error
           retention-days: 7
