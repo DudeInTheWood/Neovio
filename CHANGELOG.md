@@ -8,13 +8,17 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 
 ### Added
 
+- A notice in **About** and the README: Neovio supplies no content and is for content you have the right to watch.
 - **Connect Torbox with an API key.** The Torbox dialog has a new **Use API key** button next to the device sign-in. The key is checked with Torbox before it is saved.
 - **Sources of your own.** Import a source list by link, or connect Jackett or Prowlarr, and every title fills with what they find and Torbox can play right away. Links can be pasted on your phone by scanning a code. Neovio comes without any source.
 - **Files already in your Torbox** are listed on their movie or episode, also when no source is added.
 
 ### Changed
 
+- OpenSubtitles is only asked when you choose **Search online** in the subtitle menu of the player, and no longer each time a video starts. Subtitles inside the video still load by themselves.
 - **Add a source to play** opens the new Sources page instead of Addons, and connecting Torbox for the first time leads there.
+- Services such as Plex, Jellyfin, Trakt, and the MDBList rating sources are shown by name instead of by logo. TMDB's logo stays on the credits screen, because TMDB asks for it.
+- Plugins run on the official QuickJS library instead of Nuvio's modified build.
 - **Neovio has its own look.** New icon, TV banner, logo, and launch animation, in all six icon colors.
 - The app, its web pages, and the names it gives to Plex, Jellyfin, Emby, and MDBList now say Neovio.
 - The app ID is now `com.neovio.tv`. Neovio installs next to NuvioTV and next to older Neovio builds, and its settings start empty.
@@ -38,6 +42,10 @@ Your addons, Torbox, and any account you connect still see the titles or files y
 
 ### Removed
 
+- The bundled MPEG-H audio decoder, because its license is not compatible with the GPL. MPEG-H audio tracks now play only on devices that can decode them.
+- IMDb ratings, the IMDb logo, and the episode ratings lookup, because IMDb allows its data only for non-commercial use. Ratings from TMDB, Trakt, MDBList's other providers, and your own media server stay, shown with a plain star. Titles keep their IMDb-style IDs, which addons need.
+- The separate renderer for styled ASS/SSA subtitles, because its authors state no license. These subtitles still show, with simpler styling. The mpv player still shows them in full.
+- One anime tracker from the built-in torrent tracker list.
 - The Nuvio donation page and privacy policy link in **About**. NuvioTV is credited there and under **Licenses & Attribution**.
 
 ### Improved

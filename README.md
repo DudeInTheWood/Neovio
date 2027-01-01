@@ -8,6 +8,8 @@ Bring your own sources. Neovio turns them into a library with artwork, ratings, 
 
 > Neovio is an independent project. It is not made, supported, or endorsed by the Nuvio team.
 
+> **Content:** Neovio is a player. It does not host, sell, or supply any movies, shows, or other content, and it comes with no sources for them. You add your own, and you are responsible for using Neovio only with content you have the right to watch.
+
 ## What's different from NuvioTV
 
 Neovio starts from NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364)) and changes the following.
@@ -95,7 +97,7 @@ The APKs are written to `app/build/outputs/apk/full/release/`. Most newer TV box
 
 ## Credits
 
-Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio team and its contributors. Their full commit history is kept in this repository. If you like the app, consider [supporting Nuvio](https://nuvio.tv/support).
+Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio team and its contributors, starting from commit [`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364) and modified since 1 January 2027. [AUTHORS.md](./AUTHORS.md) names everyone who wrote it, and the [NuvioTV commit history](https://github.com/NuvioMedia/NuvioTV/commits/0c6704a1760bdb2508e5fb62b9cef907fead1364) shows who wrote what. If you like the app, consider [supporting Nuvio](https://nuvio.tv/support).
 
 The search of Jackett, Prowlarr, and imported sources is ported from [Debrify](https://github.com/varunsalian/debrify), copyright © 2025–2026 Varun Salian and contributors.
 
@@ -104,3 +106,7 @@ The search of Jackett, Prowlarr, and imported sources is ported from [Debrify](h
 [GNU General Public License v3.0](./LICENSE), the same as NuvioTV.
 
 The files ported from Debrify, `SearchDefinition.kt` and `IndexerManagerClient.kt` in [`core/searchsources`](./app/src/main/java/com/nuvio/tv/core/searchsources), are under the [GNU Affero General Public License v3.0 only](./app/src/main/assets/licenses/AGPL-3.0.txt), which section 13 of both licenses allows to be combined with the rest.
+
+The libraries, fonts, and prebuilt files it includes keep their own licenses. See [third-party notices](./app/src/main/assets/licenses/THIRD_PARTY_NOTICES.md).
+
+Names of other services belong to their owners. They are used only to show which service a feature works with. The one logo included is TMDB's, on the **Licenses & Attribution** screen, because TMDB asks apps to show it there.

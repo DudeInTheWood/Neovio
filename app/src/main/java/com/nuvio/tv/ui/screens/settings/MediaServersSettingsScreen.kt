@@ -2,7 +2,6 @@
 
 package com.nuvio.tv.ui.screens.settings
 
-import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,7 +98,6 @@ internal fun MediaServersSettingsContent(
                                 else -> stringResource(R.string.servers_add_description, provider.displayName)
                             },
                             onClick = { signIn = ServerSignInRequest(provider) },
-                            leadingRawIconRes = serverLogoRes(provider.id),
                             modifier = if (connections.isEmpty() && provider == viewModel.providers.first()) focusModifier else Modifier
                         )
                     }
@@ -158,14 +156,5 @@ internal fun ServerConnection.statusLabel(failure: ServerFailure?): String? = wh
     !enabled -> stringResource(R.string.servers_status_disabled)
     failure == ServerFailure.AUTH_REQUIRED -> stringResource(R.string.servers_status_auth)
     failure == ServerFailure.UNREACHABLE -> stringResource(R.string.servers_status_unreachable)
-    else -> null
-}
-
-@RawRes
-internal fun serverLogoRes(providerId: String): Int? = when (providerId) {
-    "jellyfin" -> R.raw.jellyfin_logo
-    "emby" -> R.raw.emby_logo
-    PlexProvider.ID -> R.raw.plex_logo
-    SiloProvider.ID -> R.raw.silo_logo
     else -> null
 }

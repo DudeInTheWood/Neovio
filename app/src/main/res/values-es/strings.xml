@@ -477,8 +477,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio usa MDBList para calificaciones, historial de visualización y seguimiento de reproducción. Neovio no está afiliado ni respaldado por MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio usa la API de IntroDB para marcas de tiempo de introducción, resumen, créditos y avance proporcionadas por la comunidad, utilizadas por los controles de salto. Neovio no está afiliado ni respaldado por IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio usa IMDb Non-Commercial Datasets, incluido title.ratings.tsv.gz, para calificaciones y recuentos de votos de IMDb. Información cortesía de IMDb (https://www.imdb.com). Usado con permiso. Los datos de IMDb son para uso personal y no comercial según los términos de IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Se usa como motor de reproducción de Android. Con licencia Apache License, versión 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -999,19 +997,6 @@
     <string name="sub_shadow_opacity">Opacidad de la sombra</string>
     <string name="sub_shadow_size">Tamaño de la sombra</string>
     <string name="sub_reset_appearance">Restablecer apariencia</string>
-    <string name="sub_advanced_section">Renderizado avanzado de subtítulos</string>
-    <string name="sub_libass">Usar libass para subtítulos ASS/SSA</string>
-    <string name="sub_libass_sub">Renderizado avanzado ASS/SSA (estilos, posicionamiento, animaciones)</string>
-    <string name="sub_libass_mode">Modo de renderizado Libass</string>
-    <string name="sub_libass_render_scale">Resolución de renderizado de subtítulos</string>
-    <string name="sub_libass_render_scale_sub">Una resolución más baja mejora el rendimiento con subtítulos muy elaborados, a costa de perder nitidez</string>
-    <string name="sub_libass_render_mode">Modo de renderizado ASS</string>
-    <string name="sub_libass_render_mode_sub">Cómo se dibujan los subtítulos ASS/SSA sobre el vídeo</string>
-    <string name="sub_libass_render_mode_tunneled_sub">La reproducción tunneled omite el flujo de efectos de vídeo. Se usa automáticamente la superposición.</string>
-    <string name="sub_libass_render_mode_video_effect">Efecto de vídeo</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Dibuja los subtítulos directamente sobre cada fotograma, con sincronización exacta en cualquier hardware. El contenido HDR se convierte a SDR mediante mapeo de tonos.</string>
-    <string name="sub_libass_render_mode_overlay">Superposición</string>
-    <string name="sub_libass_render_mode_overlay_sub">Muestra los subtítulos en una capa independiente y conserva la salida HDR. En algunos dispositivos la sincronización puede no ser del todo exacta.</string>
     <string name="sub_org_none">Ninguno (orden predeterminado)</string>
     <string name="sub_org_by_lang">Por idioma</string>
     <string name="sub_org_by_addon">Por complemento</string>
@@ -1367,8 +1352,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Una clave API anula tu cuenta conectada para las calificaciones. Límpiala para volver a usar la cuenta conectada.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Mostrar puntuación de Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Mostrar puntuación de IMDb (y ocultar línea de IMDb predeterminada cuando esté disponible)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Mostrar puntuación de TMDB</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2750,7 +2733,6 @@ Utilizas esta función bajo tu entera responsabilidad. P2P se puede desactivar e
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logotipo de Trakt</string>
     <string name="cd_trakt_qr">Código QR de activación de Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Abrir descubrir</string>
     <string name="cd_clear_search">Limpiar búsqueda</string>
     <string name="cd_voice_search">Búsqueda por voz</string>

@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,14 +54,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -251,14 +247,10 @@ fun CommentsSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.trakt_logo_wordmark),
-                contentDescription = stringResource(R.string.cd_trakt_logo),
-                modifier = Modifier
-                    .offset(y = (-1).dp)
-                    .width(47.dp)
-                    .height(20.dp),
-                colorFilter = ColorFilter.tint(NuvioTheme.colors.TextPrimary)
+            Text(
+                text = stringResource(R.string.trakt_name),
+                style = MaterialTheme.typography.titleLarge,
+                color = NuvioTheme.colors.TextPrimary
             )
             Text(
                 text = stringResource(R.string.detail_comments_title),
@@ -870,7 +862,7 @@ fun CommentOverlay(
                     .padding(top = 6.dp, end = NuvioTheme.spacing.xs)
                     .focusRequester(primaryFocusRequester)
                     .focusable()
-                    // The node itself has no text: it is the Trakt wordmark plus the
+                    // The node itself has no text: it is the Trakt name plus the
                     // "click back to close" hint, so merge those two children into its name.
                     .semantics(mergeDescendants = true) { }
                     .focusProperties {
@@ -879,11 +871,11 @@ fun CommentOverlay(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.trakt_logo_wordmark),
-                    contentDescription = stringResource(R.string.cd_trakt_logo),
-                    modifier = Modifier.width(168.dp),
-                    colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.92f))
+                Text(
+                    text = stringResource(R.string.trakt_name),
+                    modifier = Modifier.padding(start = 18.dp),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White.copy(alpha = 0.92f)
                 )
                 Text(
                     text = stringResource(R.string.detail_comments_back_hint),

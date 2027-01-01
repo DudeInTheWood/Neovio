@@ -74,17 +74,17 @@ internal fun SubtitleStyleSidePanel(
     subtitleStyle: SubtitleStyleSettings,
     onEvent: (PlayerEvent) -> Unit,
     modifier: Modifier = Modifier,
-    isStyleDisabledByLibass: Boolean = false,
+    isStyleDisabledByAss: Boolean = false,
     supportsAssStyleCustomization: Boolean = false,
     isEditingHdrStyle: Boolean = false
 ) {
     val firstItemFocusRequester = remember { FocusRequester() }
     val dispatchStyleEvent: (PlayerEvent) -> Unit = { event ->
-        if (!isStyleDisabledByLibass) {
+        if (!isStyleDisabledByAss) {
             onEvent(event)
         }
     }
-    val disabledCardModifier = if (isStyleDisabledByLibass) {
+    val disabledCardModifier = if (isStyleDisabledByAss) {
         Modifier
             .alpha(0.35f)
             .focusGroup()

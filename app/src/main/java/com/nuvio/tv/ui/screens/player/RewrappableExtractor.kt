@@ -6,7 +6,7 @@ import androidx.media3.extractor.Extractor
 
 /**
  * An extractor wrapper that forwards everything to [wrappedExtractor] and can be rebuilt around a
- * different inner extractor. Lets the libass Matroska swap replace the innermost extractor while
+ * different inner extractor. Lets the innermost extractor be replaced while
  * keeping the wrappers around it (e.g. AutoSync's embedded subtitle observer).
  */
 internal interface RewrappableExtractor : Extractor {

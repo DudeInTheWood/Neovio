@@ -325,7 +325,6 @@ internal fun PlayerRuntimeController.updateAvailableTracks(tracks: Tracks) {
         cancelFirstFrameWatchdog()
     }
     tryAutoSelectPreferredSubtitleFromAvailableTracks()
-    maybeAdjustLibassPipelineForTracks(tracks)
 }
 
 private fun formatSupportRank(@C.FormatSupport formatSupport: Int): Int {
@@ -388,111 +387,6 @@ private fun PlayerRuntimeController.rememberEffectiveExoSubtitleSelectionForEngi
     }
 }
 
-internal fun PlayerRuntimeController.maybeAdjustLibassPipelineForTracks(tracks: Tracks) {
-    if (libassPipelineSwitchInFlight) return
-
-    val hasAssSsaTrack = tracks.hasAssSsaTextTrack()
-    if (hasAssSsaTrack) {
-        hasDetectedAssSsaTrackForCurrentStream = true
-    }
-
-    // Rebuild to add video effects when ASS is actively selected and mode is VIDEO_EFFECT.
-    // setVideoEffects must be called before prepare(), so we need a full player rebuild.
-    // Skip rebuild for DV content - DVFP corrupts Dolby Vision output.
-    val hasDvVideoTrack = tracks.groups.any { group ->
-        group.isSelected && group.type == C.TRACK_TYPE_VIDEO &&
-            (0 until group.length).any { i ->
-                group.getTrackFormat(i).sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION
-            }
-    }
-    val needsVideoEffectRebuild = tracks.hasSelectedAssSsaTextTrack() &&
-        activeAssVideoEffect == null &&
-        activePlayerUsesLibass &&
-        _uiState.value.libassRenderMode == com.nuvio.tv.data.local.LibassRenderMode.VIDEO_EFFECT &&
-        !hasDvVideoTrack
-
-    // Don't rebuild just to drop libass, except when it's holding the MKV extractor on a DV
-    // file and blocking conversion; then drop it so the DV extractor runs.
-    val desiredUseLibass = requestedUseLibassByUser && hasDetectedAssSsaTrackForCurrentStream
-    val needsLibassPipelineSwitch = desiredUseLibass != activePlayerUsesLibass &&
-        (desiredUseLibass || run {
-            val libassBlockingDvConvert = activePlayerUsesLibass &&
-                    isExperimentalDv7ToDv81ActiveForCurrentPlayback &&
-                    tracks.hasDolbyVisionConvertibleVideoTrack()
-            libassBlockingDvConvert
-        })
-
-    if (!needsLibassPipelineSwitch && !needsVideoEffectRebuild) return
-
-    val player = _exoPlayer ?: return
-    val resumePosition = player.currentPosition.takeIf { it > 0L }
-    libassPipelineOverrideForCurrentStream = desiredUseLibass
-    libassPipelineSwitchInFlight = true
-
-    _uiState.update { state ->
-        state.copy(
-            pendingSeekPosition = resumePosition ?: state.pendingSeekPosition,
-            showLoadingOverlay = state.loadingOverlayEnabled
-        )
-    }
-
-    scope.launch {
-        releasePlayer(flushPlaybackState = true, keepTorrentStream = true)
-        reinitializeCurrentStream()
-    }
-}
-
-private fun Tracks.hasAssSsaTextTrack(): Boolean {
-    groups.forEach { trackGroup ->
-        if (trackGroup.type != C.TRACK_TYPE_TEXT) return@forEach
-        for (index in 0 until trackGroup.length) {
-            val format = trackGroup.getTrackFormat(index)
-            if (format.sampleMimeType == MimeTypes.TEXT_SSA) return true
-
-            val hasAssCodec = format.codecs
-                ?.split(',')
-                ?.asSequence()
-                ?.map { it.trim().lowercase(Locale.US) }
-                ?.any { codec ->
-                    codec == MimeTypes.TEXT_SSA ||
-                            codec == "s_text/ass" ||
-                            codec == "s_text/ssa" ||
-                            codec.endsWith("/x-ssa")
-                } == true
-            if (hasAssCodec) return true
-        }
-    }
-    return false
-}
-
-private fun Tracks.hasSelectedAssSsaTextTrack(): Boolean {
-    groups.forEach { trackGroup ->
-        if (trackGroup.type != C.TRACK_TYPE_TEXT || !trackGroup.isSelected) return@forEach
-        for (index in 0 until trackGroup.length) {
-            if (!trackGroup.isTrackSelected(index)) continue
-            val format = trackGroup.getTrackFormat(index)
-            if (format.sampleMimeType == MimeTypes.TEXT_SSA) return true
-
-            val hasAssCodec = format.codecs
-                ?.split(',')
-                ?.asSequence()
-                ?.map { it.trim().lowercase(Locale.US) }
-                ?.any { codec ->
-                    codec == MimeTypes.TEXT_SSA ||
-                            codec == "s_text/ass" ||
-                            codec == "s_text/ssa" ||
-                            codec.endsWith("/x-ssa")
-                } == true
-            if (hasAssCodec) return true
-        }
-    }
-    return false
-}
-
-// Profile 7 only: it's the profile AUTO conversion rewrites. DV5/DV8 don't convert, so they
-// shouldn't trigger a libass-drop reload.
-private val DV_PROFILE_7_CODEC = Regex("^(dvhe|dvh1|dvav|dva1)\\.0?7\\.")
-
 private val DV_CODEC_PREFIX = Regex("^(dvhe|dvh1|dvav|dva1|dav1)\\.")
 
 /**
@@ -537,31 +431,6 @@ internal fun Format.hevcSpsColorTransfer(): Int? {
         }
     }
     return null
-}
-
-private fun Tracks.hasDolbyVisionProfile7VideoTrack(): Boolean {
-    groups.forEach { trackGroup ->
-        if (trackGroup.type != C.TRACK_TYPE_VIDEO) return@forEach
-        for (index in 0 until trackGroup.length) {
-            val codec = trackGroup.getTrackFormat(index).codecs?.lowercase(Locale.US).orEmpty()
-            if (DV_PROFILE_7_CODEC.containsMatchIn(codec)) return true
-        }
-    }
-    return false
-}
-
-// Profiles that the DolbyVisionExtractorsFactory actually converts (7 always, 5 when enabled).
-private val DV_CONVERTIBLE_CODEC = Regex("^(dvhe|dvh1|dvav|dva1)\\.0?[57]\\.")
-
-private fun Tracks.hasDolbyVisionConvertibleVideoTrack(): Boolean {
-    groups.forEach { trackGroup ->
-        if (trackGroup.type != C.TRACK_TYPE_VIDEO) return@forEach
-        for (index in 0 until trackGroup.length) {
-            val codec = trackGroup.getTrackFormat(index).codecs?.lowercase(Locale.US).orEmpty()
-            if (DV_CONVERTIBLE_CODEC.containsMatchIn(codec)) return true
-        }
-    }
-    return false
 }
 
 internal fun PlayerRuntimeController.normalizeTrackMatchValue(value: String?): String? = value
@@ -2022,10 +1891,9 @@ internal fun PlayerRuntimeController.applySubtitlePreferences(preferred: String,
             // our custom logic handles track selection.
             val useForcedSubtitles = _uiState.value.subtitleStyle.useForcedSubtitles
             val shouldSuppressExoAutoSelect = useForcedSubtitles && !autoSubtitleSelected
-            // Add-on sidecar and external libass subtitles render outside Media3 with TEXT disabled;
-            // re-enabling it would bring an embedded subtitle back next to them.
-            val addonRendersOutsideMedia3 =
-                isSidecarAddonSubtitleActive() || isLibassExternalAddonSubtitleActive()
+            // Add-on sidecar subtitles render outside Media3 with TEXT disabled; re-enabling it
+            // would bring an embedded subtitle back next to them.
+            val addonRendersOutsideMedia3 = isSidecarAddonSubtitleActive()
             if (!userDisabledSubtitles && !shouldSuppressExoAutoSelect && !addonRendersOutsideMedia3) {
                 builder.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
             }

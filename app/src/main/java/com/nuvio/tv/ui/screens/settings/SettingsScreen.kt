@@ -46,6 +46,8 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
@@ -1185,7 +1187,7 @@ private fun IntegrationSettingsContent(
                                 SettingsActionRow(
                                     title = "TMDB",
                                     subtitle = stringResource(R.string.settings_tmdb_subtitle),
-                                    leadingRawIconRes = R.raw.mdblist_tmdb,
+                                    leadingIcon = Icons.Default.Movie,
                                     onClick = { onSelectSection(IntegrationSettingsSection.Tmdb) },
                                     modifier = if (hubEntryTargetSection == IntegrationSettingsSection.Tmdb) {
                                         Modifier.focusRequester(hubEntryFocusRequester)
@@ -1198,7 +1200,7 @@ private fun IntegrationSettingsContent(
                                 SettingsActionRow(
                                     title = stringResource(R.string.mdblist_title),
                                     subtitle = stringResource(R.string.settings_mdblist_subtitle),
-                                    leadingRawIconRes = R.raw.mdblist_logo,
+                                    leadingIcon = Icons.Default.Star,
                                     onClick = { onSelectSection(IntegrationSettingsSection.MdbList) },
                                     modifier = if (hubEntryTargetSection == IntegrationSettingsSection.MdbList) {
                                         Modifier.focusRequester(hubEntryFocusRequester)

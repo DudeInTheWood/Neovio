@@ -383,8 +383,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio používa MDBList pre hodnotenia a dáta externých poskytovateľov skóre. Neovio nie je pridružený k MDBList ani ním schválený.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio používa IntroDB API pre komunitou poskytované časové značky intra, rekapitulácie, kreditov a náhľadov používané ovládacími prvkami preskočenia. Neovio nie je pridružený k IntroDB ani ním schválený.</string>
-    <string name="licenses_attributions_imdb_title">IMDb nekomerčné datasety</string>
-    <string name="licenses_attributions_imdb_body">Neovio používa IMDb nekomerčné datasety, vrátane title.ratings.tsv.gz, pre hodnotenia IMDb a počty hlasov. Informácie s láskavým dovolením IMDb (https://www.imdb.com). Použité s povolením. Dáta IMDb sú určené pre osobné a nekomerčné použitie podľa podmienok IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Používaný ako Android engine prehrávania. Licencovaný pod Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -673,10 +671,6 @@
     <string name="sub_outline">Obrys</string>
     <string name="sub_outline_sub">Pridať obrys okolo textu titulkov pre lepšiu viditeľnosť</string>
     <string name="sub_outline_color">Farba obrysu</string>
-    <string name="sub_advanced_section">Pokročilé renderovanie titulkov</string>
-    <string name="sub_libass">Použiť libass pre ASS/SSA titulky</string>
-    <string name="sub_libass_sub">Experimentálne: pokročilé ASS/SSA renderovanie (štýly, pozícia, animácie)</string>
-    <string name="sub_libass_mode">Režim renderovania Libass</string>
     <string name="sub_org_none">Žiadne (predvolené poradie)</string>
     <string name="sub_org_by_lang">Podľa jazyka</string>
     <string name="sub_org_by_addon">Podľa doplnku</string>
@@ -858,8 +852,6 @@
     <string name="mdblist_api_key_subtitle">Vyžaduje sa pre získanie hodnotení z MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Zobraziť Trakt skóre</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Zobraziť IMDb skóre (a skryť predvolený IMDb riadok, ak je dostupný)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Zobraziť TMDB skóre</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -1942,7 +1934,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">Trakt aktivačné QR</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Otvoriť Objavovanie</string>
     <string name="cd_voice_search">Hlasové vyhľadávanie</string>
     <string name="cd_donation_qr">QR kód darovania</string>
@@ -3401,15 +3392,6 @@
     <string name="stream_resume_from_time">Pokračovať od %1$s</string>
     <string name="stream_resume_from_percent">Pokračovať od %1$d%%</string>
 
-    <string name="sub_libass_render_scale">Rozlíšenie vykresľovania titulkov</string>
-    <string name="sub_libass_render_scale_sub">Nižšie rozlíšenie zlepšuje výkon pri náročnom formátovaní na úkor ostrosti</string>
-    <string name="sub_libass_render_mode">Režim vykresľovania ASS</string>
-    <string name="sub_libass_render_mode_sub">Spôsob vykresľovania titulkov ASS/SSA do videa</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Tunelové prehrávanie obchádza kanál video efektov. Automaticky sa použije vrstva nad videom.</string>
-    <string name="sub_libass_render_mode_video_effect">Video efekt</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Vykresľuje titulky priamo do každej snímky videa. Časovanie je presné na úroveň snímok na všetkom hardvéri. Obsah HDR sa konvertuje na SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Vrstva nad videom</string>
-    <string name="sub_libass_render_mode_overlay_sub">Vykresľuje titulky na samostatnú vrstvu povrchu. Zachováva výstup HDR. Časovanie titulkov nemusí byť na niektorých zariadeniach úplne presné.</string>
     <string name="settings_stream_player_badges_title">Odznaky v prehrávači</string>
     <string name="settings_stream_player_badges_description">Vyberte sadu odznakov, ktorú prehrávač používa.</string>
     <string name="settings_stream_player_badges_same">Rovnaké ako odznaky streamu</string>

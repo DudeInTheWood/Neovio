@@ -8,7 +8,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
-import androidx.annotation.RawRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -41,10 +40,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,14 +54,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import coil3.compose.rememberAsyncImagePainter
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.nuvio.tv.R
-import com.nuvio.tv.core.cloud.PremiumizeCloudLibraryPosterUrl
-import com.nuvio.tv.core.cloud.TorboxCloudLibraryPosterUrl
-import com.nuvio.tv.core.cloud.cloudLibraryDisplayArtworkUrl
-import com.nuvio.tv.ui.util.rememberRawSvgPainter
 
 private const val DebrifyRepositoryUrl = "https://github.com/varunsalian/debrify"
 private const val NuvioRepositoryUrl = "https://github.com/NuvioMedia/NuvioTV"
@@ -76,23 +66,16 @@ private const val PremiumizeUrl = "https://www.premiumize.me"
 private const val TorboxUrl = "https://torbox.app"
 private const val MdbListUrl = "https://mdblist.com"
 private const val IntroDbUrl = "https://introdb.app/"
-private const val ImdbDatasetsUrl = "https://developer.imdb.com/non-commercial-datasets/"
 private const val ApacheLicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0"
 private const val SherpaOnnxUrl = "https://github.com/k2-fsa/sherpa-onnx"
 private const val HazeLicenseUrl = "https://github.com/chrisbanes/haze/blob/1.7.2/LICENSE"
 private const val LibMpvAndroidUrl = "https://github.com/jarnedemeulemeester/libmpv-android"
 
-private sealed interface LicenseLogo {
-    data class Drawable(@param:DrawableRes val resId: Int) : LicenseLogo
-    data class Raw(@param:RawRes val resId: Int) : LicenseLogo
-    data class Url(val url: String) : LicenseLogo
-}
-
 private data class LicenseAttributionItem(
     val title: String,
     val body: String,
     val url: String,
-    val logo: LicenseLogo? = null
+    val logo: Int? = null
 )
 
 @Composable
@@ -317,7 +300,7 @@ private fun AttributionDetailRow(
 
 @Composable
 private fun AttributionLogo(
-    logo: LicenseLogo
+    @DrawableRes logo: Int
 ) {
     Box(
         modifier = Modifier
@@ -327,31 +310,12 @@ private fun AttributionLogo(
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = when (logo) {
-                is LicenseLogo.Drawable -> painterResource(id = logo.resId)
-                is LicenseLogo.Raw -> rememberRawSvgPainter(rawIconRes = logo.resId, targetSize = NuvioTheme.spacing.xxxl)
-                is LicenseLogo.Url -> rememberUrlSvgPainter(url = logo.url)
-            },
+            painter = painterResource(id = logo),
             contentDescription = null,
             modifier = Modifier.size(38.dp),
             contentScale = ContentScale.Fit
         )
     }
-}
-
-@Composable
-private fun rememberUrlSvgPainter(url: String): Painter {
-    val context = LocalContext.current
-    val density = LocalDensity.current
-    val sizePx = with(density) { NuvioTheme.spacing.xxxl.roundToPx() }
-    val request = remember(url, context, sizePx) {
-        ImageRequest.Builder(context)
-            .data(url)
-            .size(sizePx)
-            .crossfade(false)
-            .build()
-    }
-    return rememberAsyncImagePainter(model = request)
 }
 
 @Composable
@@ -381,48 +345,38 @@ private fun dataAttributionItems() = listOf(
         title = stringResource(R.string.licenses_attributions_tmdb_title),
         body = stringResource(R.string.licenses_attributions_tmdb_body),
         url = TmdbUrl,
-        logo = LicenseLogo.Drawable(R.drawable.rating_tmdb)
+        // TMDB requires its logo on this credit.
+        logo = R.drawable.rating_tmdb
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_trakt_title),
         body = stringResource(R.string.licenses_attributions_trakt_body),
-        url = TraktUrl,
-        logo = LicenseLogo.Raw(R.raw.trakt_tv_favicon)
+        url = TraktUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_simkl_title),
         body = stringResource(R.string.licenses_attributions_simkl_body),
-        url = SimklUrl,
-        logo = LicenseLogo.Raw(R.raw.simkl_tv_glyph)
+        url = SimklUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_premiumize_title),
         body = stringResource(R.string.licenses_attributions_premiumize_body),
-        url = PremiumizeUrl,
-        logo = LicenseLogo.Url(PremiumizeCloudLibraryPosterUrl)
+        url = PremiumizeUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_torbox_title),
         body = stringResource(R.string.licenses_attributions_torbox_body),
-        url = TorboxUrl,
-        logo = cloudLibraryDisplayArtworkUrl(TorboxCloudLibraryPosterUrl)?.let(LicenseLogo::Url)
+        url = TorboxUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_mdblist_title),
         body = stringResource(R.string.licenses_attributions_mdblist_body),
-        url = MdbListUrl,
-        logo = LicenseLogo.Raw(R.raw.mdblist_logo)
+        url = MdbListUrl
     ),
     LicenseAttributionItem(
         title = stringResource(R.string.licenses_attributions_introdb_title),
         body = stringResource(R.string.licenses_attributions_introdb_body),
-        url = IntroDbUrl,
-        logo = LicenseLogo.Drawable(R.drawable.introdb_favicon)
-    ),
-    LicenseAttributionItem(
-        title = stringResource(R.string.licenses_attributions_imdb_title),
-        body = stringResource(R.string.licenses_attributions_imdb_body),
-        url = ImdbDatasetsUrl
+        url = IntroDbUrl
     )
 )
 

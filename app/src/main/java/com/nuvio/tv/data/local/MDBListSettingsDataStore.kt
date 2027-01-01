@@ -26,7 +26,6 @@ class MDBListSettingsDataStore @Inject constructor(
     private val enabledKey = booleanPreferencesKey("mdblist_enabled")
     private val apiKeyKey = stringPreferencesKey("mdblist_api_key")
     private val showTraktKey = booleanPreferencesKey("mdblist_show_trakt")
-    private val showImdbKey = booleanPreferencesKey("mdblist_show_imdb")
     private val showTmdbKey = booleanPreferencesKey("mdblist_show_tmdb")
     private val showLetterboxdKey = booleanPreferencesKey("mdblist_show_letterboxd")
     private val showTomatoesKey = booleanPreferencesKey("mdblist_show_tomatoes")
@@ -42,7 +41,6 @@ class MDBListSettingsDataStore @Inject constructor(
                 enabled = prefs[enabledKey] ?: false,
                 apiKey = prefs[apiKeyKey] ?: "",
                 showTrakt = prefs[showTraktKey] ?: true,
-                showImdb = prefs[showImdbKey] ?: true,
                 showTmdb = prefs[showTmdbKey] ?: true,
                 showLetterboxd = prefs[showLetterboxdKey] ?: true,
                 showTomatoes = prefs[showTomatoesKey] ?: true,
@@ -50,7 +48,7 @@ class MDBListSettingsDataStore @Inject constructor(
                 showMetacritic = prefs[showMetacriticKey] ?: true,
                 showMal = prefs[showMalKey] ?: true,
                 showOnHero = prefs[showOnHeroKey] ?: false,
-                ratingOrder = prefs[ratingOrderKey]?.split(",")?.filter { it.isNotBlank() }
+                ratingOrder = prefs[ratingOrderKey]?.split(",")?.filter { it in MDBListSettings.DEFAULT_RATING_ORDER }
                     ?: MDBListSettings.DEFAULT_RATING_ORDER
             )
         }
@@ -66,10 +64,6 @@ class MDBListSettingsDataStore @Inject constructor(
 
     suspend fun setShowTrakt(enabled: Boolean) {
         store().edit { it[showTraktKey] = enabled }
-    }
-
-    suspend fun setShowImdb(enabled: Boolean) {
-        store().edit { it[showImdbKey] = enabled }
     }
 
     suspend fun setShowTmdb(enabled: Boolean) {

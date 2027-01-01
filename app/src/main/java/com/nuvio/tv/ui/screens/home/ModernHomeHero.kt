@@ -69,7 +69,7 @@ import coil3.request.transitionFactory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
-import com.nuvio.tv.ui.components.ImdbRatingSourceLabel
+import com.nuvio.tv.ui.components.RatingStarLabel
 import com.nuvio.tv.ui.components.TrailerPlayer
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -1075,8 +1075,7 @@ private fun HeroImdbMeta(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing)
     ) {
-        ImdbRatingSourceLabel(
-            logoModifier = Modifier.size(logoSize),
+        RatingStarLabel(
             textStyle = textStyle,
             textColor = textColor
         )

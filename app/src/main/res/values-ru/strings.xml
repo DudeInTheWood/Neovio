@@ -515,10 +515,6 @@
     <string name="sub_outline">Обводка</string>
     <string name="sub_outline_sub">Добавить обводку вокруг текста субтитров для лучшей видимости</string>
     <string name="sub_outline_color">Цвет обводки</string>
-    <string name="sub_advanced_section">Расширенный рендеринг субтитров</string>
-    <string name="sub_libass">Использовать libass для субтитров ASS/SSA</string>
-    <string name="sub_libass_sub">Экспериментально: расширенный рендеринг ASS/SSA (стили, позиционирование, анимации)</string>
-    <string name="sub_libass_mode">Режим рендеринга Libass</string>
     <string name="sub_org_none">Нет (по умолчанию)</string>
     <string name="sub_org_by_lang">По языку</string>
     <string name="sub_org_by_addon">По аддону</string>
@@ -721,8 +717,6 @@
     <string name="mdblist_api_key_subtitle">Требуется для получения рейтингов из MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Показывать оценку Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Показывать оценку IMDb (и скрывать дефолтную строку IMDb, если есть)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Показывать оценку TMDB</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -1637,7 +1631,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Логотип Trakt</string>
     <string name="cd_trakt_qr">QR-код активации Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Открыть Навигатор</string>
     <string name="cd_clear_search">Очистить поиск</string>
     <string name="cd_voice_search">Голосовой поиск</string>
@@ -1871,8 +1864,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio использует MDBList для рейтингов и данных внешних провайдеров оценок. Neovio не аффилирован с MDBList и не одобрен им.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio использует API IntroDB для предоставленных сообществом таймкодов вступлений, рекапов, титров и превью. Neovio не аффилирован с IntroDB и не одобрен им.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio использует некоммерческие наборы данных IMDb, включая title.ratings.tsv.gz, для рейтингов и количества голосов. Информация предоставлена IMDb (https://www.imdb.com). Используется с разрешения для личного и некоммерческого использования.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Используется как движок воспроизведения Android. Лицензировано под Apache License, Version 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>

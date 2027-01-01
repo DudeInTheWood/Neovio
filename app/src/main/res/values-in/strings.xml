@@ -371,8 +371,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio menggunakan MDBList untuk rating dan data penyedia skor eksternal. Neovio tidak berafiliasi dengan atau didukung oleh MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio menggunakan API IntroDB untuk cap waktu intro, rekap, kredit, dan pratinjau dari komunitas yang digunakan oleh kontrol lewati. Neovio tidak berafiliasi dengan atau didukung oleh IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">Dataset Non-Komersial IMDb</string>
-    <string name="licenses_attributions_imdb_body">Neovio menggunakan Dataset Non-Komersial IMDb, termasuk title.ratings.tsv.gz, untuk rating dan jumlah suara IMDb. Informasi atas izin IMDb (https://www.imdb.com). Digunakan dengan izin. Data IMDb untuk penggunaan pribadi dan non-komersial sesuai ketentuan IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Digunakan sebagai mesin pemutaran Android. Dilisensikan di bawah Apache License, Versi 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -660,10 +658,6 @@
     <string name="sub_outline">Garis Tepi</string>
     <string name="sub_outline_sub">Tambahkan garis tepi di sekitar teks subtitle untuk visibilitas lebih baik</string>
     <string name="sub_outline_color">Warna Garis Tepi</string>
-    <string name="sub_advanced_section">Rendering Subtitle Lanjutan</string>
-    <string name="sub_libass">Gunakan libass untuk subtitle ASS/SSA</string>
-    <string name="sub_libass_sub">Eksperimental: rendering ASS/SSA lanjutan (gaya, posisi, animasi)</string>
-    <string name="sub_libass_mode">Mode Render Libass</string>
     <string name="sub_org_none">Tidak ada (urutan bawaan)</string>
     <string name="sub_org_by_lang">Per bahasa</string>
     <string name="sub_org_by_addon">Per addon</string>
@@ -845,8 +839,6 @@
     <string name="mdblist_api_key_subtitle">Diperlukan untuk mengambil rating dari MDBList</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Tampilkan skor Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Tampilkan skor IMDb (dan sembunyikan baris IMDb bawaan saat tersedia)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Tampilkan skor TMDB</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -1929,7 +1921,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logo Trakt</string>
     <string name="cd_trakt_qr">QR aktivasi Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Buka penemuan</string>
     <string name="cd_voice_search">Pencarian suara</string>
     <string name="cd_donation_qr">Kode QR donasi</string>
@@ -2718,15 +2709,6 @@
     <string name="sub_shadow_opacity">Opasitas Bayangan</string>
     <string name="sub_shadow_size">Ukuran Bayangan</string>
     <string name="sub_reset_appearance">Atur Ulang Tampilan</string>
-    <string name="sub_libass_render_scale">Resolusi Render Subtitle</string>
-    <string name="sub_libass_render_scale_sub">Resolusi lebih rendah meningkatkan performa pada typesetting berat dengan mengorbankan ketajaman</string>
-    <string name="sub_libass_render_mode">Mode Render ASS</string>
-    <string name="sub_libass_render_mode_sub">Cara subtitle ASS/SSA digambar ke video</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Pemutaran tunneled melewati jalur efek video. Overlay digunakan secara otomatis.</string>
-    <string name="sub_libass_render_mode_video_effect">Efek Video</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Menggambar subtitle langsung ke setiap frame video. Waktu akurat per frame di semua perangkat keras. Konten HDR di-tone-map ke SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Overlay</string>
-    <string name="sub_libass_render_mode_overlay_sub">Merender subtitle pada lapisan permukaan terpisah. Mempertahankan output HDR. Waktu subtitle mungkin tidak sepenuhnya akurat pada beberapa perangkat.</string>
     <string name="autoplay_preload_next_episode">Pramuat Sumber Episode Berikutnya</string>
     <string name="autoplay_preload_next_episode_sub">Mulai mencari sumber di latar belakang sebelum tombol episode berikutnya muncul.</string>
     <string name="autoplay_post_play_recommendations">Rekomendasi Setelah Pemutaran</string>

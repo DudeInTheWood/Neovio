@@ -486,16 +486,10 @@ class PlayerRuntimeController(
     @Volatile
     internal var autoSyncUserIntentGeneration: Long = 0L // AutoSync hook
     internal var activeMpvAutoSyncTrackId: Int? = null // AutoSync hook
-    internal var activeLibassAutoSyncTrackId: String? = null // AutoSync hook
     /** mpv: the add-on subtitle download and sub-add in flight, which AutoSync lets land first. */
     internal var mpvAddonSubtitleSelectionJob: Job? = null // AutoSync hook
     /** ExoPlayer sidecar path: external addon cues without setMediaSource (preserves buffer). */
     internal var sidecarSubtitleJob: Job? = null
-    @Volatile
-    internal var libassAddonSubtitleJob: Job? = null
-    /** ExoPlayer libass external-track path: active add-on ASS/SSA URL loaded via AssHandler.setExternalTrack. */
-    @Volatile
-    internal var activeLibassExternalSubtitleKey: String? = null
     internal var sidecarGenerationCounter: Long = 0L // AutoSync hook
     internal var activeSidecarGeneration: Long = 0L // AutoSync hook
     @Volatile
@@ -823,13 +817,6 @@ class PlayerRuntimeController(
     /** Identifies this run of the player, so trackers collapse a completion they already wrote. */
     internal var scrobblePlaybackId: Long = 0L
 
-    internal var requestedUseLibassByUser: Boolean = false
-    internal var libassPipelineOverrideForCurrentStream: Boolean? = null
-    internal var activePlayerUsesLibass: Boolean = false
-    internal var activeAssVideoEffect: com.nuvio.tv.libass.media.effect.AssVideoEffectAsync? = null
-    internal var libassPipelineSwitchInFlight: Boolean = false
-    internal var hasDetectedAssSsaTrackForCurrentStream: Boolean = false
-    internal var libassPipelineDecisionStreamUrl: String? = null
     internal var torrentStreamJob: Job? = null
     internal var torrentStateObserverJob: Job? = null
     internal var isTorrentStream: Boolean = navigationArgs.infoHash != null && !initialStreamUrl.startsWith("http")
