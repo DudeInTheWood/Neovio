@@ -20,6 +20,7 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 
 ### Removed
 
+- The bundled MPEG-H audio decoder, because its license is not compatible with the GPL. MPEG-H audio tracks now play only on devices that can decode them.
 - The Nuvio donation page and privacy policy link in **About**. NuvioTV is credited there and under **Licenses & Attribution**.
 
 ### Improved

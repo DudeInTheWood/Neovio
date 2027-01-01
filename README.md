@@ -80,8 +80,12 @@ The APKs are written to `app/build/outputs/apk/full/release/`. Most newer TV box
 
 ## Credits
 
-Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio team and its contributors. Their full commit history is kept in this repository. If you like the app, consider [supporting Nuvio](https://nuvio.tv/support).
+Neovio is built on [NuvioTV](https://github.com/NuvioMedia/NuvioTV) by the Nuvio team and its contributors, starting from commit [`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364) and modified since 1 January 2027. [AUTHORS.md](./AUTHORS.md) names everyone who wrote it, and the [NuvioTV commit history](https://github.com/NuvioMedia/NuvioTV/commits/0c6704a1760bdb2508e5fb62b9cef907fead1364) shows who wrote what. If you like the app, consider [supporting Nuvio](https://nuvio.tv/support).
 
 ## License
 
 [GNU General Public License v3.0](./LICENSE), the same as NuvioTV.
+
+The libraries, fonts, and prebuilt files it includes keep their own licenses. See [third-party notices](./app/src/main/assets/licenses/THIRD_PARTY_NOTICES.md).
+
+Product names and logos of other services belong to their owners. They are used only to show which service a feature works with.

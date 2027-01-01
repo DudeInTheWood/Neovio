@@ -575,11 +575,9 @@ dependencies {
     ))
     implementation(libs.media3.ui)
 
-    // Local decoder AARs (AV1, IAMF, MPEG-H)
-    implementation(files(
-        "libs/lib-decoder-av1-release.aar",
-        "libs/lib-decoder-mpegh-release.aar"
-    ))
+    // Local decoder AARs (AV1, IAMF). NuvioTV's MPEG-H decoder is left out: its Fraunhofer
+    // license is not compatible with the GPL. ExoPlayer skips the renderer when it is missing.
+    implementation(files("libs/lib-decoder-av1-release.aar"))
     add("fullImplementation", files("libs/lib-decoder-iamf-release.aar"))
     implementation(files("libs/lib-nuvio-engine-android-0.1.9.aar"))
     if (useLocalFfmpegDecoder) {
