@@ -7,6 +7,10 @@ import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.plugin.PluginManager
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.streams.*
+import com.nuvio.tv.core.searchsources.SearchSource
+import com.nuvio.tv.core.searchsources.SearchSourceConfiguration
+import com.nuvio.tv.core.searchsources.SearchSourceResult
+import com.nuvio.tv.core.searchsources.SearchSourceService
 import com.nuvio.tv.core.tmdb.TmdbService
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.core.usenet.BuiltInUsenetResult
@@ -172,6 +176,21 @@ class StreamRepositoryPluginIsolationTest {
         load()
         assertEquals(2, searches)
         coVerify(exactly = 0) { harness.api.getStreams(any()) }
+    }
+
+    @Test fun `search sources share one group, list a release once, and one failing leaves the rest`() = runTest {
+        fun stream(hash: String) = Stream(name = "Torrent", title = hash, description = null, url = null, ytId = null,
+            infoHash = hash, fileIdx = null, externalUrl = null, behaviorHints = null,
+            addonName = SearchSourceService.GROUP_NAME, addonLogo = null)
+        val one = SearchSource(id = "one", name = "One")
+        val two = SearchSource(id = "two", name = "Two")
+        val harness = newHarness(emptyList(), searchSources = SearchSourceConfiguration(listOf(one, two)), searchResults = flow {
+            emit(SearchSourceResult(one, listOf(stream("a"), stream("b"))))
+            emit(SearchSourceResult(two, failed = true))
+            emit(SearchSourceResult(two, listOf(stream("b"), stream("c"))))
+        })
+        val last = harness.repository.getStreamsFromAllAddons("movie", "tt123", null, null).toList().last() as NetworkResult.Success
+        assertEquals(listOf("a", "b", "c"), last.data.single { it.addonName == SearchSourceService.GROUP_NAME }.streams.map { it.infoHash })
     }
 
     @Test fun `failing built in search does not cancel addon results`() = runTest {
@@ -377,7 +396,9 @@ class StreamRepositoryPluginIsolationTest {
         sources: MutableStateFlow<UsenetSourceConfiguration> = MutableStateFlow(UsenetSourceConfiguration()),
         usenetResults: Flow<BuiltInUsenetResult> = emptyFlow(),
         addons: List<Addon> = listOf(compatibleAddon()),
-        serverSources: List<ServerStreamSource> = emptyList()
+        serverSources: List<ServerStreamSource> = emptyList(),
+        searchSources: SearchSourceConfiguration = SearchSourceConfiguration(),
+        searchResults: Flow<SearchSourceResult> = emptyFlow()
     ): Harness {
         val addon = compatibleAddon()
         val api = mockk<AddonApi>()
@@ -441,7 +462,10 @@ class StreamRepositoryPluginIsolationTest {
                     every { isNativeRequest(any()) } returns false
                     every { revision } returns 0
                     every { sources(any(), any(), any(), any(), any(), any()) } returns serverSources
-                }
+                },
+                searchSourceSettings = mockk { every { read(any()) } returns searchSources },
+                searchSourceService = mockk { every { search(any(), any(), any(), any(), any(), any()) } returns searchResults },
+                torboxAccountFiles = mockk()
             ),
             api = api,
             tmdbService = tmdbService,

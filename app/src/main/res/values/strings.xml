@@ -238,7 +238,7 @@
 
     <string name="playback_unavailable">Playback unavailable</string>
     <string name="playback_add_source">Add a source to play</string>
-    <string name="playback_add_source_message">No stream source is installed. Add a stream addon in Addons first.</string>
+    <string name="playback_add_source_message">Nothing to play this from yet. Choose “Add a source to play” to add one.</string>
     <string name="playback_unavailable_message">Playback isn’t available for this title with your current setup.</string>
     <string name="detail_btn_play">Play</string>
     <string name="detail_btn_resume">Resume</string>
@@ -460,6 +460,8 @@
     <string name="licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="licenses_attributions_haze_body">Used for background blur effects. Created by Chris Banes. Licensed under the Apache License, Version 2.0.</string>
     <string name="about_based_on_nuviotv">Based on NuvioTV by Tapframe and friends</string>
+    <string name="licenses_attributions_debrify_title">Debrify</string>
+    <string name="licenses_attributions_debrify_body">The search of Jackett, Prowlarr, and imported sources is ported from Debrify, copyright © 2025–2026 Varun Salian and contributors, under the GNU Affero General Public License v3.0.</string>
     <string name="about_content_notice">Neovio does not host, sell or supply any movies, shows or other content. You choose the sources. Use it only for content you have the right to watch.</string>
     <string name="licenses_attributions_upstream_title">NuvioTV</string>
     <string name="licenses_attributions_upstream_body">Neovio is a modified version of NuvioTV by NuvioMedia, licensed under the GNU General Public License v3.0. Neovio is not affiliated with or endorsed by the Nuvio team.</string>
@@ -1407,7 +1409,57 @@
     <string name="debrid_resolve_with">Resolve with</string>
     <string name="debrid_resolve_with_description">Choose which connected account handles playable links.</string>
     <string name="debrid_add_key_first">Connect an account first.</string>
-    <string name="debrid_add_source_first">Your account is connected, but it can only play what a stream addon finds, and none is installed. Add one in Addons.</string>
+    <string name="search_sources_title">Sources</string>
+    <string name="search_sources_subtitle">Where Neovio looks for a title. Add yours once, and every title fills with what they find. Searches go only to the sources you add, and Torbox is asked what it can play.</string>
+    <string name="search_sources_phone">Add from your phone</string>
+    <string name="search_sources_phone_desc">Scan a code and paste your link there. No typing on the TV.</string>
+    <string name="search_sources_qr_instruction">Scan with your phone. It must be on the same Wi-Fi as this TV.</string>
+    <string name="search_sources_phone_intro">Paste a link to a source list, a single source, or a stream addon of yours. Everything in a list is added at once.</string>
+    <string name="search_sources_paste">Paste a link</string>
+    <string name="search_sources_paste_desc">A source list, a single source, or a stream addon of yours. Everything in a list is added at once.</string>
+    <string name="search_sources_link">Link</string>
+    <string name="search_sources_import">Import</string>
+    <string name="search_sources_server">Jackett or Prowlarr</string>
+    <string name="search_sources_server_desc">Use the indexers set up on your own server.</string>
+    <string name="search_sources_server_type">Server</string>
+    <string name="search_sources_address">Address</string>
+    <string name="search_sources_key">API key</string>
+    <string name="search_sources_add">Check and add</string>
+    <string name="search_sources_addons">Stream addons</string>
+    <string name="search_sources_addons_desc">Add or remove Stremio addons.</string>
+    <string name="search_sources_added">Your sources</string>
+    <string name="search_sources_empty">None yet. Neovio comes without any.</string>
+    <string name="search_sources_on">On</string>
+    <string name="search_sources_off">Off</string>
+    <string name="search_sources_use">Use this source</string>
+    <string name="search_sources_test">Test</string>
+    <string name="search_sources_working">Checking…</string>
+    <string name="search_sources_test_ok">It works. A test search found %1$d results.</string>
+    <string name="search_sources_test_key">The server refused the API key.</string>
+    <string name="search_sources_test_failed">It did not answer. Check the address and try again.</string>
+    <string name="search_sources_server_added">%1$s added</string>
+    <string name="search_sources_server_invalid">Enter the address and the API key.</string>
+    <plurals name="search_sources_imported">
+        <item quantity="one">%1$d source added.</item>
+        <item quantity="other">%1$d sources added.</item>
+    </plurals>
+    <plurals name="search_sources_skipped">
+        <item quantity="one">%1$d could not be read.</item>
+        <item quantity="other">%1$d could not be read.</item>
+    </plurals>
+    <string name="search_sources_addon_added">Addon %1$s added.</string>
+    <string name="search_sources_removed">Source removed.</string>
+    <string name="search_sources_invalid_link">That is not a link.</string>
+    <string name="search_sources_unreachable">Could not open that link.</string>
+    <string name="search_sources_not_a_source">That link is not a source list, a source, or an addon.</string>
+    <string name="search_sources_tracking_addon">This addon keeps track of what you watch. If you want it, add it in Addons.</string>
+    <string name="search_sources_source_code">Source code</string>
+    <string name="search_sources_not_saved">Could not save. Try again.</string>
+    <plurals name="search_sources_none_ready">
+        <item quantity="one">Your sources found %1$d result, but Torbox does not have it ready to play.</item>
+        <item quantity="other">Your sources found %1$d results, but Torbox has none of them ready to play.</item>
+    </plurals>
+    <string name="debrid_add_source_first">Your account is connected. One step is left: add a source below, so that titles fill with things to play. Files already in your Torbox show up without one.</string>
     <string name="debrid_section_account">Accounts</string>
     <string name="debrid_section_instant_playback">Link Preparation</string>
     <string name="debrid_section_filters">Filters &amp; Sorting</string>
@@ -2092,6 +2144,8 @@
     <string name="audio_downmix_lfe_level_full">100%</string>
 
     <string name="subtitle_dialog_title">Subtitles</string>
+    <string name="subtitle_search_online">Search online</string>
+    <string name="subtitle_searching_online">Searching…</string>
     <string name="subtitle_no_builtin">No built-in subtitles available</string>
     <string name="subtitle_loading_addon">Loading subtitles from addons\u2026</string>
     <string name="subtitle_no_subtitles_found">No subtitles found</string>

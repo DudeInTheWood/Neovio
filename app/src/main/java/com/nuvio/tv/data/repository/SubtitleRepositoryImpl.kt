@@ -8,6 +8,7 @@ import com.nuvio.tv.data.local.AddonPreferences
 import com.nuvio.tv.data.mediaserver.ServerItemRef
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.domain.model.Addon
+import com.nuvio.tv.domain.model.OnlineSubtitles
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.domain.model.enabledAddons
 import com.nuvio.tv.domain.repository.SubtitleRepository
@@ -41,6 +42,7 @@ class SubtitleRepositoryImpl @Inject constructor(
         videoHash: String?,
         videoSize: Long?,
         filename: String?,
+        includeOnline: Boolean,
         onProgress: ((completed: Int, total: Int, addonName: String?) -> Unit)?,
         onSubtitlesEmitted: ((List<Subtitle>) -> Unit)?
     ): List<Subtitle> = withContext(Dispatchers.IO) {
@@ -59,7 +61,7 @@ class SubtitleRepositoryImpl @Inject constructor(
 
         // Filter addons that support subtitles resource
         val subtitleAddons = addons.filter { addon ->
-            addon.resources.any { resource ->
+            (includeOnline || !OnlineSubtitles.isPublicService(addon)) && addon.resources.any { resource ->
                 isSubtitleResource(resource.name) && supportsType(addon, resource, requestType, id)
             }
         }

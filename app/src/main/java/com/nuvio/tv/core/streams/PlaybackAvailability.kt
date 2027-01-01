@@ -2,6 +2,7 @@ package com.nuvio.tv.core.streams
 
 import com.nuvio.tv.core.usenet.builtInUsenetCanSearch
 import com.nuvio.tv.domain.model.Addon
+import com.nuvio.tv.domain.model.OnlineSubtitles
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.model.Video
@@ -26,18 +27,25 @@ internal data class PlaybackAvailability(
     val isLoaded: Boolean = false,
     /** True when the built-in Usenet sources are enabled and have a provider and an indexer. */
     val usenetReady: Boolean = false,
+    /** True when the user added a search source, which is searched like the built-in Usenet ones. */
+    val searchReady: Boolean = false,
+    /** Changes with the files in the debrid account, so that what [accountHas] answered is asked again. */
+    val accountRevision: Int = 0,
     private val cachedMeta: (String, String) -> Meta? = { _, _ -> null },
-    private val serverStreams: (String, String) -> Boolean = { _, _ -> false }
+    private val serverStreams: (String, String) -> Boolean = { _, _ -> false },
+    /** Whether the debrid account itself holds a file of a title: type, video id, title id. */
+    private val accountHas: (String, String, String) -> Boolean = { _, _, _ -> false }
 ) {
     /**
      * True when nothing installed can look up streams at all, so no title can play until the user adds
-     * a source. A connected debrid account does not count: it only plays what a source finds.
+     * a source. A connected debrid account does not count: beyond its own files it only plays what a source finds.
      * An addon with no resources is still loading its manifest, so it is not counted as missing.
      */
     val needsStreamSource: Boolean =
-        isLoaded && !usenetReady && scrapers.none { it.enabled } &&
+        isLoaded && !usenetReady && !searchReady && scrapers.none { it.enabled } &&
             addons.none { addon ->
-                addon.enabled && (addon.resources.isEmpty() || addon.resources.any { it.name == "stream" })
+                addon.enabled && !OnlineSubtitles.isPublicService(addon) &&
+                    (addon.resources.isEmpty() || addon.resources.any { it.name == "stream" })
             }
 
     fun canStream(
@@ -50,6 +58,7 @@ internal data class PlaybackAvailability(
         addons.any { it.enabled && it.supportsStreamResource(type, videoId) } ||
         scrapers.any { it.enabled && it.supportsType(type) } ||
         // Built-in sources are searched on play, so a title can play even with no addon installed.
-        (usenetReady && builtInUsenetCanSearch(type, videoId)) ||
-        serverStreams(type, videoId)
+        ((usenetReady || searchReady) && builtInUsenetCanSearch(type, videoId)) ||
+        serverStreams(type, videoId) ||
+        accountHas(type, videoId, contentId)
 }

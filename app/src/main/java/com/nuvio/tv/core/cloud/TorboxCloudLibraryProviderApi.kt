@@ -113,7 +113,8 @@ fun TorboxCloudItemDto.toCloudLibraryItem(
         status = listOf(status, downloadState, state).firstNonBlank(),
         sizeBytes = size ?: totalSize ?: filesSize,
         progressFraction = listOfNotNull(progress, downloadProgress).firstOrNull()?.toProgressFraction(),
-        files = mappedFiles
+        files = mappedFiles,
+        hash = hash?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
     )
 }
 

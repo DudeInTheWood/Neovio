@@ -47,4 +47,18 @@ class PlayerLookupPrivacyTest {
         assertFalse(usesOpenSubtitles(listOf(cinemeta, addon("https://opensubtitles-v3.strem.io", false))))
         assertFalse(usesOpenSubtitles(listOf(cinemeta)))
     }
+
+    @Test
+    fun `asking for online subtitles covers only the video that is playing`() {
+        var video = "tt1:1:1"
+        val player = mockk<PlayerRuntimeController>(relaxed = true) {
+            every { contentId } returns "tt1"
+            every { contentType } returns "series"
+            every { currentVideoId } answers { video }
+            every { onlineSubtitlesRequestedFor } returns SubtitleFetchRequest("series", "tt1", "tt1:1:1")
+        }
+        assertTrue(player.wantsOnlineSubtitles())
+        video = "tt1:1:2"
+        assertFalse(player.wantsOnlineSubtitles())
+    }
 }

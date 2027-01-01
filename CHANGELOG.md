@@ -10,9 +10,13 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 
 - A notice in **About** and the README: Neovio supplies no content and is for content you have the right to watch.
 - **Connect Torbox with an API key.** The Torbox dialog has a new **Use API key** button next to the device sign-in. The key is checked with Torbox before it is saved.
+- **Sources of your own.** Import a source list by link, or connect Jackett or Prowlarr, and every title fills with what they find and Torbox can play right away. Links can be pasted on your phone by scanning a code. Neovio comes without any source.
+- **Files already in your Torbox** are listed on their movie or episode, also when no source is added.
 
 ### Changed
 
+- OpenSubtitles is only asked when you choose **Search online** in the subtitle menu of the player, and no longer each time a video starts. Subtitles inside the video still load by themselves.
+- **Add a source to play** opens the new Sources page instead of Addons, and connecting Torbox for the first time leads there.
 - Services such as Plex, Jellyfin, Trakt, and the MDBList rating sources are shown by name instead of by logo. TMDB's logo stays on the credits screen, because TMDB asks for it.
 - Plugins run on the official QuickJS library instead of Nuvio's modified build.
 - **Neovio has its own look.** New icon, TV banner, logo, and launch animation, in all six icon colors.

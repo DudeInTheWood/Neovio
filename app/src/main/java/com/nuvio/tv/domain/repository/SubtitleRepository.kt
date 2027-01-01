@@ -11,6 +11,7 @@ interface SubtitleRepository {
      * @param videoHash Optional OpenSubtitles file hash
      * @param videoSize Optional video file size in bytes
      * @param filename Optional video filename
+     * @param includeOnline Whether to ask OpenSubtitles too. Only when the viewer asked for online subtitles.
      * @return List of subtitles from all addons
      */
     suspend fun getSubtitles(
@@ -20,6 +21,7 @@ interface SubtitleRepository {
         videoHash: String? = null,
         videoSize: Long? = null,
         filename: String? = null,
+        includeOnline: Boolean = false,
         onProgress: ((completed: Int, total: Int, addonName: String?) -> Unit)? = null,
         onSubtitlesEmitted: ((List<Subtitle>) -> Unit)? = null
     ): List<Subtitle>
