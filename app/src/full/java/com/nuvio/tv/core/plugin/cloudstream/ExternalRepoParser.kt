@@ -118,7 +118,7 @@ class ExternalRepoParser @Inject constructor(
         return try {
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "NuvioTV/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}")
+                .header("User-Agent", "Neovio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}")
                 .header("Cache-Control", "no-cache")
                 .build()
             httpClient.newCall(request).execute().use { response ->

@@ -95,6 +95,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
+                <data android:scheme="neovio" />
+                <!-- Kept so links made for NuvioTV still open here. -->
                 <data android:scheme="nuvio" />
             </intent-filter>
             <intent-filter>
