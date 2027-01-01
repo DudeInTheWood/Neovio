@@ -52,6 +52,7 @@ removed `nuvio-libass`, which states no license, and all use of IMDb data.
 | Audio subtitle sync, Silero VAD weights | See `audio_sync_NOTICE.md` |
 | `CustomDefaultTrackNameProvider` | Ported from Just (Video) Player (https://github.com/moneytoo/Player), Unlicense |
 | `StackBlur` in `BlurTransformation` | Based on the stack blur algorithm by Mario Klingemann |
+| `SearchDefinition.kt`, `IndexerManagerClient.kt` in `core/searchsources` | Ported from Debrify (https://github.com/varunsalian/debrify), copyright 2025-2026 Varun Salian and contributors, AGPL-3.0-only, see `AGPL-3.0.txt` |
 | Inter, DM Sans, Open Sans | SIL Open Font License 1.1, see `fonts_OFL-1.1.txt` |
 
 ## Trademarks

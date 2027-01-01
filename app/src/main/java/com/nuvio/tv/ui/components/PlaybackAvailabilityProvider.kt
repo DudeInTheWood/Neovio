@@ -12,6 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.tv.R
 import com.nuvio.tv.core.build.AppFeaturePolicy
 import com.nuvio.tv.core.streams.PlaybackAvailability
+import com.nuvio.tv.core.searchsources.SearchSourceSettings
+import com.nuvio.tv.core.searchsources.TorboxAccountFiles
 import com.nuvio.tv.core.usenet.UsenetSourceSettings
 import com.nuvio.tv.data.local.PluginDataStore
 import com.nuvio.tv.data.mediaserver.ServerRepository
@@ -20,14 +22,16 @@ import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.MetaRepository
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 internal val LocalPlaybackAvailability = compositionLocalOf { PlaybackAvailability() }
@@ -39,7 +43,9 @@ internal class PlaybackAvailabilityViewModel @Inject constructor(
     metaRepository: MetaRepository,
     usenetSettings: UsenetSourceSettings,
     serverRepository: ServerRepository,
-    serverStreams: ServerStreams
+    serverStreams: ServerStreams,
+    searchSettings: SearchSourceSettings,
+    accountFiles: TorboxAccountFiles
 ) : ViewModel() {
     private val enabledScrapers = if (AppFeaturePolicy.pluginsEnabled) {
         combine(
@@ -59,19 +65,32 @@ internal class PlaybackAvailabilityViewModel @Inject constructor(
     private val usenetReady = usenetSettings.snapshots.map { (_, result) -> result.getOrNull()?.ready == true }
         .distinctUntilChanged().flowOn(Dispatchers.IO)
 
+    private val searchReady = searchSettings.snapshots.map { (_, result) -> result.getOrNull()?.ready == true }
+        .distinctUntilChanged().flowOn(Dispatchers.IO)
+
+    /** A new value each time the files in the Torbox account were read and differ. */
+    private val accountRevision = channelFlow {
+        launch { accountFiles.account.collect { accountFiles.refresh(it) } }
+        accountFiles.revision.collect { send(it) }
+    }.distinctUntilChanged().flowOn(Dispatchers.IO)
+
     val availability = combine(
         addonRepository.getInstalledAddons(),
         enabledScrapers,
         serverRepository.uiState,
-        usenetReady
-    ) { addons, scrapers, _, usenet ->
+        combine(usenetReady, searchReady) { usenet, search -> usenet to search },
+        accountRevision
+    ) { addons, scrapers, _, (usenet, search), revision ->
         PlaybackAvailability(
             addons,
             scrapers,
             isLoaded = true,
             usenetReady = usenet,
+            searchReady = search,
+            accountRevision = revision,
             cachedMeta = metaRepository::getCachedMeta,
-            serverStreams = serverStreams::canServe
+            serverStreams = serverStreams::canServe,
+            accountHas = accountFiles::has
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlaybackAvailability())
 }

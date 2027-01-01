@@ -27,6 +27,7 @@ import com.nuvio.tv.ui.screens.player.isPlaybackCurrentlyPlaying
 import com.nuvio.tv.ui.screens.player.isUsingMpvEngine
 import com.nuvio.tv.ui.screens.player.keepMpvPlayingIfNeeded
 import com.nuvio.tv.ui.screens.player.updateMpvAvailableTracks
+import com.nuvio.tv.ui.screens.player.wantsOnlineSubtitles
 import com.nuvio.tv.ui.screens.player.autosync.AutomaticSubtitleSync
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncState
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncSyncedSubtitle
@@ -172,7 +173,8 @@ internal class AudioSyncFallback private constructor(
             val videoId = runtime.videoId
             if (!type.isNullOrBlank() && !videoId.isNullOrBlank()) {
                 controller.setContent(type, videoId, runtime.playingSubtitleEpisode()) {
-                    usesOpenSubtitles(runtime.addonRepository.getInstalledAddons().first())
+                    runtime.wantsOnlineSubtitles() &&
+                        usesOpenSubtitles(runtime.addonRepository.getInstalledAddons().first())
                 }
             }
         }

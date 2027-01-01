@@ -1,6 +1,8 @@
 package com.nuvio.tv.core.player
 
 import com.nuvio.tv.core.build.AppFeaturePolicy
+import com.nuvio.tv.core.searchsources.SearchSourceService
+import com.nuvio.tv.core.searchsources.TorboxAccountFiles
 import com.nuvio.tv.core.usenet.BuiltInUsenetService
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
@@ -11,6 +13,9 @@ import com.nuvio.tv.domain.model.indexOfPluginBingeMatch
 import com.nuvio.tv.domain.model.scraperIdFromPluginBingeGroup
 
 object StreamAutoPlaySelector {
+    /** Sources the user set up like an addon, not plugins. */
+    private val OWN_SOURCES = setOf(BuiltInUsenetService.GROUP_NAME, SearchSourceService.GROUP_NAME, TorboxAccountFiles.GROUP_NAME)
+
     fun orderAddonStreams(
         streams: List<AddonStreams>,
         installedOrder: List<String>,
@@ -27,6 +32,10 @@ object StreamAutoPlaySelector {
             val (preferred, rest) = streams.partition { it.addonName in preferredNames }
             return preferred + orderAddonStreams(rest, installedOrder)
         }
+
+        // The files in the user's own account always play.
+        val (own, others) = streams.partition { it.addonName == TorboxAccountFiles.GROUP_NAME }
+        if (own.isNotEmpty() && others.isNotEmpty()) return own + orderAddonStreams(others, installedOrder)
 
         val addonRankByName = HashMap<String, Int>(installedOrder.size)
         installedOrder.forEachIndexed { index, addonName ->
@@ -129,11 +138,10 @@ object StreamAutoPlaySelector {
             source
         }
 
-        // Built-in Usenet is a source the user set up like an addon, not a plugin.
         fun sourceName(stream: Stream) =
             if (stream.builtInUsenetRank != null) BuiltInUsenetService.GROUP_NAME else stream.addonName
         fun isAddonStream(stream: Stream) =
-            sourceName(stream) in installedAddonNames || sourceName(stream) == BuiltInUsenetService.GROUP_NAME
+            sourceName(stream) in installedAddonNames || sourceName(stream) in OWN_SOURCES
         val sourceScopedStreams = when (effectiveSource) {
             StreamAutoPlaySource.ALL_SOURCES -> streams
             StreamAutoPlaySource.INSTALLED_ADDONS_ONLY -> streams.filter { it.serverTarget != null || isAddonStream(it) }
