@@ -1415,6 +1415,10 @@ open class MainActivity : ComponentActivity() {
                         complete = startupLoadingState.complete,
                         destination = startupDestination
                     )
+                    LaunchedEffect(intro, startupLoadingState.complete) {
+                        // Home is ready: fade to it now instead of playing the launch animation out.
+                        if (startupLoadingState.complete) intro?.playing = false
+                    }
                     StartupSplashOverlay(
                         showSplash = showSplash || intro?.playing == true,
                         intro = intro,

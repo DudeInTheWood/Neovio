@@ -101,7 +101,10 @@ internal fun PlayerRuntimeController.initializeMpvPlayer(
 ) {
     mpvMediaLoadPrepared = true
     prefetchAutoSyncIndex(url, headers) // AutoSync hook
-    _exoPlayer?.release()
+    _exoPlayer?.let { player ->
+        player.release()
+        com.nuvio.tv.core.player.DecoderRelease.mark()
+    }
     _exoPlayer = null
     trackSelector = null
     releaseMediaSession()
@@ -232,7 +235,10 @@ internal fun PlayerRuntimeController.initializeMpvPlayer(
 
 internal fun PlayerRuntimeController.releaseMpvPlayer() {
     unregisterMpvEventRelay()
-    runCatching { mpvView?.releasePlayer() }
+    mpvView?.let { view ->
+        runCatching { view.releasePlayer() }
+        com.nuvio.tv.core.player.DecoderRelease.mark()
+    }
 }
 
 private fun String.safeMpvTraceHost(): String {

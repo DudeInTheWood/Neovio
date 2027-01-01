@@ -46,6 +46,22 @@ interface CatalogRepository {
         posterScreen = posterScreen
     )
 
+    /**
+     * The first page of a catalog as last saved on disk, or null when there is no usable copy.
+     * Never uses the network, and may be out of date: follow it with [getCatalog].
+     */
+    suspend fun getSavedCatalog(
+        addonBaseUrl: String,
+        addonId: String,
+        addonName: String,
+        catalogId: String,
+        catalogName: String,
+        type: String,
+        skipStep: Int = 100,
+        extraArgs: Map<String, String> = emptyMap(),
+        supportsSkip: Boolean = false
+    ): CatalogRow? = null
+
     fun prefetchCatalog(
         addonBaseUrl: String,
         addonId: String,
