@@ -1709,6 +1709,7 @@ fun PlayerRuntimeController.onEvent(
                 )
             }
         }
+        PlayerEvent.OnSearchOnlineSubtitles -> searchOnlineSubtitles()
         is PlayerEvent.OnSelectAddonSubtitle -> {
             logSwitchTrace(
                 stage = "event-select-subtitle-addon",

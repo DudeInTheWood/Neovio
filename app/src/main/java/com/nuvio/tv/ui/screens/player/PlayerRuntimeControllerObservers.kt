@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import com.nuvio.tv.data.local.FrameRateMatchingMode
 import com.nuvio.tv.data.local.InternalPlayerEngine
 import com.nuvio.tv.data.repository.SkipInterval
+import com.nuvio.tv.domain.model.OnlineSubtitles
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.domain.model.enabledAddons
@@ -39,16 +40,30 @@ internal fun PlayerRuntimeController.buildSubtitleFetchRequest(): SubtitleFetchR
     )
 }
 
+/** True once the viewer asked for online subtitles for the video that is playing now. */
+internal fun PlayerRuntimeController.wantsOnlineSubtitles(): Boolean =
+    onlineSubtitlesRequestedFor?.let { it == buildSubtitleFetchRequest() } ?: false
+
+internal fun PlayerRuntimeController.searchOnlineSubtitles() {
+    if (_uiState.value.isLoadingAddonSubtitles) return
+    onlineSubtitlesRequestedFor = buildSubtitleFetchRequest() ?: return
+    // What is showing now stays: an earlier restore must not replace it when the results arrive.
+    pendingRestoredAddonSubtitle = null
+    fetchAddonSubtitles()
+}
+
 internal suspend fun PlayerRuntimeController.fetchAddonSubtitlesNow(
     onProgress: ((completed: Int, total: Int, addonName: String?) -> Unit)? = null,
     onSubtitlesEmitted: ((List<Subtitle>) -> Unit)? = null
 ): List<Subtitle> {
     val request = buildSubtitleFetchRequest() ?: return withStreamSidecarSubtitles(emptyList())
-    val installedAddonOrder = addonRepository.getInstalledAddons().firstOrNull()
-        ?.enabledAddons()
-        ?.map { it.displayName }
-        .orEmpty()
-    _uiState.update { it.copy(installedSubtitleAddonOrder = installedAddonOrder) }
+    val enabledAddons = addonRepository.getInstalledAddons().firstOrNull()?.enabledAddons().orEmpty()
+    _uiState.update {
+        it.copy(
+            installedSubtitleAddonOrder = enabledAddons.map { addon -> addon.displayName },
+            canSearchOnlineSubtitles = OnlineSubtitles.isAvailable(enabledAddons)
+        )
+    }
 
     // Compute hash lazily for providers that support OpenSubtitles-style matching.
     if (currentVideoHash == null && currentStreamUrl.isNotBlank()) {
@@ -111,6 +126,7 @@ internal suspend fun PlayerRuntimeController.fetchAddonSubtitlesNow(
             videoHash = currentVideoHash,
             videoSize = currentVideoSize,
             filename = currentFilename,
+            includeOnline = wantsOnlineSubtitles(),
             onProgress = onProgress,
             onSubtitlesEmitted = { currentList ->
                 onSubtitlesEmitted?.invoke(withStreamSidecarSubtitles(currentList))
@@ -147,6 +163,7 @@ internal fun PlayerRuntimeController.fetchAddonSubtitles() {
             )
             com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback.offerSubtitles(this@fetchAddonSubtitles, subtitles)
             val visibleSubtitles = filterToVisibleAddonSubtitles(subtitles)
+            subtitlesFetchedFor = buildSubtitleFetchRequest()
             Log.d(PlayerRuntimeController.TAG, "fetchAddonSubtitles done: ${subtitles.size} subs, visible=${visibleSubtitles.size}, persistedPref=${persistedTrackPreference?.subtitle?.javaClass?.simpleName}")
             _uiState.update {
                 it.copy(

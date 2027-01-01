@@ -92,6 +92,7 @@ import com.nuvio.tv.ui.screens.player.autosync.AutoSyncStatusIndicator
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncedChip
 
 private const val SubtitleOffLanguageKey = "__off__"
+private const val SubtitleSearchOnlineKey = "__online__"
 private const val SubtitleUnknownLanguageKey = "__unknown__"
 private const val SubtitleFocusTag = "SubtitleFocus"
 
@@ -114,6 +115,8 @@ internal fun SubtitleSelectionOverlay(
     onInternalTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (Subtitle) -> Unit,
     onDisableSubtitles: () -> Unit,
+    canSearchOnline: Boolean = false,
+    onSearchOnline: () -> Unit = {},
     isSyncPanelOpen: Boolean = false,
     onOpenSyncPanel: () -> Unit = {},
     onEvent: (PlayerEvent) -> Unit,
@@ -142,7 +145,10 @@ internal fun SubtitleSelectionOverlay(
             selectedAddonSubtitle = sessionSelectedAddonSubtitle
         )
     }
-    val languageItems = remember(visible, sessionAddonSubtitles) {
+    val searchOnlineLabel = stringResource(
+        if (isLoadingAddons) R.string.subtitle_searching_online else R.string.subtitle_search_online
+    )
+    val languageItems = remember(visible, sessionAddonSubtitles, canSearchOnline, searchOnlineLabel) {
         buildSubtitleLanguageRailItems(
             internalTracks = sessionInternalTracks,
             addonSubtitles = sessionAddonSubtitles,
@@ -152,11 +158,13 @@ internal fun SubtitleSelectionOverlay(
             currentLanguageKey = sessionSelectedSubtitleLanguageKey,
             noneLabel = noneLabel,
             unknownLabel = unknownLabel
+        ) + listOfNotNull(
+            SubtitleLanguageRailItem(SubtitleSearchOnlineKey, searchOnlineLabel, count = 0).takeIf { canSearchOnline }
         )
     }
     val sessionInitialLanguageKey = remember(visible, languageItems, sessionSelectedSubtitleLanguageKey) {
         sessionSelectedSubtitleLanguageKey.takeIf { key -> languageItems.any { it.key == key } }
-            ?: languageItems.firstOrNull { it.key != SubtitleOffLanguageKey }?.key
+            ?: languageItems.firstOrNull { it.key != SubtitleOffLanguageKey && it.key != SubtitleSearchOnlineKey }?.key
             ?: SubtitleOffLanguageKey
     }
     val sessionInitialSelectedOptionId = remember(
@@ -517,7 +525,12 @@ internal fun SubtitleSelectionOverlay(
                         pendingLanguageFocusKey = null
                     },
                     onMoveRight = if (optionRailVisible && subtitleOptions.isNotEmpty()) ::moveFocusToOptionRail else null,
-                    onLanguageSelected = { languageKey ->
+                    onLanguageSelected = select@{ languageKey ->
+                        if (languageKey == SubtitleSearchOnlineKey) {
+                            // The found languages join the list above; the choice stays as it was.
+                            onSearchOnline()
+                            return@select
+                        }
                         Log.d(
                             SubtitleFocusTag,
                             "language_select key=$languageKey previous=$selectedLanguageKey"
@@ -563,7 +576,9 @@ internal fun SubtitleSelectionOverlay(
                     SubtitleOptionsRail(
                         selectedLanguageKey = selectedLanguageKey,
                         options = subtitleOptions,
-                        hasAvailableLanguages = languageItems.size > 1,
+                        hasAvailableLanguages = languageItems.any {
+                            it.key != SubtitleOffLanguageKey && it.key != SubtitleSearchOnlineKey
+                        },
                         isLoadingAddons = sessionIsLoadingAddons,
                         listState = optionListState,
                         itemFocusRequesters = optionItemRequesters,

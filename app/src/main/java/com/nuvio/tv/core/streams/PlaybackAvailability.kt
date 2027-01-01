@@ -2,6 +2,7 @@ package com.nuvio.tv.core.streams
 
 import com.nuvio.tv.core.usenet.builtInUsenetCanSearch
 import com.nuvio.tv.domain.model.Addon
+import com.nuvio.tv.domain.model.OnlineSubtitles
 import com.nuvio.tv.domain.model.Meta
 import com.nuvio.tv.domain.model.ScraperInfo
 import com.nuvio.tv.domain.model.Video
@@ -43,7 +44,8 @@ internal data class PlaybackAvailability(
     val needsStreamSource: Boolean =
         isLoaded && !usenetReady && !searchReady && scrapers.none { it.enabled } &&
             addons.none { addon ->
-                addon.enabled && (addon.resources.isEmpty() || addon.resources.any { it.name == "stream" })
+                addon.enabled && !OnlineSubtitles.isPublicService(addon) &&
+                    (addon.resources.isEmpty() || addon.resources.any { it.name == "stream" })
             }
 
     fun canStream(

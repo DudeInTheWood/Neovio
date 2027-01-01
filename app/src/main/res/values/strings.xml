@@ -2160,6 +2160,8 @@
     <string name="audio_downmix_lfe_level_full">100%</string>
 
     <string name="subtitle_dialog_title">Subtitles</string>
+    <string name="subtitle_search_online">Search online</string>
+    <string name="subtitle_searching_online">Searching…</string>
     <string name="subtitle_no_builtin">No built-in subtitles available</string>
     <string name="subtitle_loading_addon">Loading subtitles from addons\u2026</string>
     <string name="subtitle_no_subtitles_found">No subtitles found</string>

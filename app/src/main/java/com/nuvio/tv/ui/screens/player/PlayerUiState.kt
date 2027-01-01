@@ -145,6 +145,7 @@ data class PlayerUiState(
     val selectedAddonSubtitle: Subtitle? = null,
     val addonSubtitlesError: String? = null,
     val installedSubtitleAddonOrder: List<String> = emptyList(),
+    val canSearchOnlineSubtitles: Boolean = false,
     // Episodes/streams side panel (for series)
     val showEpisodesPanel: Boolean = false,
     val isLoadingEpisodes: Boolean = false,
@@ -369,6 +370,7 @@ sealed class PlayerEvent {
     data class OnSetNightMode(val mode: NightMode) : PlayerEvent()
     data class OnSelectSubtitleTrack(val index: Int) : PlayerEvent()
     data object OnDisableSubtitles : PlayerEvent()
+    data object OnSearchOnlineSubtitles : PlayerEvent()
     data object OnToggleSubtitles : PlayerEvent()
     data object OnOpenSubtitleSyncPanel : PlayerEvent()
     data object OnDismissSubtitleSyncPanel : PlayerEvent()
