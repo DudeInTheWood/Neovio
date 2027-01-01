@@ -10,7 +10,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,23 +45,51 @@ data class TorrentSettingsData(
     val cacheSize: TorrentCacheSize = TorrentCacheSize.GB_2
 )
 
+/**
+ * Whether P2P may run. Kept in memory only, so every launch starts with it off and nothing stored,
+ * restored or synced can turn it on. [controlsVisible] is the hidden switch's own state.
+ */
+class P2pSession {
+    private val mutableEnabled = MutableStateFlow(false)
+    private val mutableControlsVisible = MutableStateFlow(false)
+    val enabled: StateFlow<Boolean> = mutableEnabled.asStateFlow()
+    val controlsVisible: StateFlow<Boolean> = mutableControlsVisible.asStateFlow()
+
+    fun showControls() {
+        mutableControlsVisible.value = true
+    }
+
+    fun setEnabled(enabled: Boolean) {
+        mutableEnabled.value = enabled && mutableControlsVisible.value
+    }
+
+    fun reset() {
+        mutableEnabled.value = false
+        mutableControlsVisible.value = false
+    }
+}
+
 @Singleton
 class TorrentSettings @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    val p2pSession = P2pSession()
+
     private object Keys {
-        val P2P_ENABLED = booleanPreferencesKey("p2p_enabled")
         val ENABLE_UPLOAD = booleanPreferencesKey("enable_upload")
         val HIDE_TORRENT_STATS = booleanPreferencesKey("hide_torrent_stats")
         val TORRENT_PROFILE = stringPreferencesKey("torrent_profile")
         val CACHE_SIZE = stringPreferencesKey("cache_size")
     }
 
-    val settings: Flow<TorrentSettingsData> = context.torrentDataStore.data.map { prefs ->
+    val settings: Flow<TorrentSettingsData> = combine(
+        context.torrentDataStore.data,
+        p2pSession.enabled
+    ) { prefs, p2pEnabled ->
         TorrentSettingsData(
-            p2pEnabled = prefs[Keys.P2P_ENABLED] ?: false,
+            p2pEnabled = p2pEnabled,
             enableUpload = prefs[Keys.ENABLE_UPLOAD] ?: true,
             hideTorrentStats = prefs[Keys.HIDE_TORRENT_STATS] ?: true,
             torrentProfile = prefs[Keys.TORRENT_PROFILE]
@@ -70,11 +101,7 @@ class TorrentSettings @Inject constructor(
         )
     }
 
-    fun setP2pEnabled(enabled: Boolean) {
-        scope.launch {
-            context.torrentDataStore.edit { it[Keys.P2P_ENABLED] = enabled }
-        }
-    }
+    fun setP2pEnabled(enabled: Boolean) = p2pSession.setEnabled(enabled)
 
     fun setEnableUpload(enabled: Boolean) {
         scope.launch {

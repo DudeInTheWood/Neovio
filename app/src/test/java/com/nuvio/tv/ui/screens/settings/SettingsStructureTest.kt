@@ -24,7 +24,14 @@ class SettingsStructureTest {
                 PlaybackSection.BUFFER_NETWORK,
                 PlaybackSection.P2P
             ),
-            visiblePlaybackSections(PlayerSettings(internalPlayerEngine = InternalPlayerEngine.EXOPLAYER))
+            visiblePlaybackSections(
+                PlayerSettings(internalPlayerEngine = InternalPlayerEngine.EXOPLAYER),
+                p2pControlsVisible = true
+            )
+        )
+        assertEquals(
+            false,
+            PlaybackSection.P2P in visiblePlaybackSections(PlayerSettings())
         )
     }
 

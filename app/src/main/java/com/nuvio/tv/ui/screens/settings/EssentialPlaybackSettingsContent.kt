@@ -38,6 +38,7 @@ fun EssentialPlaybackSettingsContent(
     var showSubtitleLanguageDialog by remember { mutableStateOf(false) }
     var showAudioLanguageDialog by remember { mutableStateOf(false) }
     var showDecoderPriorityDialog by remember { mutableStateOf(false) }
+    val p2pControlsVisible by viewModel.p2pControlsVisible.collectAsStateWithLifecycle()
     var showP2pConsentDialog by remember { mutableStateOf(false) }
     val settings = playerSettings
 
@@ -106,20 +107,22 @@ fun EssentialPlaybackSettingsContent(
                         },
                         enabled = settings != null
                     )
-                    SettingsToggleRow(
-                        title = stringResource(R.string.essential_p2p_streams),
-                        subtitle = stringResource(R.string.essential_p2p_streams_subtitle),
-                        checked = torrentSettings?.p2pEnabled == true,
-                        onToggle = {
-                            val current = torrentSettings ?: return@SettingsToggleRow
-                            if (current.p2pEnabled) {
-                                viewModel.setP2pEnabled(false)
-                            } else {
-                                showP2pConsentDialog = true
-                            }
-                        },
-                        enabled = torrentSettings != null
-                    )
+                    if (p2pControlsVisible) {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.essential_p2p_streams),
+                            subtitle = stringResource(R.string.p2p_until_close),
+                            checked = torrentSettings?.p2pEnabled == true,
+                            onToggle = {
+                                val current = torrentSettings ?: return@SettingsToggleRow
+                                if (current.p2pEnabled) {
+                                    viewModel.setP2pEnabled(false)
+                                } else {
+                                    showP2pConsentDialog = true
+                                }
+                            },
+                            enabled = torrentSettings != null
+                        )
+                    }
                 }
             }
             item(key = "subtitles_audio") {

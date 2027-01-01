@@ -34,6 +34,10 @@ Nothing you watch is reported to Nuvio or to a service you did not choose.
 - Trailers no longer play by themselves, so YouTube is contacted only when you play one. You can turn autoplay back on.
 - The Android TV home screen no longer shows what you are watching unless you allow it under **Settings > Advanced**.
 - Addons that ask for play events get them only after you accept that addon's tracking notice.
+- **P2P is hidden and off at every launch.** To show it, press OK seven times on the version number in **Settings > About**, then turn it on in **Settings > Playback**. A red **P2P on** badge stays on screen while it is on, and turning it off or closing Neovio stops all torrent traffic.
+- **Settings > Advanced > Outside services** has a separate switch for each addon, media server, and service, and says what each one sees.
+- Plex, Jellyfin, Emby, and Silo each get a different device ID, so they cannot match your device by it.
+- A stream's login headers are no longer passed on when a link redirects to another company's server.
 - Automatic subtitle sync asks OpenSubtitles only while its addon is installed and on.
 - TMDB is not contacted when the build has no TMDB key.
 - Release builds no longer write debug logs, which could name titles.

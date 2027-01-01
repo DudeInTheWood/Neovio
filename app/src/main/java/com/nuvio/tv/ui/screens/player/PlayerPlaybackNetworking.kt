@@ -4,6 +4,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import com.nuvio.tv.core.network.CredentialRedirectGuard
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.PlaybackSocketFactory
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -86,6 +87,7 @@ internal object PlayerPlaybackNetworking {
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
+            .addNetworkInterceptor(CredentialRedirectGuard)
             .build()
     }
 
@@ -111,6 +113,7 @@ internal object PlayerPlaybackNetworking {
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
+            .addNetworkInterceptor(CredentialRedirectGuard)
             .addInterceptor(userAgentFallbackInterceptor)
             .addInterceptor { chain ->
                 val request = chain.request()
@@ -337,9 +340,11 @@ internal object PlayerPlaybackNetworking {
             builder.addNetworkInterceptor { chain ->
                 val request = chain.request()
                 val next = request.newBuilder()
+                val leftService = !CredentialRedirectGuard.isSameService(chain.call().request().url, request.url)
                 val usingFallbackUa = request.tag(FallbackUserAgentTag::class.java) != null
                 for ((key, value) in proxyHeaders) {
                     if (usingFallbackUa && key.equals("User-Agent", ignoreCase = true)) continue
+                    if (leftService && CredentialRedirectGuard.isCredential(key)) continue
                     next.header(key, value)
                 }
                 chain.proceed(next.build())

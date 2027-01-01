@@ -62,7 +62,9 @@ fun PlaybackSettingsContent(
     val torrentCacheClearAvailable = torrentState !is TorrentState.Connecting &&
         torrentState !is TorrentState.Streaming &&
         !torrentCacheState.isClearing
+    val p2pControlsVisible by viewModel.p2pControlsVisible.collectAsStateWithLifecycle()
     val p2p = P2pSettingsUi(
+        controlsVisible = p2pControlsVisible,
         enabled = torrentSettings.p2pEnabled,
         hideStats = torrentSettings.hideTorrentStats,
         profile = torrentSettings.torrentProfile,

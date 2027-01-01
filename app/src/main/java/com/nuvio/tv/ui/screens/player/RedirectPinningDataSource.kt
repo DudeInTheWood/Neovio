@@ -7,6 +7,7 @@ import androidx.media3.common.ByteBufferDataReader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import com.nuvio.tv.core.network.CredentialRedirectGuard
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
@@ -89,9 +90,7 @@ internal class RedirectPinningDataSource private constructor(
         requestHeaders: Map<String, String> = emptyMap()
     ) : DataSource.Factory {
         private val requestedHttpUrl: HttpUrl? = requestedUrl.toHttpUrlOrNull()
-        private val hasSensitiveAuthHeaders: Boolean = requestHeaders.keys.any { key ->
-            key.equals("Authorization", ignoreCase = true) || key.equals("Cookie", ignoreCase = true)
-        }
+        private val hasSensitiveAuthHeaders: Boolean = requestHeaders.keys.any(CredentialRedirectGuard::isCredential)
         private val pinnedUri = AtomicReference<Uri?>(null)
 
         override fun createDataSource(): DataSource =

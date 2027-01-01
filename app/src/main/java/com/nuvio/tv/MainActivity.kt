@@ -290,6 +290,9 @@ private data class MainUiPrefs(
 open class MainActivity : ComponentActivity() {
 
     @Inject
+    lateinit var torrentSettings: com.nuvio.tv.core.torrent.TorrentSettings
+
+    @Inject
     lateinit var themeDataStore: ThemeDataStore
 
     @Inject
@@ -1391,6 +1394,10 @@ open class MainActivity : ComponentActivity() {
                              * `MainAppContent.kt` at the same level.
                              */
                             RewatchPromptOverlay(repository = rewatchConsentRepository)
+                            com.nuvio.tv.ui.components.P2pOnBadge(
+                                session = torrentSettings.p2pSession,
+                                modifier = Modifier.align(Alignment.TopEnd)
+                            )
                             AmbientModeHost(
                                 controller = ambientIdleController,
                                 allowed = currentRoute?.startsWith("player/") != true &&

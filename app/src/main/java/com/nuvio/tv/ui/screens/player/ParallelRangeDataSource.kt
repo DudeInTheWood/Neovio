@@ -44,7 +44,9 @@ internal class ParallelRangeDataSource(
     private val consumeBootstrapCache: (DataSpec) -> BootstrapCacheEntry? = { null },
     private val updateBootstrapCache: (BootstrapCacheEntry?) -> Unit = {},
 
-    private val allowContinuationReopen: Boolean = true
+    private val allowContinuationReopen: Boolean = true,
+    /** False sends every range to the requested URL, so login headers are not sent to where it redirects. */
+    private val reuseResolvedUri: Boolean = true
 ) : DataSource, androidx.media3.common.ByteBufferDataReader {
 
     companion object {
@@ -962,7 +964,7 @@ internal class ParallelRangeDataSource(
         try {
             source.open(
                 DataSpec.Builder()
-                    .setUri(activeSession.resolvedUri ?: activeSession.requestUri)
+                    .setUri(rangeUri(activeSession))
                     .setPosition(position)
                     .setLength(length)
                     .build()
@@ -1218,7 +1220,7 @@ internal class ParallelRangeDataSource(
         transferListeners.forEach { ds.addTransferListener(it) }
         activeSession.activeSources.add(ds)
         try {
-            val uri = activeSession.resolvedUri ?: activeSession.requestUri
+            val uri = rangeUri(activeSession)
             val spec = DataSpec.Builder()
                 .setUri(uri)
                 .setPosition(start)
@@ -1564,6 +1566,9 @@ internal class ParallelRangeDataSource(
         transferListeners.add(transferListener)
     }
 
+    private fun rangeUri(activeSession: ChunkSession): Uri =
+        activeSession.resolvedUri?.takeIf { reuseResolvedUri } ?: activeSession.requestUri
+
     override fun getUri(): Uri? = resolvedUri ?: fallbackSource?.uri
 
     override fun getResponseHeaders(): Map<String, List<String>> =
@@ -1737,7 +1742,8 @@ internal class ParallelRangeDataSource(
         private val prefetchDepthChunks: Int = parallelConnections + 1,
         private val shouldAllowBackgroundPrefetch: () -> Boolean = { true },
         private val onResolvedUri: (Uri?) -> Unit = {},
-        private val allowContinuationReopen: Boolean = true
+        private val allowContinuationReopen: Boolean = true,
+        private val reuseResolvedUri: Boolean = true
     ) : DataSource.Factory {
         @Volatile
         private var startupBootstrapCache: BootstrapCacheEntry? = null
@@ -1756,6 +1762,7 @@ internal class ParallelRangeDataSource(
                 shouldAllowBackgroundPrefetch = shouldAllowBackgroundPrefetch,
                 onResolvedUri = onResolvedUri,
                 allowContinuationReopen = allowContinuationReopen,
+                reuseResolvedUri = reuseResolvedUri,
                 consumeBootstrapCache = { dataSpec ->
                     val cached = startupBootstrapCache ?: return@ParallelRangeDataSource null
                     val isFresh = SystemClock.uptimeMillis() - cached.createdAtUptimeMs <= 15_000L

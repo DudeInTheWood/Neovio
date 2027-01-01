@@ -25,6 +25,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -63,6 +64,10 @@ class TorrentService @Inject constructor(
 
     init {
         scope.launch {
+            // Turning P2P off ends downloads, uploads and peer connections, not just the current stream.
+            torrentSettings.p2pSession.enabled.drop(1).collect { enabled -> if (!enabled) shutdown() }
+        }
+        scope.launch {
             if (engine == null) {
                 refreshCacheStateFromDisk()
             }
@@ -89,11 +94,22 @@ class TorrentService @Inject constructor(
         filename: String? = null,
         trackers: List<String> = emptyList()
     ): String = withContext(Dispatchers.IO) {
-        startMutex.withLock { startStreamLocked(infoHash, fileIdx, filename, trackers) }
+        check(isP2pOn()) { context.getString(R.string.p2p_off_message) }
+        startMutex.withLock {
+            try {
+                startStreamLocked(infoHash, fileIdx, filename, trackers)
+            } finally {
+                // It can be switched off while the engine is still being created.
+                if (!isP2pOn()) withContext(NonCancellable) { closeEngine(engine) }
+            }
+        }
     }
+
+    private fun isP2pOn(): Boolean = torrentSettings.p2pSession.enabled.value
 
     suspend fun clearCache(): TorrentCacheClearResult = withContext(Dispatchers.IO) {
         startMutex.withLock {
+            if (!isP2pOn()) return@withLock clearCacheWithoutEngine()
             check(_state.value !is TorrentState.Streaming && _state.value !is TorrentState.Connecting) {
                 "Torrent cache cannot be cleared during active playback"
             }
@@ -115,6 +131,17 @@ class TorrentService @Inject constructor(
                 _cacheState.value = _cacheState.value.copy(isClearing = false)
             }
         }
+    }
+
+    /** The engine goes online when created, so with P2P off the files are deleted directly. */
+    private suspend fun clearCacheWithoutEngine(): TorrentCacheClearResult {
+        cleanupJob?.join()
+        closeEngine(engine)
+        val cacheDirectory = File(context.cacheDir, "nuvio-engine")
+        val before = measureTorrentPayloadBytes(cacheDirectory)
+        check(cacheDirectory.deleteRecursively()) { "Could not delete the torrent cache" }
+        refreshCacheStateFromDisk()
+        return TorrentCacheClearResult(reclaimedBytes = before, remainingBytes = 0L, protectedBytes = 0L)
     }
 
     fun stopStream() {
