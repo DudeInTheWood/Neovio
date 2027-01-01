@@ -296,7 +296,6 @@ internal fun PlayerRuntimeController.disableSubtitles() {
 internal enum class SubtitleTimingRefreshAction {
     NONE,
     REPAINT_SIDECAR,
-    INVALIDATE_LIBASS_OVERLAY,
     BOUNCE_MEDIA3_TEXT_TRACKS,
 }
 
@@ -304,17 +303,15 @@ internal fun resolveSubtitleTimingRefreshAction(
     isMpvEngine: Boolean,
     hasSelectedSubtitle: Boolean,
     isSidecarAddonActive: Boolean,
-    isExternalLibassActive: Boolean,
 ): SubtitleTimingRefreshAction = when {
     isMpvEngine || !hasSelectedSubtitle -> SubtitleTimingRefreshAction.NONE
     isSidecarAddonActive -> SubtitleTimingRefreshAction.REPAINT_SIDECAR
-    isExternalLibassActive -> SubtitleTimingRefreshAction.INVALIDATE_LIBASS_OVERLAY
     else -> SubtitleTimingRefreshAction.BOUNCE_MEDIA3_TEXT_TRACKS
 }
 
 internal fun PlayerRuntimeController.refreshActiveSubtitleTrackAfterTimingChange() {
     // MPV applies delay via setSubtitleDelayMs; live Exo delay is applied by
-    // SubtitleOffsetRenderer (or AssHandler.subtitleDelayUs for external libass tracks).
+    // SubtitleOffsetRenderer.
     // The TEXT bounce below only exists to flush Media3 cues already on screen under the
     // previous offset. It must re-apply the active override after re-enabling TEXT -
     // otherwise the track stays selected in UI but ExoPlayer has no TEXT override and
@@ -326,7 +323,6 @@ internal fun PlayerRuntimeController.refreshActiveSubtitleTrackAfterTimingChange
             isMpvEngine = isUsingMpvEngine(),
             hasSelectedSubtitle = state.selectedAddonSubtitle != null || state.selectedSubtitleTrackIndex >= 0,
             isSidecarAddonActive = isSidecarAddonSubtitleActive(),
-            isExternalLibassActive = isLibassExternalAddonSubtitleActive(),
         )
     ) {
         SubtitleTimingRefreshAction.NONE -> return
@@ -334,12 +330,6 @@ internal fun PlayerRuntimeController.refreshActiveSubtitleTrackAfterTimingChange
             // Sidecar path applies delay via position offset in the render loop — force a fresh paint.
             lastSidecarCueSignature = null
             renderSidecarCuesAtCurrentPosition()
-            return
-        }
-        SubtitleTimingRefreshAction.INVALIDATE_LIBASS_OVERLAY -> {
-            // External libass tracks apply delay via AssHandler.subtitleDelayUs; bouncing Media3
-            // TEXT tracks would re-enable a previously selected embedded subtitle alongside libass.
-            invalidateLibassOverlay()
             return
         }
         SubtitleTimingRefreshAction.BOUNCE_MEDIA3_TEXT_TRACKS -> Unit
@@ -361,7 +351,7 @@ internal fun PlayerRuntimeController.refreshActiveSubtitleTrackAfterTimingChange
         if (latestAddon == null && latestInternalIndex < 0) {
             return@launch
         }
-        if (isSidecarAddonSubtitleActive() || isLibassExternalAddonSubtitleActive()) {
+        if (isSidecarAddonSubtitleActive()) {
             return@launch
         }
 
@@ -538,13 +528,6 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
             if (isSidecarAddonSubtitleActive()) {
                 lastSidecarCueSignature = null
                 renderSidecarCuesAtCurrentPosition()
-            } else if (
-                isLibassExternalAddonSubtitleActive() &&
-                player.getAssHandlerCompat()?.hasExternalTrack() != true &&
-                libassAddonSubtitleJob?.isActive != true
-            ) {
-                // Retry an external libass ASS download that failed earlier.
-                startLibassAddonSubtitle(subtitle)
             }
             return@let
         }
@@ -560,7 +543,6 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
 
         // Prefer sidecar hot-attach so progressive/VOD buffer is not wiped (fast-startup path)
         // and subtitles pass through SubtitleCharsetDetector, SubtitleMojibakeSanitizer, and RTL formatting.
-        // ASS/SSA with libass intentionally fall through to media reload (full Ass pipeline).
         if (canAttachAddonSubtitleViaSidecar(subtitle)) {
             Log.d(
                 PlayerRuntimeController.TAG,
@@ -604,37 +586,6 @@ internal fun PlayerRuntimeController.selectAddonSubtitle(subtitle: Subtitle, for
                 )
             }
             return@let
-        }
-
-        if (canAttachAddonSubtitleViaLibass(subtitle)) {
-            Log.d(
-                PlayerRuntimeController.TAG,
-                "Selecting ASS/SSA addon via libass external track (buffer preserved) " +
-                    "addon=${subtitle.addonName} id=${subtitle.id}"
-            )
-            disableSubtitles()
-            pendingAddonSubtitleLanguage = null
-            pendingAddonSubtitleTrackId = null
-            pendingAudioSelectionAfterSubtitleRefresh = null
-            _uiState.update {
-                it.copy(
-                    selectedAddonSubtitle = subtitle,
-                    selectedSubtitleTrackIndex = -1
-                )
-            }
-            startLibassAddonSubtitle(subtitle)
-            return@let
-        }
-
-        if (inferredMime == androidx.media3.common.MimeTypes.TEXT_SSA &&
-            (requestedUseLibassByUser || activePlayerUsesLibass)
-        ) {
-            Log.d(
-                PlayerRuntimeController.TAG,
-                "Selecting ASS/SSA addon via media reload (libass path preserved) " +
-                    "addon=${subtitle.addonName} id=${subtitle.id} " +
-                    "requestedLibass=$requestedUseLibassByUser activeLibass=$activePlayerUsesLibass"
-            )
         }
 
         attachAddonSubtitleViaMediaReload(subtitle)

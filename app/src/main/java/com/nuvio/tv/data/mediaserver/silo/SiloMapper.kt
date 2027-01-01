@@ -55,7 +55,7 @@ internal class SiloMapper(address: String, private val connectionId: String) {
             logo = artwork(item.logoUrl, item.contentId, SiloArtworkKind.LOGO),
             description = item.overview,
             releaseInfo = item.year?.toString(),
-            imdbRating = item.ratingImdb?.oneDecimal(),
+            imdbRating = null,
             genres = item.genres,
             released = item.releaseDate ?: item.firstAirDate
         )
@@ -78,7 +78,7 @@ internal class SiloMapper(address: String, private val connectionId: String) {
             description = item.overview,
             releaseInfo = releaseInfo(item, kind),
             status = item.showStatus,
-            imdbRating = item.ratingImdb?.oneDecimal(),
+            imdbRating = null,
             genres = item.genres,
             runtime = item.runtime?.takeIf { it > 0 }?.let { "$it min" },
             director = item.crew.filter { it.job.equals("Director", ignoreCase = true) }.map { it.name },

@@ -121,12 +121,10 @@ internal fun PlayerRuntimeController.releasePlayer(
         runCatching { player.stop() }
         runCatching { player.clearMediaItems() }
         runCatching { player.clearVideoSurface() }
-        runCatching { player.releaseAssHandlerCompat() }
         runCatching { player.release() }
         com.nuvio.tv.core.player.DecoderRelease.mark()
     }
     _exoPlayer = null
-    activeAssVideoEffect = null
     _loadControl = null
     currentBitrateAwareLoadControl = null
     currentParallelChunkOverheadMb = 0

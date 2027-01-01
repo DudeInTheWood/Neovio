@@ -656,8 +656,7 @@ internal fun HomeViewModel.onItemFocusPipeline(item: MetaPreview) {
                     if (existing?.mdbListRatings != null) {
                         enriched = enriched.copy(
                             mdbListRatings = existing.mdbListRatings,
-                            mdbListRatingOrder = existing.mdbListRatingOrder,
-                            imdbRating = existing.mdbListRatings.imdb?.toFloat() ?: enriched.imdbRating
+                            mdbListRatingOrder = existing.mdbListRatingOrder
                         )
                     }
                 }
@@ -765,8 +764,7 @@ internal fun HomeViewModel.onItemFocusPipeline(item: MetaPreview) {
                     if (existing?.mdbListRatings != null) {
                         preview = preview.copy(
                             mdbListRatings = existing.mdbListRatings,
-                            mdbListRatingOrder = existing.mdbListRatingOrder,
-                            imdbRating = existing.mdbListRatings.imdb?.toFloat() ?: preview.imdbRating
+                            mdbListRatingOrder = existing.mdbListRatingOrder
                         )
                     }
                 }
@@ -980,8 +978,7 @@ internal fun HomeViewModel.updateCatalogItemsMdbListRatingsBatch(
     fun mergeItem(currentItem: MetaPreview, ratings: com.nuvio.tv.domain.model.MDBListRatings): MetaPreview =
         currentItem.copy(
             mdbListRatings = ratings,
-            mdbListRatingOrder = order,
-            imdbRating = ratings.imdb?.toFloat() ?: currentItem.imdbRating
+            mdbListRatingOrder = order
         )
 
     ratingsByItemId.forEach { (itemId, ratings) ->

@@ -89,8 +89,7 @@ class MetaPreviewEnricher @Inject constructor(
         if (mdbResult != null && mdbSettings != null) {
             enriched = enriched.copy(
                 mdbListRatings = mdbResult.ratings,
-                mdbListRatingOrder = mdbSettings.ratingOrder,
-                imdbRating = mdbResult.ratings.imdb?.toFloat() ?: enriched.imdbRating
+                mdbListRatingOrder = mdbSettings.ratingOrder
             )
         }
 

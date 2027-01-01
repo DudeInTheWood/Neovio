@@ -473,8 +473,6 @@
     <string name="licenses_attributions_mdblist_body">Neovioは評価、視聴履歴、再生トラッキングにMDBListを使用します。NeovioはMDBListと提携または承認されていません。</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovioはコミュニティ提供のイントロ、リキャップ、クレジット、プレビューのタイムスタンプにIntroDB APIを使用します(スキップコントロール用)。NeovioはIntroDBと提携または承認されていません。</string>
-    <string name="licenses_attributions_imdb_title">IMDb非商用データセット</string>
-    <string name="licenses_attributions_imdb_body">NeovioはIMDb非商用データセット(title.ratings.tsv.gzを含む)を使用し、IMDb評価と投票数を取得します。情報提供: IMDb (https://www.imdb.com)。許可を得て使用。IMDbデータは個人・非商用利用に限ります。</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Android再生エンジンとして使用。Apache License, Version 2.0 の下でライセンスされています。</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -994,19 +992,6 @@
     <string name="sub_shadow_opacity">影の不透明度</string>
     <string name="sub_shadow_size">影のサイズ</string>
     <string name="sub_reset_appearance">外観をリセット</string>
-    <string name="sub_advanced_section">高度な字幕レンダリング</string>
-    <string name="sub_libass">ASS/SSA字幕にlibassを使用</string>
-    <string name="sub_libass_sub">実験的: 高度なASS/SSAレンダリング(スタイル・位置・アニメーション)</string>
-    <string name="sub_libass_mode">Libassレンダリングモード</string>
-    <string name="sub_libass_render_scale">字幕レンダリング解像度</string>
-    <string name="sub_libass_render_scale_sub">低い解像度はシャープさを犠牲にして重いタイプセットのパフォーマンスを向上させます</string>
-    <string name="sub_libass_render_mode">ASSレンダリングモード</string>
-    <string name="sub_libass_render_mode_sub">ASS/SSA字幕がビデオに描画される方法</string>
-    <string name="sub_libass_render_mode_tunneled_sub">トンネル再生はビデオエフェクトパイプラインをバイパスします。オーバーレイが自動的に使用されます。</string>
-    <string name="sub_libass_render_mode_video_effect">ビデオエフェクト</string>
-    <string name="sub_libass_render_mode_video_effect_sub">各ビデオフレームに直接字幕を描画します。すべてのハードウェアでフレーム精度のタイミング。HDRコンテンツはSDRにトーンマップされます。</string>
-    <string name="sub_libass_render_mode_overlay">オーバーレイ</string>
-    <string name="sub_libass_render_mode_overlay_sub">別のサーフェスレイヤーに字幕をレンダリングします。HDR出力を保持します。一部のデバイスでは字幕タイミングが完全に正確でない場合があります。</string>
     <string name="sub_org_none">なし(デフォルト順)</string>
     <string name="sub_org_by_lang">言語別</string>
     <string name="sub_org_by_addon">アドオン別</string>
@@ -1360,8 +1345,6 @@
     <string name="mdblist_ratings_key_override_subtitle">APIキーは評価用の接続アカウントを上書きします。接続アカウントを再度使用するにはクリアしてください。</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Traktスコアを表示</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">IMDbスコアを表示(利用可能な場合はデフォルトのIMDb行を非表示)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">TMDBスコアを表示</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2734,7 +2717,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Traktロゴ</string>
     <string name="cd_trakt_qr">Trakt認証QR</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">ディスカバーを開く</string>
     <string name="cd_clear_search">検索をクリア</string>
     <string name="cd_voice_search">音声検索</string>

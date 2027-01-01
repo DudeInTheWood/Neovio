@@ -79,7 +79,6 @@ import com.nuvio.tv.data.local.Dv7HandlingMode
 import com.nuvio.tv.data.local.FrameRateMatchingMode
 import com.nuvio.tv.data.local.SUBTITLE_LANGUAGE_FORCED
 import com.nuvio.tv.data.local.InternalPlayerEngine
-import com.nuvio.tv.data.local.LibassRenderMode
 import com.nuvio.tv.data.local.PlayerSettings
 import com.nuvio.tv.domain.model.Subtitle
 import kotlinx.coroutines.async
@@ -157,15 +156,12 @@ private const val CLIP_PLAYLIST_TIMEOUT_MS = 8_000L
 private fun PlayerRuntimeController.disposeExoPlayerBeforeRebuild() {
     notifyAudioSessionUpdate(false)
     releaseMediaSession()
-    stopLibassAddonSubtitle()
     _exoPlayer?.let { player ->
         runCatching { player.playWhenReady = false }
         runCatching { player.pause() }
         runCatching { player.stop() }
         runCatching { player.clearMediaItems() }
         runCatching { player.clearVideoSurface() }
-        // Release native libass resources (renderer, tracks, fonts) before the player.
-        runCatching { player.releaseAssHandlerCompat() }
         runCatching { player.release() }
         com.nuvio.tv.core.player.DecoderRelease.mark()
     }
@@ -676,22 +672,6 @@ internal fun PlayerRuntimeController.initializePlayer(
 
             if (!afrPreflightGate.isCurrent(afrPreflightToken)) return@launch
 
-            // ── Libass Setup (From 0.5.7-beta/Left) ──
-            requestedUseLibassByUser = playerSettings.useLibass
-            val useLibass = when {
-                !requestedUseLibassByUser -> false
-                libassPipelineOverrideForCurrentStream != null -> libassPipelineOverrideForCurrentStream == true
-                else -> true
-            }
-            // The new libass module always uses the SurfaceView overlay pipeline.
-            // The old AssRenderType conversion is no longer needed.
-            _uiState.update {
-                it.copy(
-                    useLibass = useLibass,
-                    libassRenderType = playerSettings.libassRenderType,
-                    libassRenderMode = playerSettings.effectiveLibassRenderMode
-                )
-            }
             // ── Track Selector Setup ──
             val adaptiveTrackSelectionFactory = AdaptiveTrackSelection.Factory(
                 ADAPTIVE_QUALITY_INCREASE_MIN_DURATION_MS,
@@ -931,7 +911,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 )
             }
 
-            // ── Renderers Factory (Combining Libass offsets + Audio Gain + Video Fallback) ──
+            // ── Renderers Factory (Combining subtitle offsets + Audio Gain + Video Fallback) ──
             val renderersFactory = SubtitleOffsetRenderersFactory(
                 context = context,
                 subtitleDelayUsProvider = { subtitleDelayUs.get() + streamSubtitleDelayUs.get() },
@@ -1046,7 +1026,7 @@ internal fun PlayerRuntimeController.initializePlayer(
                 // (setMediaSource below), NOT the DefaultMediaSourceFactory on the builder.
                 // So the DV7 app-level factory must be wired in here, otherwise
                 // createMediaSource falls back to a plain DefaultExtractorsFactory and the
-                // conversion never runs. (The libass path wires it via buildWithAssSupportCompat.)
+                // conversion never runs.
                 mediaSourceFactory.configureSubtitleParsing(
                     // Always wire the Matroska factory — DTS-HD sniff must not depend on DV.
                     extractorsFactory = effectiveExtractorsFactory,
@@ -1083,59 +1063,8 @@ internal fun PlayerRuntimeController.initializePlayer(
                 return@launch
             }
 
-            _exoPlayer = if (useLibass) {
-                // Set libass render scale before building the player - this controls
-                // the rasterization resolution of the atlas pipeline.
-                com.nuvio.tv.libass.media.AssHandler.setRenderScale(
-                    playerSettings.libassRenderScale.scale
-                )
-                val playerDataSourceFactory = PlayerPlaybackNetworking.createDataSourceFactory(context, headers)
-                ExoPlayer.Builder(context)
-                    .setBandwidthMeter(bandwidthMeter)
-                    .setLoadControl(loadControl)
-                    .setTrackSelector(trackSelector!!)
-                    .setMediaSourceFactory(DefaultMediaSourceFactory(playerDataSourceFactory, effectiveExtractorsFactory))
-                    .setReleaseTimeoutMs(PLAYER_RELEASE_TIMEOUT_MS)
-                    .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
-                    .buildWithAssSupportCompat(
-                        context = context,
-                        playerMediaSourceFactory = mediaSourceFactory,
-                        dataSourceFactory = playerDataSourceFactory,
-                        extractorsFactory = effectiveExtractorsFactory,
-                        renderersFactory = renderersFactory
-                    )
-            } else {
-                buildDefaultPlayer()
-            }
+            _exoPlayer = buildDefaultPlayer()
             _loadControl = loadControl
-            activePlayerUsesLibass = useLibass
-            libassPipelineSwitchInFlight = false
-
-            if (useLibass) {
-                _exoPlayer?.getAssHandlerCompat()?.let { handler ->
-                    handler.applyAssFontScaleCompat(
-                        (_uiState.value.effectiveAssSubtitleStyle.size / 100f).coerceIn(0.5f, 3.0f)
-                    )
-                    // Apply video effects only when an ASS track has been detected for
-                    // this stream. On first init, no tracks are known yet so effects are
-                    // skipped. When tracks scan finds ASS, the player is rebuilt and this
-                    // code runs again with hasDetectedAssSsaTrackForCurrentStream == true.
-                    // This avoids DVFP overhead on non-ASS content.
-                    val shouldApplyEffects = hasDetectedAssSsaTrackForCurrentStream &&
-                        playerSettings.effectiveLibassRenderMode != LibassRenderMode.OVERLAY
-                    if (shouldApplyEffects) {
-                        val effect = com.nuvio.tv.libass.media.effect.AssVideoEffectAsync(handler)
-                        activeAssVideoEffect = effect
-                        _exoPlayer?.setVideoEffects(listOf(effect))
-                    } else {
-                        activeAssVideoEffect = null
-                    }
-                    // Propagate any saved subtitle delay to libass.
-                    handler.subtitleDelayUs = subtitleDelayUs.get() + streamSubtitleDelayUs.get()
-                    handler.audioDelayUs = audioDelayUs.get()
-                }
-            }
-
             _exoPlayer?.apply {
                 val audioAttributes = AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -2191,13 +2120,6 @@ internal fun PlayerRuntimeController.resetAddonSubtitleStateForNewStream() {
 internal suspend fun PlayerRuntimeController.prepareStreamStartSubtitles(
     playerSettings: PlayerSettings
 ): StartupSubtitlePreparation {
-    requestedUseLibassByUser = playerSettings.useLibass
-    if (libassPipelineDecisionStreamUrl != currentStreamUrl) {
-        libassPipelineDecisionStreamUrl = currentStreamUrl
-        libassPipelineOverrideForCurrentStream = null
-        libassPipelineSwitchInFlight = false
-        hasDetectedAssSsaTrackForCurrentStream = false
-    }
     resetAddonSubtitleStateForNewStream()
     return prepareStartupSubtitles()
 }

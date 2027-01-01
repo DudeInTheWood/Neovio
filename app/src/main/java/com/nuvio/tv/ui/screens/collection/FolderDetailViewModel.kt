@@ -718,8 +718,7 @@ class FolderDetailViewModel @Inject constructor(
                                 updateItemInTabs(item.id) { current ->
                                     current.copy(
                                         mdbListRatings = result.ratings,
-                                        mdbListRatingOrder = ratingOrder,
-                                        imdbRating = result.ratings.imdb?.toFloat() ?: current.imdbRating
+                                        mdbListRatingOrder = ratingOrder
                                     )
                                 }
                                 val existing = _enrichedPreviews.value[item.id]
@@ -1620,8 +1619,7 @@ class FolderDetailViewModel @Inject constructor(
                     ?: com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER
                 item.copy(
                     mdbListRatings = ratings,
-                    mdbListRatingOrder = order,
-                    imdbRating = ratings.imdb?.toFloat() ?: item.imdbRating
+                    mdbListRatingOrder = order
                 )
             } else item
         } else item

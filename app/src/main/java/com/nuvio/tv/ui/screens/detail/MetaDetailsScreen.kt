@@ -1066,9 +1066,7 @@ fun MetaDetailsScreen(
                     collection = uiState.collection,
                     collectionName = uiState.collectionName,
                     relatedWatchedStatus = uiState.relatedWatchedStatus,
-                    episodeImdbRatings = uiState.episodeImdbRatings,
-                    isEpisodeRatingsLoading = uiState.isEpisodeRatingsLoading,
-                    episodeRatingsError = uiState.episodeRatingsError,
+                    episodeRatings = uiState.episodeRatings,
                     mdbListRatings = uiState.mdbListRatings,
                     mdbListRatingOrder = uiState.mdbListRatingOrder,
                     isMdbListRatingsActive = uiState.isMdbListRatingsActive,
@@ -1418,9 +1416,7 @@ private fun MetaDetailsContent(
     collection: List<MetaPreview>,
     collectionName: String?,
     relatedWatchedStatus: Map<String, Boolean> = emptyMap(),
-    episodeImdbRatings: Map<Pair<Int, Int>, Double>,
-    isEpisodeRatingsLoading: Boolean,
-    episodeRatingsError: String?,
+    episodeRatings: Map<Pair<Int, Int>, Double>,
     mdbListRatings: MDBListRatings?,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     isMdbListRatingsActive: Boolean,
@@ -2199,14 +2195,14 @@ private fun MetaDetailsContent(
     val hasCastSection = directorWriterMembers.isNotEmpty() || normalCastMembers.isNotEmpty()
     val hasMoreLikeThisSection = moreLikeThis.isNotEmpty()
     val hasTrailerSection = remember(meta.trailers) { meta.trailers.any { it.playbackKey != null } }
-    val showEpisodeImdbRatings = detailImdbRatingsVisibility.showEpisodeRatings
-    val visibleEpisodeImdbRatings = remember(
-        episodeImdbRatings,
+    val showEpisodeRatings = detailImdbRatingsVisibility.showEpisodeRatings
+    val visibleEpisodeRatings = remember(
+        episodeRatings,
         detailImdbRatingsVisibility,
         episodeProgressMap,
         watchedEpisodes
     ) {
-        episodeImdbRatings.filterKeys { episodeKey ->
+        episodeRatings.filterKeys { episodeKey ->
             val isWatched = episodeProgressMap[episodeKey]?.isCompleted() == true ||
                 watchedEpisodes.contains(episodeKey)
             detailImdbRatingsVisibility.showEpisodeRating(isWatched)
@@ -2215,7 +2211,7 @@ private fun MetaDetailsContent(
     val showStandardOverallRatings = overallRatingsVisibility
         .showStandardDetailRatings(isMdbListRatingsActive)
     val visibleMdbListRatings = mdbListRatings.takeIf { isMdbListRatingsActive }
-    val hasRatingsSection = isTvShow && showEpisodeImdbRatings
+    val hasRatingsSection = isTvShow && showEpisodeRatings && episodeRatings.isNotEmpty()
     val strTabCast = stringResource(R.string.detail_tab_cast)
     val strTabRatings = stringResource(R.string.detail_tab_ratings)
     val strTabMoreLikeThis = stringResource(R.string.detail_tab_more_like_this)
@@ -2986,7 +2982,7 @@ private fun MetaDetailsContent(
                             EpisodesRow(
                                 episodes = rowEpisodes,
                                 episodeProgressMap = episodeProgressMap,
-                                episodeRatings = visibleEpisodeImdbRatings,
+                                episodeRatings = visibleEpisodeRatings,
                                 watchedEpisodes = watchedEpisodes,
                                 rewatchedEpisodes = rewatchEpisodes,
                                 episodeWatchedPendingKeys = episodeWatchedPendingKeys,
@@ -3258,9 +3254,7 @@ private fun MetaDetailsContent(
                             PeopleSectionTab.RATINGS -> {
                                 EpisodeRatingsSection(
                                     episodes = meta.videos,
-                                    ratings = visibleEpisodeImdbRatings,
-                                    isLoading = isEpisodeRatingsLoading,
-                                    error = episodeRatingsError,
+                                    ratings = visibleEpisodeRatings,
                                     title = if (hasVisiblePeopleTabs) "" else strTabRatings,
                                     upFocusRequester = if (hasVisiblePeopleTabs) {
                                         ratingsTabFocusRequester

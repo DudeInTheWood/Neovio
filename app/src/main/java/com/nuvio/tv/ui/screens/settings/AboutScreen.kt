@@ -133,6 +133,13 @@ fun AboutSettingsContent(
                                 textAlign = TextAlign.Center
                             )
 
+                            Text(
+                                text = stringResource(R.string.about_content_notice),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NuvioTheme.colors.TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
 
                             if (AppFeaturePolicy.inAppUpdatesEnabled) {

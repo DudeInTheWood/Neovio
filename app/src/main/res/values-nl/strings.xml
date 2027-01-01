@@ -473,8 +473,6 @@
     <string name="licenses_attributions_mdblist_body">Neovio gebruikt MDBList voor beoordelingen, kijkgeschiedenis en het bijhouden van afspeelvoortgang. Neovio is niet verbonden aan of onderschreven door MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">Neovio gebruikt de IntroDB-API voor door de community aangeleverde tijdstempels van intro\'s, samenvattingen, aftitelingen en previews die worden gebruikt door de overslaanknoppen. Neovio is niet verbonden aan of onderschreven door IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">Niet-commerciële IMDb-datasets</string>
-    <string name="licenses_attributions_imdb_body">Neovio gebruikt niet-commerciële IMDb-datasets, waaronder title.ratings.tsv.gz, voor IMDb-beoordelingen en het aantal stemmen. Informatie met dank aan IMDb (https://www.imdb.com). Gebruikt met toestemming. IMDb-gegevens zijn bestemd voor persoonlijk en niet-commercieel gebruik onder de IMDb-voorwaarden.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Gebruikt als Android-afspeelengine. Gelicentieerd onder de Apache License, versie 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -979,19 +977,6 @@
     <string name="sub_shadow_opacity">Schaduwdekking</string>
     <string name="sub_shadow_size">Schaduwgrootte</string>
     <string name="sub_reset_appearance">Uiterlijk herstellen</string>
-    <string name="sub_advanced_section">Geavanceerde ondertitelweergave</string>
-    <string name="sub_libass">Gebruik libass voor ASS/SSA-ondertitels</string>
-    <string name="sub_libass_sub">Geavanceerde ASS/SSA-rendering (stijlen, positionering, animaties)</string>
-    <string name="sub_libass_mode">Libass-weergavemodus</string>
-    <string name="sub_libass_render_scale">Weergaveresolutie van ondertitels</string>
-    <string name="sub_libass_render_scale_sub">Een lagere resolutie verbetert de prestaties bij ondertitels met veel complexe opmaak, ten koste van de scherpte</string>
-    <string name="sub_libass_render_mode">ASS-weergavemodus</string>
-    <string name="sub_libass_render_mode_sub">Hoe ASS/SSA-ondertitels op de video worden getekend</string>
-    <string name="sub_libass_render_mode_tunneled_sub">Getunneld afspelen slaat de pijplijn voor video-effecten over. Overlay wordt automatisch gebruikt.</string>
-    <string name="sub_libass_render_mode_video_effect">Video-effect</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Tekent ondertitels direct op elk videoframe. Framenauwkeurige timing op alle hardware. HDR-inhoud wordt via tone-mapping omgezet naar SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Overlay</string>
-    <string name="sub_libass_render_mode_overlay_sub">Geeft ondertitels weer op een aparte laag. Behoudt HDR-uitvoer. De timing van ondertitels is op sommige apparaten mogelijk niet helemaal nauwkeurig.</string>
     <string name="sub_org_none">Geen (standaardvolgorde)</string>
     <string name="sub_org_by_lang">Op taal</string>
     <string name="sub_org_by_addon">Op add-on</string>
@@ -1338,8 +1323,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Voor beoordelingen heeft een API-sleutel voorrang op je verbonden account. Wis de sleutel om het verbonden account weer te gebruiken.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Toon Trakt-score</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Toon IMDb-score (en verberg standaard IMDb-regel indien beschikbaar)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Toon TMDB-score</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2712,7 +2695,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Trakt-logo</string>
     <string name="cd_trakt_qr">QR-code voor Trakt-activering</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Ontdekken openen</string>
     <string name="cd_clear_search">Zoekopdracht wissen</string>
     <string name="cd_voice_search">Spraakzoeken</string>

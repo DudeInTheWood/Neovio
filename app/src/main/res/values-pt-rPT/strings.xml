@@ -456,8 +456,6 @@
     <string name="licenses_attributions_mdblist_body">O Neovio usa o MDBList para classificações, histórico de visualizações e acompanhamento de reprodução. O Neovio não é afiliado nem aprovado pelo MDBList.</string>
     <string name="licenses_attributions_introdb_title">IntroDB</string>
     <string name="licenses_attributions_introdb_body">O Neovio usa a API do IntroDB para marcas temporais fornecidas pela comunidade de introduções, resumos, créditos e pré-visualizações usadas nos controlos para ignorar. O Neovio não é afiliado nem aprovado pelo IntroDB.</string>
-    <string name="licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="licenses_attributions_imdb_body">O Neovio usa conjuntos de dados não comerciais do IMDb, incluindo title.ratings.tsv.gz, para classificações e contagens de votos do IMDb. Informação cortesia do IMDb (https://www.imdb.com). Usado com permissão. Os dados do IMDb destinam-se a uso pessoal e não comercial ao abrigo dos termos do IMDb.</string>
     <string name="licenses_attributions_exoplayer_title">AndroidX Media3 ExoPlayer 1.8.0</string>
     <string name="licenses_attributions_exoplayer_body">Usado como motor de reprodução Android. Licenciado sob a Licença Apache, Versão 2.0.</string>
     <string name="licenses_attributions_libmpv_title">libmpv / libmpv-android</string>
@@ -948,19 +946,6 @@
     <string name="sub_shadow_opacity">Opacidade da sombra</string>
     <string name="sub_shadow_size">Tamanho da sombra</string>
     <string name="sub_reset_appearance">Repor aspeto</string>
-    <string name="sub_advanced_section">Renderização avançada de legendas</string>
-    <string name="sub_libass">Usar libass para legendas ASS/SSA</string>
-    <string name="sub_libass_sub">Renderização avançada ASS/SSA (estilos, posicionamento, animações)</string>
-    <string name="sub_libass_mode">Modo de renderização Libass</string>
-    <string name="sub_libass_render_scale">Resolução de renderização das legendas</string>
-    <string name="sub_libass_render_scale_sub">Uma resolução mais baixa melhora o desempenho em tipografia complexa, à custa da nitidez</string>
-    <string name="sub_libass_render_mode">Modo de renderização ASS</string>
-    <string name="sub_libass_render_mode_sub">Como as legendas ASS/SSA são desenhadas sobre o vídeo</string>
-    <string name="sub_libass_render_mode_tunneled_sub">A reprodução em túnel ignora o pipeline de efeitos de vídeo. A sobreposição é usada automaticamente.</string>
-    <string name="sub_libass_render_mode_video_effect">Efeito de vídeo</string>
-    <string name="sub_libass_render_mode_video_effect_sub">Desenha as legendas diretamente em cada fotograma de vídeo. Temporização exata ao fotograma em todo o hardware. O conteúdo HDR é convertido para SDR.</string>
-    <string name="sub_libass_render_mode_overlay">Sobreposição</string>
-    <string name="sub_libass_render_mode_overlay_sub">Renderiza as legendas numa camada de superfície separada. Preserva a saída HDR. A temporização das legendas pode não ser totalmente exata nalguns dispositivos.</string>
     <string name="sub_org_none">Nenhuma (ordem predefinida)</string>
     <string name="sub_org_by_lang">Por idioma</string>
     <string name="sub_org_by_addon">Por extensão</string>
@@ -1301,8 +1286,6 @@
     <string name="mdblist_ratings_key_override_subtitle">Uma chave da API substitui a tua conta ligada para as classificações. Limpa-a para voltar a usar a conta ligada.</string>
     <string name="mdblist_trakt_title">Trakt</string>
     <string name="mdblist_trakt_subtitle">Mostrar pontuação do Trakt</string>
-    <string name="mdblist_imdb_title">IMDb</string>
-    <string name="mdblist_imdb_subtitle">Mostrar pontuação do IMDb (e ocultar a linha predefinida do IMDb quando disponível)</string>
     <string name="mdblist_tmdb_title">TMDB</string>
     <string name="mdblist_tmdb_subtitle">Mostrar pontuação do TMDB</string>
     <string name="mdblist_letterboxd_title">Letterboxd</string>
@@ -2645,7 +2628,6 @@
     <string name="cd_nuvio_logo">Neovio</string>
     <string name="cd_trakt_logo">Logótipo do Trakt</string>
     <string name="cd_trakt_qr">QR de ativação do Trakt</string>
-    <string name="cd_imdb">IMDb</string>
     <string name="cd_open_discover">Abrir descoberta</string>
     <string name="cd_clear_search">Limpar pesquisa</string>
     <string name="cd_voice_search">Pesquisa por voz</string>

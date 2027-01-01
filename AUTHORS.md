@@ -1,0 +1,185 @@
+# Authors
+
+## Neovio
+
+Changes made since 1 January 2027 are by [DudeInTheWood](https://github.com/DudeInTheWood), written with the help of Claude.
+
+## NuvioTV
+
+Neovio is a modified version of [NuvioTV](https://github.com/NuvioMedia/NuvioTV), taken at commit [`0c6704a1760bdb2508e5fb62b9cef907fead1364`](https://github.com/NuvioMedia/NuvioTV/commit/0c6704a1760bdb2508e5fb62b9cef907fead1364). NuvioTV is led by tapframe and published by NuvioMedia under the GNU General Public License v3.0. Its authors keep the copyright to their work.
+
+To see who wrote which line, use the [NuvioTV commit history](https://github.com/NuvioMedia/NuvioTV/commits/0c6704a1760bdb2508e5fb62b9cef907fead1364).
+
+The 171 people below are named as authors or co-authors in that history up to that commit. The list is alphabetical and uses the names they committed under, with other names they used in brackets. Email addresses and automated tools are left out. They are credited for NuvioTV and are not involved in Neovio.
+
+- 6ip
+- Adrian Kozlowski (encomjp)
+- afda1 (Paulius Zakšauskas)
+- aicon
+- ajinkyajacob
+- akai (i7xre)
+- Alanon202
+- albyalex96
+- Amarjit Singh
+- André Costa (affcosta7)
+- Aniket Tuli
+- antgash
+- Antonello
+- argk00
+- awerks
+- bankov4eto
+- Basem
+- BlackSpirits
+- blueocean2308
+- chrichts
+- crafty991
+- craitose
+- CrissZollo (Christoffer)
+- cucumberwater1337
+- cyberalby2
+- DaN (danilopagotto82)
+- Daniele Puccio
+- Daniele Sforza
+- darkflame91
+- David García Fuentes (ddgarciaf02)
+- DavidVamaiotu
+- DeadGazes
+- dech84
+- Declan Shaen-Carter (Declan, DeclanSC)
+- deejay189393
+- Diogo Santos (diogovbs)
+- Dominic Anaeto
+- emgeje
+- Erwann Mest
+- Ezzat Boukhary (EzzatBoukhary)
+- Fabian Rohr
+- Farhan Khan (thebetterfarhan)
+- felipesantiago002
+- gael
+- Guilherme Lima Pereira (guuilp, Guilherme)
+- halibiram (HALİL İBRAHİM ÖZDEMİR, Halil)
+- Harry Barnes (harrydbarnes)
+- Harsh Raj Sardana
+- Harun (hramic-doca)
+- Hatem-Slman
+- haveAnIssue
+- hezhamen
+- hxreborn
+- i4mth3d4ng3r (kmshaw1990)
+- IberianSoldierPC
+- ibrahim-iqbal
+- ieno
+- Igor M (Igor Mirson)
+- iMakeSoftware
+- IPintush
+- Ircas
+- Jeff McArdle
+- Jeremy Blaker
+- JFeverish
+- joaotolovi
+- Joe00011
+- John
+- John Neerdael
+- Jonatan Nyberg (NickWick13)
+- Jonathan Rojas (Tukemon84)
+- joojoooo
+- jvz-devx
+- Kayo Chiaradia
+- kernexshadow
+- Kevin Rouchut
+- KhooLy
+- klemenko1
+- Kramoon
+- Kutay Aktaş
+- LastpostNL
+- lavinhoque33
+- liongalahad
+- LostInTyping
+- Luqman Fadlli (luqmanfadlli)
+- M1ck0
+- M7R
+- M7sin (M7-SiN)
+- Marko Žeželj
+- Matt
+- Matt Van Horn (mvanhorn)
+- Mika Philipsen (L. P., haaihond)
+- mindgam3s
+- mmsw (matmuh91)
+- Mohamed Isa
+- mountaa
+- MuiChun Lim (Smart and Handsome, muichunlim)
+- natan
+- Niklaus1911
+- NivinCNC (Nivin)
+- nosvasedis (Nasos V.)
+- oathzed
+- ofers
+- Oleg lučić (oleglucic)
+- Omavel
+- pablomuri
+- PatchAuthor
+- Patrik (ToxicLand)
+- PauloGabrielFigueiredo
+- PaulVumon
+- petarruskan
+- peterdeme
+- Phantom
+- ptbr-review
+- puncika
+- Punished (TwinkleGirl-Toy)
+- qwertyuiop8899
+- R00D281
+- Raghavan
+- Ramon (ram130)
+- Rasimsson
+- retrocodes (retrocodes12)
+- Riddhi B
+- Rinor Ajeti
+- rjshrjndrn
+- rubinaboobin3-cell
+- rubkn
+- saimuelbr
+- Sanjay Santhanam (Sanjays2402)
+- Sanzin61
+- Scheperr
+- SelfDL (phosani)
+- siddiquetanvir
+- silentbil
+- siriusvoid
+- SK-Gits
+- skoruppa
+- Skutterudite
+- SnaexCZ
+- Springs-Tea
+- stohle
+- Stuey-81
+- Stéphane
+- supergera13
+- Svartolina
+- SwoleRonson (Swole Ronson)
+- t
+- Tanvir Siddique
+- tapframe (Nayif, Muhammed Nayif Rahman)
+- Telkaoss
+- termz64
+- tharun634
+- The-cpu-max
+- ThEgIGN
+- Thomas Gobin
+- thomaspham27
+- traidor
+- Tuan Vu
+- uHleaf (uHlleaf)
+- Umer Farooq (wingoku)
+- Valentin Brizuela (ValentinBrizuela)
+- Vali-Hameed
+- vb13x
+- Vik (viiktr)
+- waverion
+- WebStreamr
+- WeshBg
+- WhiteGiso
+- YLaskco (Laskco)
+- yohansyahck
+- Yosi-Brown
+- ysosrs123

@@ -2,7 +2,6 @@ package com.nuvio.tv.domain.model
 
 data class MDBListRatings(
     val trakt: Double? = null,
-    val imdb: Double? = null,
     val tmdb: Double? = null,
     val letterboxd: Double? = null,
     val tomatoes: Double? = null,
@@ -28,7 +27,7 @@ data class MDBListRatings(
             else -> RottenTomatoesStatus.STALE
         }
 
-    fun isEmpty(): Boolean = trakt == null && imdb == null && tmdb == null &&
+    fun isEmpty(): Boolean = trakt == null && tmdb == null &&
         letterboxd == null && tomatoes == null && audience == null && metacritic == null && mal == null
 }
 
@@ -42,6 +41,5 @@ enum class RottenTomatoesStatus {
 }
 
 data class MDBListRatingsResult(
-    val ratings: MDBListRatings,
-    val hasImdbRating: Boolean
+    val ratings: MDBListRatings
 )
