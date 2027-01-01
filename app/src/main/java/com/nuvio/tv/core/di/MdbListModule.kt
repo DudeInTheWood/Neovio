@@ -60,6 +60,8 @@ object MdbListModule {
                 .readTimeout(30, TimeUnit.SECONDS)
                 .callTimeout(45, TimeUnit.SECONDS)
                 .addInterceptor(com.nuvio.tv.core.network.ServiceSwitchInterceptor)
+                .addNetworkInterceptor(com.nuvio.tv.core.network.ServiceSwitchInterceptor)
+                .addNetworkInterceptor(com.nuvio.tv.core.network.CredentialRedirectGuard)
                 .build(),
             configuration
         )

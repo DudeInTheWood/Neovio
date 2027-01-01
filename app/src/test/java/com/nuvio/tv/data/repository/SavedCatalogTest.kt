@@ -2,6 +2,7 @@ package com.nuvio.tv.data.repository
 
 import com.nuvio.tv.core.network.NetworkResult
 import com.nuvio.tv.core.network.SavedCatalogCacheInterceptor
+import com.nuvio.tv.core.network.SavedCatalogRequestPrivacyInterceptor
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.data.remote.api.AddonApi
 import com.nuvio.tv.domain.model.CatalogRow
@@ -51,8 +52,8 @@ class SavedCatalogTest {
     }
 
     @Test
-    fun `a catalog is saved whatever its cache policy, and normal loads still ask the addon`() = runBlocking {
-        val policies = listOf(null, "no-store", "no-cache", "public, max-age=0, must-revalidate", "private, no-store, max-age=0")
+    fun `public catalogs are saved and normal loads still ask the addon`() = runBlocking {
+        val policies = listOf(null, "no-cache", "public, max-age=0, must-revalidate")
         policies.forEachIndexed { index, policy ->
             enqueue("old$index", policy)
             enqueue("new$index", policy)
@@ -66,12 +67,24 @@ class SavedCatalogTest {
     }
 
     @Test
-    fun `a not-modified answer keeps the saved copy usable`() = runBlocking {
+    fun `a not-modified no-store answer removes the saved copy`() = runBlocking {
         enqueue("a", "no-cache", etag = "v1")
         fetch()
         server.enqueue(MockResponse().setResponseCode(304).setHeader("Cache-Control", "no-store").setHeader("ETag", "v1"))
         assertEquals(listOf("a"), fetch().ids())
-        assertEquals(listOf("a"), saved()?.ids())
+        assertNull(saved())
+    }
+
+    @Test
+    fun `private and no-store catalogs never become Home snapshots`() = runBlocking {
+        listOf("no-store", "private, max-age=60", "private, no-store").forEachIndexed { index, policy ->
+            val catalogId = "sensitive$index"
+            enqueue("sensitive", policy)
+            assertEquals(listOf("sensitive"), fetch(catalogId).ids())
+            repository = newRepository()
+            assertNull(saved(catalogId))
+        }
+        assertEquals(3, server.requestCount)
     }
 
     @Test
@@ -113,9 +126,11 @@ class SavedCatalogTest {
 
     private fun newRepository(): CatalogRepositoryImpl {
         cache?.close()
+        val disk = Cache(folder.root.resolve("http"), 10L * 1024 * 1024).also { cache = it }
         val client = OkHttpClient.Builder()
-            .cache(Cache(folder.root.resolve("http"), 10L * 1024 * 1024).also { cache = it })
-            .addNetworkInterceptor(SavedCatalogCacheInterceptor())
+            .cache(disk)
+            .addInterceptor(SavedCatalogRequestPrivacyInterceptor)
+            .addNetworkInterceptor(SavedCatalogCacheInterceptor(disk))
             .build()
         val api = Retrofit.Builder()
             .baseUrl(server.url("/"))

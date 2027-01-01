@@ -1,5 +1,6 @@
 package com.nuvio.tv.core.searchsources
 
+import com.nuvio.tv.core.network.CredentialRedirectGuard
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -24,6 +25,7 @@ class SearchHttp @Inject constructor() {
     }
 
     private val client = OkHttpClient.Builder()
+        .addNetworkInterceptor(CredentialRedirectGuard)
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .callTimeout(30, TimeUnit.SECONDS)
