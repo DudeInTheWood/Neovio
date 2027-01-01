@@ -1,3 +1,5 @@
+<img src="assets/brand/app_logo_mark.png" alt="" width="96" />
+
 # Neovio
 
 An open-source media app for Android TV. Neovio is a modified version of [NuvioTV](https://github.com/NuvioMedia/NuvioTV) that focuses on getting you to your Home screen and your video with less waiting.
@@ -45,9 +47,8 @@ Neovio checks the key with Torbox before saving it.
 
 ## Known limitations
 
-- The app still shows the name and logo "Nuvio" on your TV.
-- It uses the same app ID as the NuvioTV APK (`com.nuvio.tv`), so the two can't be installed side by side. Uninstall one before installing the other, which also removes its data.
-- The built-in updater still looks for NuvioTV releases, and those can't install over Neovio. Ignore its update prompts.
+- Neovio can't read settings from NuvioTV. To move your collections over, export them in NuvioTV and import the file in Neovio.
+- Signing in to a Nuvio account needs keys that this repository does not include.
 
 ## Build from source
 
