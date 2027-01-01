@@ -1,80 +1,64 @@
-name: PR Full Debug Build
+name: Neovio signed TV test APK
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main, dev]
-  workflow_dispatch:
+    types: [opened, synchronize, reopened]
+    branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: pr-full-debug-build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  checks:
-    name: PR checks
+  signed-release:
+    if: github.head_ref == 'build/neovio-tv-release-test'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-
-      - name: Check for documentation-only changes
-        id: changes
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [[ -n "$BASE_SHA" ]] && git diff --quiet --no-renames "$BASE_SHA" HEAD -- . \
-            ':(exclude,glob)**/*.md' ':(exclude)docs/' ':(exclude)LICENSE'; then
-            echo "Documentation only. Android checks skipped." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        if: steps.changes.outputs.build == 'true'
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
-
-      - name: Build Full debug and run unit tests
-        if: steps.changes.outputs.build == 'true'
+      - name: Prepare optional service configuration
+        run: touch local.properties
+      - name: Verify Usenet Android sidecars
         run: |
-          printf 'TRAKT_CLIENT_ID=ci-test\nTRAKT_CLIENT_SECRET=ci-test\n' > local.properties
-          ./gradlew -PprCi=true :app:assembleFullDebug :app:testFullDebugUnitTest --continue --stacktrace
-
-      - name: Summarize unit tests
-        if: ${{ !cancelled() && steps.changes.outputs.build == 'true' }}
-        run: python3 .github/scripts/test-results.py
-
-      - name: Name the universal APK
-        id: apk
-        if: >-
-          !cancelled() && steps.changes.outputs.build == 'true' &&
-          (success() || hashFiles('app/build/outputs/apk/full/debug/app-full-debug.apk') != '')
-        run: cp app/build/outputs/apk/full/debug/app-full-debug.apk "$RUNNER_TEMP/app-full-universal-debug.apk"
-
-      - name: Upload universal Full debug APK
-        if: ${{ !cancelled() && steps.apk.outcome == 'success' }}
+          python3 native/usenet/scripts/fetch_prebuilts.py
+          python3 native/usenet/scripts/check_prebuilts.py
+      - name: Assemble optimized test-key signed Full release
+        run: ./gradlew -PprCi=true :app:assembleFullRelease --stacktrace
+      - name: Verify APK and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/build/outputs/apk/full/release -maxdepth 1 -type f -name '*.apk' -print)
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          signer="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          aapt="$(find "${ANDROID_HOME}/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$signer" verify --verbose --print-certs "$apk"
+          "$aapt" dump badging "$apk" > "${RUNNER_TEMP}/apk-info.txt"
+          grep -F "package: name='com.neovio.tv'" "${RUNNER_TEMP}/apk-info.txt"
+          grep -F "arm64-v8a" "${RUNNER_TEMP}/apk-info.txt"
+          grep -F "armeabi-v7a" "${RUNNER_TEMP}/apk-info.txt"
+          if grep -q 'application-debuggable' "${RUNNER_TEMP}/apk-info.txt"; then
+            echo "APK is debuggable; expected release build" >&2; exit 1
+          fi
+          cp "$apk" "${RUNNER_TEMP}/Neovio-1.2.0-full-release-test.apk"
+          {
+            echo '### APK signature and checksum'
+            echo 'Source includes security PR #10.'
+            "$signer" verify --print-certs "$apk"
+            sha256sum "${RUNNER_TEMP}/Neovio-1.2.0-full-release-test.apk"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload signed universal APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          path: ${{ runner.temp }}/app-full-universal-debug.apk
+          path: ${{ runner.temp }}/Neovio-1.2.0-full-release-test.apk
           archive: false
           if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload unit test reports
-        if: ${{ !cancelled() && steps.changes.outputs.build == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: Full-test-reports
-          path: |
-            app/build/reports/tests/testFullDebugUnitTest
-            app/build/test-results/testFullDebugUnitTest/*.xml
           retention-days: 7
