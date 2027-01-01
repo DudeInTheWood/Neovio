@@ -6,6 +6,7 @@ import android.util.Log
 import com.nuvio.tv.core.poster.CustomPosterScreen
 import com.nuvio.tv.core.poster.patternForScreen
 import com.nuvio.tv.core.poster.withCustomPosterArt
+import com.nuvio.tv.core.sync.androidtv.TvChannelPreferences
 import com.nuvio.tv.data.local.LayoutPreferenceDataStore
 import com.nuvio.tv.domain.model.WatchProgress
 import com.nuvio.tv.ui.screens.home.ContinueWatchingItem
@@ -29,7 +30,8 @@ import kotlin.math.abs
 class TvRecommendationManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val programBuilder: ProgramBuilder,
-    private val layoutPreferenceDataStore: LayoutPreferenceDataStore
+    private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
+    private val channelPreferences: TvChannelPreferences
 ) {
 
     private val mutex = Mutex()
@@ -88,7 +90,7 @@ class TvRecommendationManager @Inject constructor(
     }
 
     suspend fun updateWatchNext(items: List<WatchProgress>) {
-        if (!isTvDevice()) return
+        if (!mayPublish()) return
         mutex.withLock {
             withContext(Dispatchers.IO) {
                 try {
@@ -140,9 +142,19 @@ class TvRecommendationManager @Inject constructor(
         }
     }
 
-    suspend fun updateSingleWatchNextProgram(progress: WatchProgress) {
+    /** Takes every title we put in the launcher's Watch Next row out again. */
+    suspend fun clearWatchNext() {
         if (!isTvDevice()) return
         mutex.withLock {
+            pendingWatchNext = null
+            withContext(Dispatchers.IO) { programBuilder.clearAllWatchNextPrograms() }
+            syncedFingerprints.clear()
+        }
+    }
+
+    suspend fun updateSingleWatchNextProgram(progress: WatchProgress) {
+        mutex.withLock {
+            if (!mayPublish()) return@withLock
             pendingWatchNext = progress
             if (isPlaybackActive.value) return@withLock
             pendingWatchNext = null
@@ -156,7 +168,7 @@ class TvRecommendationManager @Inject constructor(
             if (isPlaybackActive.value) return@withLock
             val progress = pendingWatchNext ?: return@withLock
             pendingWatchNext = null
-            upsertSingleWatchNextLocked(progress)
+            if (mayPublish()) upsertSingleWatchNextLocked(progress)
         }
     }
 
@@ -223,6 +235,8 @@ class TvRecommendationManager @Inject constructor(
             }
         }
     }
+
+    private suspend fun mayPublish(): Boolean = isTvDevice() && channelPreferences.publishWatching.first()
 
     private fun isTvDevice(): Boolean =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)

@@ -1,6 +1,8 @@
 package com.nuvio.tv.data.local
 
 import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -11,6 +13,8 @@ import com.nuvio.tv.core.player.LastPlaybackDiagnostics
 import com.nuvio.tv.core.profile.ProfileManager
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +42,32 @@ class PlayerSettingsDiagnosticsIsolationTest {
 
     private val diagnosticsKey = stringPreferencesKey("last_playback_diagnostics_json")
     private val lastMigrationKey = booleanPreferencesKey("migration_vod_cache_back_buffer_zeroed_done")
+
+    @Test
+    fun `lookups that tell a service what is playing are off until turned on`() = runBlocking {
+        mockkStatic(Resources::class)
+        try {
+            every { Resources.getSystem() } returns mockk(relaxed = true) {
+                every { configuration } returns Configuration()
+            }
+            checkLookupDefaults()
+        } finally {
+            unmockkStatic(Resources::class)
+        }
+    }
+
+    private suspend fun checkLookupDefaults() {
+        val harness = createHarness()
+        harness.awaitInitialMigration(1)
+
+        val fresh = harness.dataStore.playerSettings.first()
+        assertEquals(false, fresh.parentalGuideEnabled)
+        assertEquals(false, fresh.skipIntroOnlineLookupEnabled)
+        assertEquals(true, fresh.skipIntroEnabled)
+
+        harness.dataStore.setSkipIntroOnlineLookupEnabled(true)
+        assertEquals(true, harness.dataStore.playerSettings.first { it.skipIntroOnlineLookupEnabled }.skipIntroOnlineLookupEnabled)
+    }
 
     @Test
     fun `setLastPlaybackDiagnostics persists to separate playback_diagnostics store and emits via flow`() = runBlocking {

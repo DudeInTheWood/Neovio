@@ -88,6 +88,13 @@ internal fun PlaybackSkipSegmentsSection(
         onToggle = { onUpdate { setSkipIntroEnabled(!settings.skipIntroEnabled) } },
         enabled = internalPlayer
     )
+    SettingsToggleRow(
+        title = stringResource(R.string.playback_skip_intro_online),
+        subtitle = stringResource(R.string.playback_skip_intro_online_sub),
+        checked = settings.skipIntroOnlineLookupEnabled,
+        onToggle = { onUpdate { setSkipIntroOnlineLookupEnabled(!settings.skipIntroOnlineLookupEnabled) } },
+        enabled = autoSkipEnabled
+    )
 
     SettingsSectionLabel(
         text = stringResource(R.string.playback_auto_skip_segments),

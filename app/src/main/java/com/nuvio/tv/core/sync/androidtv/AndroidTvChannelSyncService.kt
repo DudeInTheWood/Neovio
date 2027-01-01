@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,9 +52,11 @@ class AndroidTvChannelSyncService @Inject constructor(
     private val layoutPreferenceDataStore: LayoutPreferenceDataStore,
     private val traktSettingsDataStore: TraktSettingsDataStore,
     private val tvRecommendationManager: TvRecommendationManager,
-    private val profileManager: ProfileManager
+    private val profileManager: ProfileManager,
+    private val channelPreferences: TvChannelPreferences
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val launcherMutex = Mutex()
 
     @OptIn(FlowPreview::class)
     fun start() {
@@ -62,6 +66,7 @@ class AndroidTvChannelSyncService @Inject constructor(
                 return@launch
             }
             TvChannelRefreshJobService.cancelPeriodic(context)
+            launch { channelPreferences.publishWatching.collect(::onPublishWatchingChanged) }
 
             // Observe cache snapshot updates and settings changes to trigger reconciliation.
             // snapshotVersion bumps every time the CW pipeline writes new data to disk cache.
@@ -83,11 +88,23 @@ class AndroidTvChannelSyncService @Inject constructor(
         }
     }
 
+    internal suspend fun onPublishWatchingChanged(enabled: Boolean) {
+        if (enabled) {
+            reconcileFromCache()
+        } else {
+            launcherMutex.withLock {
+                manager.removeChannel()
+                tvRecommendationManager.clearWatchNext()
+            }
+        }
+    }
+
     /**
      * Reads the CW enrichment cache and reconciles the launcher channel.
      * Called both from the live observer and from [TvChannelRefreshJobService].
      */
     suspend fun reconcileFromCache(settings: ChannelSettingsSnapshot? = null) {
+        if (!channelPreferences.publishWatching.first()) return
         // Both snapshots of one profile: a switch between the two reads would mix two profiles' rows.
         // The boot job runs this in a cold process, where the active profile is the default 1 until
         // the persisted one is resolved. The settings below follow the active profile, so they are
@@ -119,10 +136,14 @@ class AndroidTvChannelSyncService @Inject constructor(
             "Reconciling from cache: ${channelItems.size} items " +
                 "(${inProgressItems.size} in-progress, ${nextUpItems.size} next-up raw)"
         )
-        manager.reconcile(channelItems)
+        launcherMutex.withLock {
+            // Turned off while the rows were being prepared.
+            if (!channelPreferences.publishWatching.first()) return
+            manager.reconcile(channelItems)
 
-        runCatching {
-            tvRecommendationManager.updateWatchNext(channelItems)
+            runCatching {
+                tvRecommendationManager.updateWatchNext(channelItems)
+            }
         }
     }
 
