@@ -21,6 +21,7 @@ Neovio starts from NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/Nuvi
 | **Continue Watching** | Can hold Home back for up to 5 seconds | Holds ready rows back for at most 1 second |
 | **Launch animation** | Plays to the end | Ends as soon as Home is ready |
 | **Scrolling Home** (Modern layout) | Loads one poster, one row ahead | Loads a screen's width of posters, two rows ahead (one on low-memory devices) |
+| **Privacy** | Crash and playback reports, and lookups that name what you play, are built in | Reports are removed, and those lookups are off until you turn them on |
 | **Starting a video** | Always pauses for 120 ms first | Pauses only if another player has just closed |
 
 The first launch has no saved rows yet, so the faster start applies from the second launch on.

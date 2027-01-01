@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -407,7 +406,6 @@ fun AdvancedSettingsContent(
 
     val networkListState = rememberLazyListState()
     var showExperienceModeConfirmation by remember { mutableStateOf(false) }
-    var showSentryDialog by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
         state = networkListState,
@@ -558,29 +556,31 @@ fun AdvancedSettingsContent(
             }
         }
 
-        item(key = "playback_issue_reports") {
+        item(key = "privacy") {
             SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.advanced_section_diagnostics)
+                title = stringResource(R.string.advanced_section_privacy)
             ) {
                 SettingsToggleRow(
-                    title = stringResource(R.string.advanced_sentry_reports),
-                    subtitle = stringResource(R.string.advanced_sentry_reports_subtitle),
-                    checked = uiState.sentryEnabled,
-                    onToggle = { showSentryDialog = true }
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.advanced_playback_issue_reports),
-                    subtitle = stringResource(R.string.advanced_playback_issue_reports_subtitle),
-                    checked = uiState.playbackIssueReportsEnabled,
+                    title = stringResource(R.string.advanced_launcher_watching),
+                    subtitle = stringResource(R.string.advanced_launcher_watching_subtitle),
+                    checked = uiState.publishWatchingToLauncher,
                     onToggle = {
                         viewModel.onEvent(
-                            AdvancedSettingsEvent.SetPlaybackIssueReportsEnabled(
-                                !uiState.playbackIssueReportsEnabled
+                            AdvancedSettingsEvent.SetPublishWatchingToLauncher(
+                                !uiState.publishWatchingToLauncher
                             )
                         )
                     }
                 )
+            }
+        }
+
+        item(key = "diagnostics") {
+            SettingsGroupCard(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.advanced_section_diagnostics)
+            ) {
                 SettingsToggleRow(
                     title = stringResource(R.string.advanced_player_stats_hud),
                     subtitle = stringResource(R.string.advanced_player_stats_hud_subtitle),
@@ -868,18 +868,6 @@ fun AdvancedSettingsContent(
             targetMode = ExperienceMode.ESSENTIAL,
             onConfirm = { experienceModeViewModel.setMode(ExperienceMode.ESSENTIAL) },
             onDismiss = { showExperienceModeConfirmation = false }
-        )
-    }
-
-    if (showSentryDialog) {
-        SentrySettingsDialog(
-            enabled = uiState.sentryEnabled,
-            onConfirm = {
-                viewModel.onEvent(
-                    AdvancedSettingsEvent.SetSentryEnabled(!uiState.sentryEnabled)
-                )
-            },
-            onDismiss = { showSentryDialog = false }
         )
     }
 }

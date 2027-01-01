@@ -160,3 +160,11 @@
 # Audio Sync speech recognition uses JNI to read configuration fields by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep interface com.k2fsa.sherpa.onnx.** { *; }
+
+# ── Logs ───────────────────────────────────────────────────────────────────────
+# Debug logs name titles, files and links. Other apps with log access and bug reports can read them.
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

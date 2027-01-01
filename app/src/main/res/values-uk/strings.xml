@@ -2624,8 +2624,6 @@
     <string name="settings_content_discovery">Контент і пошук</string>
     <string name="settings_content_discovery_subtitle">Адони, плагіни, каталоги та джерела пошуку</string>
     <string name="settings_content_discovery_plugins_subtitle">Керуйте репозиторіями та постачальниками потоків</string>
-    <string name="advanced_playback_issue_reports">Звіти про проблеми відтворення</string>
-    <string name="advanced_playback_issue_reports_subtitle">Показувати кнопки звіту під час відтворення, тривалого завантаження та помилок відтворення</string>
     <string name="advanced_nuvio_performance_mode">Нативна пам’ять ExoPlayer</string>
     <string name="advanced_nuvio_performance_mode_subtitle">Увімкнути високопродуктивний нативний алокатор, пам’ять поза купою та мережеві оптимізації для плавнішого відтворення</string>
     <string name="buffer_device_ram_info">RAM пристрою: %s</string>
@@ -2645,19 +2643,6 @@
     <string name="settings_stream_addon_logo_title">Логотип адона</string>
     <string name="settings_stream_addon_logo_description">Показувати логотип і назву адона поруч із джерелами потоків.</string>
     <string name="settings_stream_display_section">Відображення</string>
-    <string name="player_report_issue">Повідомити про проблему</string>
-    <string name="player_report_issue_sending">Надсилання звіту про відтворення...</string>
-    <string name="player_report_issue_sending_button">Надсилання...</string>
-    <string name="player_report_issue_sent">Звіт надіслано: %1$s</string>
-    <string name="player_report_issue_sent_button">Звіт надіслано</string>
-    <string name="player_report_issue_failed">Не вдалося надіслати звіт</string>
-    <string name="player_report_loading_issue">Повідомити про проблему завантаження</string>
-    <plurals name="player_report_loading_issue_prompt">
-        <item quantity="one">Все ще завантажується після %1$d секунди</item>
-        <item quantity="few">Все ще завантажується після %1$d секунд</item>
-        <item quantity="many">Все ще завантажується після %1$d секунд</item>
-        <item quantity="other">Все ще завантажується після %1$d секунди</item>
-    </plurals>
     <string name="web_debrid_error_templates_required">Потрібні обидва шаблони</string>
     <string name="web_stream_badge_error_url_required">Введіть URL JSON значка.</string>
     <string name="web_stream_badge_error_url_scheme">URL значка має починатися з http:// або https://.</string>

@@ -21,6 +21,21 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 - The built-in updater looks for Neovio releases.
 - Collections are exported as `neovio-collections.json`. Files exported from NuvioTV can still be imported.
 
+### Privacy
+
+Nothing you watch is reported to Nuvio or to a service you did not choose.
+
+- Crash reporting (Sentry) and playback issue reports are removed from the app.
+- Online skip times and the parental guide are off until you turn them on. Both tell another service which title is playing.
+- Trailers no longer play by themselves, so YouTube is contacted only when you play one. You can turn autoplay back on.
+- The Android TV home screen no longer shows what you are watching unless you allow it under **Settings > Advanced**.
+- Addons that ask for play events get them only after you accept that addon's tracking notice.
+- Automatic subtitle sync asks OpenSubtitles only while its addon is installed and on.
+- TMDB is not contacted when the build has no TMDB key.
+- Release builds no longer write debug logs, which could name titles.
+
+Your addons, Torbox, and any account you connect still see the titles or files you ask them for.
+
 ### Removed
 
 - The Nuvio donation page and privacy policy link in **About**. NuvioTV is credited there and under **Licenses & Attribution**.
