@@ -254,6 +254,8 @@ class HomeViewModel @Inject constructor(
     internal val catalogsMap = linkedMapOf<String, CatalogRow>()
     internal val catalogItemKeyIndex = mutableMapOf<String, MutableSet<String>>()
     internal val catalogOrder = mutableListOf<String>()
+    /** Fresh rows waiting for focus to leave the saved row they replace, by catalog key. Main thread only. */
+    internal val heldCatalogUpdates = mutableMapOf<String, CatalogRow>()
     internal var addonsCache: List<Addon> = emptyList()
     internal var collectionsCache: List<Collection> = emptyList()
     internal var homeCatalogOrderKeys: List<String> = emptyList()
@@ -1144,6 +1146,7 @@ class HomeViewModel @Inject constructor(
     /** Called by the Home content when the focused row changes. */
     fun setLiveFocusedRowKey(rowKey: String?) {
         liveFocusedRowKey = rowKey
+        applyHeldCatalogUpdates(rowKey)
         onFocusedRowChangedForMdbBatch(rowKey)
     }
 

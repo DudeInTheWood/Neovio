@@ -103,6 +103,60 @@ class HomeStartupReviewFixesTest {
     // region Startup flush hold and throttled publishing
 
     @Test
+    fun `saved rows show at once while the addons are still answering`() = runHomeTest {
+        val gates = catalogGates("cat1", "cat2")
+        val viewModel = newViewModel(catalogRepository = gatedCatalogRepository(gates) { testRow("addon1", it) })
+        viewModel.startCatalogLoad(HomeLayout.MODERN, gates.keys)
+        runCurrent()
+
+        assertEquals(0L, currentTime)
+        assertEquals(listOf("cat1", "cat2"), viewModel.visibleCatalogIds())
+        assertFalse(viewModel._uiState.value.isLoading)
+    }
+
+    @Test
+    fun `a saved row stays when its addon fails`() = runHomeTest {
+        val gates = catalogGates("cat1")
+        val viewModel = newViewModel(catalogRepository = gatedCatalogRepository(gates) { testRow("addon1", it) })
+        viewModel.startCatalogLoad(HomeLayout.MODERN, gates.keys)
+        gates.getValue("cat1").complete(NetworkResult.Error("offline"))
+        advance(500)
+
+        assertEquals(listOf("cat1"), viewModel.visibleCatalogIds())
+        assertEquals(0, viewModel.pendingCatalogLoads)
+    }
+
+    @Test
+    fun `fresh data updates a saved row, and a reordered row waits until focus leaves it`() = runHomeTest {
+        val gates = catalogGates("cat1", "cat2")
+        val viewModel = newViewModel(
+            catalogRepository = gatedCatalogRepository(gates) { testRow("addon1", it, listOf(testItem("a"), testItem("b"))) }
+        )
+        viewModel.startCatalogLoad(HomeLayout.MODERN, gates.keys)
+        runCurrent()
+        viewModel.setLiveFocusedRowKey(testRow("addon1", "cat1").stableKey())
+
+        // Same cards with new details: updated in place, even under focus.
+        arrive(gates, "cat1", listOf(testItem("a").copy(name = "Renamed"), testItem("b")))
+        advance(200)
+        fun items(catalogId: String) = viewModel._uiState.value.catalogRows.single { it.catalogId == catalogId }.items
+        assertEquals(listOf("Renamed", "Movie b"), items("cat1").map { it.name })
+
+        // Different cards: the unfocused row changes now.
+        arrive(gates, "cat2", listOf(testItem("c"), testItem("a")))
+        advance(200)
+        assertEquals(listOf("c", "a"), items("cat2").map { it.id })
+
+        // The focused row waits.
+        viewModel.updateSavedCatalogRow(key("cat1"), testRow("addon1", "cat1", listOf(testItem("d"))))
+        advance(200)
+        assertEquals(listOf("a", "b"), items("cat1").map { it.id })
+        viewModel.setLiveFocusedRowKey(testRow("addon1", "cat2").stableKey())
+        advance(200)
+        assertEquals(listOf("d"), items("cat1").map { it.id })
+    }
+
+    @Test
     fun `startup hold releases 250ms after the first row, then rows publish progressively and the last one flushes`() =
         runHomeTest {
             val gates = catalogGates("cat1", "cat2", "cat3", "cat4")
@@ -846,15 +900,22 @@ class HomeStartupReviewFixesTest {
         runCurrent()
     }
 
-    private fun fakeCatalogRepository(answer: (catalogId: String) -> Flow<NetworkResult<CatalogRow>>): CatalogRepository =
+    private fun fakeCatalogRepository(
+        saved: (catalogId: String) -> CatalogRow? = { null },
+        answer: (catalogId: String) -> Flow<NetworkResult<CatalogRow>>
+    ): CatalogRepository =
         mockk(relaxed = true) {
+            coEvery { getSavedCatalog(any(), any(), any(), any(), any(), any(), any(), any(), any()) } answers { saved(arg(3)) }
             every {
                 getCatalog(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
             } answers { answer(arg(3)) }
         }
 
     /** Each catalog answers when its gate completes; catalogs without a gate never answer. */
-    private fun gatedCatalogRepository(gates: CatalogGates): CatalogRepository = fakeCatalogRepository { catalogId ->
+    private fun gatedCatalogRepository(
+        gates: CatalogGates,
+        saved: (catalogId: String) -> CatalogRow? = { null }
+    ): CatalogRepository = fakeCatalogRepository(saved) { catalogId ->
         flow {
             emit(NetworkResult.Loading)
             emit(gates[catalogId]?.await() ?: awaitCancellation())

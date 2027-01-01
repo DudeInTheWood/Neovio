@@ -123,6 +123,7 @@ internal fun PlayerRuntimeController.releasePlayer(
         runCatching { player.clearVideoSurface() }
         runCatching { player.releaseAssHandlerCompat() }
         runCatching { player.release() }
+        com.nuvio.tv.core.player.DecoderRelease.mark()
     }
     _exoPlayer = null
     activeAssVideoEffect = null

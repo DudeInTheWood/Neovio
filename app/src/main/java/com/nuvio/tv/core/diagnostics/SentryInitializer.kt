@@ -27,6 +27,8 @@ object SentryInitializer {
     fun start(application: Application, settings: SentrySettingsDataStore) {
         if (started) return
         started = true
+        // Without a reporting key there is nothing to start, so don't block startup on the setting.
+        if (BuildConfig.SENTRY_DSN.isBlank()) return
         val initialEnabled = runBlocking(Dispatchers.IO) {
             settings.enabled.first()
         }

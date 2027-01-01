@@ -298,6 +298,7 @@ class TrailerPlayerPool @Inject constructor(
                 runCatching { player.stop() }
                 runCatching { player.clearMediaItems() }
                 runCatching { player.release() }
+                DecoderRelease.mark()
             }
             _player = null
         }
@@ -324,6 +325,7 @@ class TrailerPlayerPool @Inject constructor(
                 runCatching { player.stop() }
                 runCatching { player.clearMediaItems() }
                 runCatching { player.release() }
+                DecoderRelease.mark()
             }
             _player = null
         }

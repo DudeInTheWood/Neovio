@@ -205,6 +205,7 @@ internal suspend fun HomeViewModel.loadAllCatalogsPipeline(
     lastHomeCatalogRefreshAtMs = android.os.SystemClock.elapsedRealtime()
     catalogLoadGeneration += 1
     val generation = catalogLoadGeneration
+    heldCatalogUpdates.clear()
     cancelInFlightCatalogLoads()
     pendingCatalogLoads = 0
 
@@ -517,7 +518,74 @@ internal fun HomeViewModel.loadCatalogPipeline(
                 inFlightCatalogLoadJobsByKey.getOrPut(key) { mutableSetOf() }.add(currentJob)
             }
         }
+        /** Ends the wait for this row and publishes it. */
+        fun onRowReady(row: CatalogRow, isUpdate: Boolean, rowChanged: Boolean) {
+            // Remove placeholder descriptor now that real data is available
+            synchronized(catalogStateLock) {
+                placeholderDescriptors.removeAll { it.catalogKey == key }
+            }
+            if (!hasCountedCompletion) {
+                pendingCatalogLoads = (pendingCatalogLoads - 1).coerceAtLeast(0)
+                hasCountedCompletion = true
+            }
+            Log.d(
+                HomeViewModel.TAG,
+                "Home catalog loaded addonId=${addon.id} type=${catalog.apiType} catalogId=${catalog.id} items=${row.items.size} pending=$pendingCatalogLoads"
+            )
+            val wasHolding = startupFlushHold
+            if (pendingCatalogLoads == 0) {
+                catalogsLoadInProgress = false
+                startupFlushHold = false
+                startupFlushDeadlineJob?.cancel()
+                startupFlushDeadlineJob = null
+                startupFirstSuccessFlushJob?.cancel()
+                startupFirstSuccessFlushJob = null
+            }
+            if (isUpdate && !rowChanged && !wasHolding) {
+                return
+            }
+            // Batch updates: flush immediately when all eager catalogs
+            // finish, hold until a bounded window after the first non-empty
+            // success during cold start, and schedule throttled progressive
+            // updates once the hold is inactive.
+            if (pendingCatalogLoads == 0) {
+                scheduleUpdateCatalogRows()
+            } else if (startupFlushHold) {
+                if (row.items.isNotEmpty() && startupFirstSuccessFlushJob == null) {
+                    startupFirstSuccessFlushJob = viewModelScope.launch {
+                        delay(HomeViewModel.STARTUP_FLUSH_FIRST_SUCCESS_WINDOW_MS)
+                        if (generation != catalogLoadGeneration) return@launch
+                        releaseStartupFlushHoldAndFlush(
+                            reason = "first-success window",
+                            fromFirstSuccessWindow = true
+                        )
+                    }
+                }
+            } else {
+                scheduleUpdateCatalogRows()
+            }
+        }
         try {
+            // Show the last saved copy right away, then let the addon's answer update it. Outside the
+            // semaphore, so a slow addon never holds up rows that are already on disk.
+            if (!isRefresh && !bypassPrefetch && readCatalogRow(key) == null) {
+                val savedRow = catalogRepository.getSavedCatalog(
+                    addonBaseUrl = addon.baseUrl,
+                    addonId = addon.id,
+                    addonName = addon.displayName,
+                    catalogId = catalog.id,
+                    catalogName = catalog.name,
+                    type = catalog.apiType,
+                    skipStep = catalog.skipStep(),
+                    extraArgs = catalog.requiredExtraDefaults(),
+                    supportsSkip = catalog.supportsExtra("skip")
+                )
+                if (savedRow != null && generation == catalogLoadGeneration && readCatalogRow(key) == null) {
+                    replaceCatalogRow(key, savedRow)
+                    onCatalogRowItemsChanged(key)
+                    onRowReady(savedRow, isUpdate = false, rowChanged = true)
+                }
+            }
             catalogLoadSemaphore.withPermit {
                 if (generation != catalogLoadGeneration) return@withPermit
                 val supportsSkip = catalog.supportsExtra("skip")
@@ -542,59 +610,23 @@ internal fun HomeViewModel.loadCatalogPipeline(
                     if (generation != catalogLoadGeneration) return@collect
                     when (result) {
                         is NetworkResult.Success -> {
-                            val previousRow = if (isRefresh) readCatalogRow(key) else null
-                            if (!isRefresh || !mergeRefreshedCatalogRow(key, result.data, requestedByUser, forceReplace)) {
+                            val previousRow = readCatalogRow(key)
+                            // Shown from disk by this load, or by an earlier one this load replaced.
+                            val updatesShownRow = !isRefresh && !bypassPrefetch && previousRow != null
+                            val isUpdate = isRefresh || updatesShownRow
+                            if (updatesShownRow) {
+                                updateSavedCatalogRow(key, result.data)
+                            } else if (!isRefresh ||
+                                !mergeRefreshedCatalogRow(key, result.data, requestedByUser, forceReplace)
+                            ) {
                                 replaceCatalogRow(key, result.data)
                             }
-                            val rowChanged = !isRefresh || readCatalogRow(key) !== previousRow
+                            val rowChanged = !isUpdate || readCatalogRow(key) !== previousRow
                             if (rowChanged) {
                                 // Trigger MDBList batch for newly loaded catalog data.
                                 onCatalogRowItemsChanged(key)
                             }
-                            // Remove placeholder descriptor now that real data is available
-                            synchronized(catalogStateLock) {
-                                placeholderDescriptors.removeAll { it.catalogKey == key }
-                            }
-                            if (!hasCountedCompletion) {
-                                pendingCatalogLoads = (pendingCatalogLoads - 1).coerceAtLeast(0)
-                                hasCountedCompletion = true
-                            }
-                            Log.d(
-                                HomeViewModel.TAG,
-                                "Home catalog loaded addonId=${addon.id} type=${catalog.apiType} catalogId=${catalog.id} items=${result.data.items.size} pending=$pendingCatalogLoads"
-                            )
-                            val wasHolding = startupFlushHold
-                            if (pendingCatalogLoads == 0) {
-                                catalogsLoadInProgress = false
-                                startupFlushHold = false
-                                startupFlushDeadlineJob?.cancel()
-                                startupFlushDeadlineJob = null
-                                startupFirstSuccessFlushJob?.cancel()
-                                startupFirstSuccessFlushJob = null
-                            }
-                            if (isRefresh && !rowChanged && !wasHolding) {
-                                return@collect
-                            }
-                            // Batch updates: flush immediately when all eager catalogs
-                            // finish, hold until a bounded window after the first non-empty
-                            // success during cold start, and schedule throttled progressive
-                            // updates once the hold is inactive.
-                            if (pendingCatalogLoads == 0) {
-                                scheduleUpdateCatalogRows()
-                            } else if (startupFlushHold) {
-                                if (result.data.items.isNotEmpty() && startupFirstSuccessFlushJob == null) {
-                                    startupFirstSuccessFlushJob = viewModelScope.launch {
-                                        delay(HomeViewModel.STARTUP_FLUSH_FIRST_SUCCESS_WINDOW_MS)
-                                        if (generation != catalogLoadGeneration) return@launch
-                                        releaseStartupFlushHoldAndFlush(
-                                            reason = "first-success window",
-                                            fromFirstSuccessWindow = true
-                                        )
-                                    }
-                                }
-                            } else {
-                                scheduleUpdateCatalogRows()
-                            }
+                            onRowReady(result.data, isUpdate = isUpdate, rowChanged = rowChanged)
                         }
                         is NetworkResult.Error -> {
                             // Remove placeholder on error so it doesn't show forever
@@ -1359,6 +1391,55 @@ internal fun HomeViewModel.mergeRefreshedCatalogRow(
     return rowHasFocus && !requestedByUser
 }
 
+/**
+ * Brings a row shown from its saved copy up to date with the addon's answer. Unlike
+ * [mergeRefreshedCatalogRow], cards that stayed in place also get their new details, because the
+ * saved copy can be days old. A reordered row under focus waits in [HomeViewModel.heldCatalogUpdates]
+ * until focus leaves it.
+ */
+internal fun HomeViewModel.updateSavedCatalogRow(key: String, fresh: CatalogRow) {
+    val current = readCatalogRow(key)
+    if (current == null || current.items.isEmpty()) {
+        replaceCatalogRow(key, fresh)
+        return
+    }
+    if (fresh.items.isEmpty()) return
+
+    val identity = { item: MetaPreview -> item.apiType + ":" + item.id }
+    val sameCards = fresh.items.size <= current.items.size &&
+        fresh.items.indices.all { identity(fresh.items[it]) == identity(current.items[it]) }
+    if (sameCards) {
+        // Keep pages loaded in the meantime, and details already added by enrichment.
+        val items = current.items.mapIndexed { index, shown ->
+            val update = fresh.items.getOrNull(index)
+            if (update == null || shown.id in enrichmentMergedIds) shown else update
+        }
+        val updated = if (items.size == fresh.items.size) {
+            fresh.copy(items = items)
+        } else {
+            current.copy(items = items, catalogName = fresh.catalogName)
+        }
+        if (updated != current) replaceCatalogRow(key, updated)
+        return
+    }
+    if (liveFocusedRowKey == fresh.stableKey()) {
+        heldCatalogUpdates[key] = fresh
+        return
+    }
+    replaceCatalogRow(key, fresh)
+}
+
+/** Applies the updates held back by [updateSavedCatalogRow] for rows that no longer have focus. */
+internal fun HomeViewModel.applyHeldCatalogUpdates(focusedRowKey: String?) {
+    if (focusedRowKey == null || heldCatalogUpdates.isEmpty()) return
+    val ready = heldCatalogUpdates.filterValues { it.stableKey() != focusedRowKey }
+    ready.forEach { (key, row) ->
+        heldCatalogUpdates.remove(key)
+        replaceCatalogRow(key, row)
+        onCatalogRowItemsChanged(key)
+    }
+    if (ready.isNotEmpty()) scheduleUpdateCatalogRows()
+}
 
 internal fun HomeViewModel.refreshVisibleCatalogsPipeline(requestedByUser: Boolean = false, forceReplace: Boolean = false) {
     val loadedKeys = synchronized(catalogStateLock) { catalogsMap.keys.toSet() }
