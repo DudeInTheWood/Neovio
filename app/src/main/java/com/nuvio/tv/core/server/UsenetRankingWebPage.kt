@@ -382,7 +382,7 @@ $('exportRanking').onclick = () => {
  if (!rankingDraft) return;
  const profile = { format: 'nuvio.stream-ranking', version: 1, profile: rankingDraft };
  const url = URL.createObjectURL(new Blob([JSON.stringify(profile, null, 2)], {type: 'application/json'}));
- const link = document.createElement('a'); link.href = url; link.download = 'nuvio-sorting-profile.json'; link.click();
+ const link = document.createElement('a'); link.href = url; link.download = 'neovio-sorting-profile.json'; link.click();
  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $('rankingImportFile').onchange = async event => {

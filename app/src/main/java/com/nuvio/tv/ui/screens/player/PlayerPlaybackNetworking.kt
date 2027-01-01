@@ -41,7 +41,7 @@ internal object PlayerPlaybackNetworking {
 
     private val playbackHostnameVerifier = HostnameVerifier { _, _ -> true }
 
-    internal const val FALLBACK_USER_AGENT = "NuvioPlayer/1.0"
+    internal const val FALLBACK_USER_AGENT = "NeovioPlayer/1.0"
     internal val UA_REJECTION_CODES = setOf(428, 403)
     private const val FALLBACK_UA_HOSTS_MAX = 64
 

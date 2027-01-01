@@ -210,7 +210,7 @@ class ExternalExtensionLoader @Inject constructor(
 
             val request = Request.Builder()
                 .url(downloadUrl)
-                .header("User-Agent", "NuvioTV/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}")
+                .header("User-Agent", "Neovio/${BuildConfig.VERSION_NAME.ifBlank { "dev" }}")
                 .header("Cache-Control", "no-cache")
                 .build()
 

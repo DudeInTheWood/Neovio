@@ -1,6 +1,6 @@
 # Baseline profiles & frame-metric guard-rails
 
-This module holds the macrobenchmark code of the NuvioTV TV app:
+This module holds the macrobenchmark code of the Neovio TV app:
 
 | class | purpose |
 | --- | --- |
@@ -49,7 +49,7 @@ Other commands:
 - The device has to be unlocked before the instrumentation starts, otherwise the app never
   gets the focus and every journey degrades.
 - The app under test is the `benchmark` build type of `:app`. Its application id carries the
-  `.debug` suffix (`com.nuvio.tv.debug`), while the release build keeps `com.nuvio.tv`. The
+  `.debug` suffix (`com.neovio.tv.debug`), while the release build keeps `com.neovio.tv`. The
   package under test is resolved from the runner argument the baseline profile plugin fills
   in, and the device package list is only the fallback.
 - The labels of the journeys are the English ones. The generator and the benchmarks pin the
@@ -119,14 +119,14 @@ usually restored) when the profile is not the change under test.
 ## Regenerating the profile
 
 The generate flow drives the app under test through the plugin's nominal
-variant id (`com.nuvio.tv`), which the app's own `applicationId` override
+variant id (`com.neovio.tv`), which the app's own `applicationId` override
 (`app/build.gradle.kts` app-id block) renames — so the target package and the
 addon seeding must be passed explicitly:
 
 ```sh
 CI_USE_DEBUG_SIGNING=true gradlew :app:generateBaselineProfile \
   -Pandroid.testInstrumentationRunnerArguments.addonManifestUrl=<your addon manifest URL> \
-  -Pandroid.testInstrumentationRunnerArguments.androidx\.benchmark\.targetPackageName=com.nuvio.tv
+  -Pandroid.testInstrumentationRunnerArguments.androidx\.benchmark\.targetPackageName=com.neovio.tv
 ```
 
 - `addonManifestUrl` seeds the stream addon in-run (after onboarding) so the
@@ -138,7 +138,7 @@ CI_USE_DEBUG_SIGNING=true gradlew :app:generateBaselineProfile \
 - The player journey picks the second entry of the stream picker, the first
   one of some addons is a promo link and not a playable stream.
 - `targetPackageName` must name an INSTALLED package — the journeys verify
-  this and fall back to an installed `com.nuvio*` app otherwise.
+  this and fall back to an installed `com.neovio*` app otherwise.
 - The navigation journey opens a series (it moves on from a movie to the
   next title) and walks the season tabs and the episode row of the detail
   screen. The player journey accepts `Play`, `Resume`,

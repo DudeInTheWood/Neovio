@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Performance gate for the NuvioTV TV app.
+# Performance gate for the Neovio TV app.
 #
 # The benchmark code lives in the :baselineprofile module (package com.nuvio.tv.baselineprofile):
 #   * BaselineProfileGenerator  -> collects the baseline profile

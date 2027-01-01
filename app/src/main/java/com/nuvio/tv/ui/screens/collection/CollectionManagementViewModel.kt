@@ -23,6 +23,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+internal const val COLLECTIONS_FILE_NAME = "neovio-collections.json"
+
+// NuvioTV exports are still accepted, so collections can be moved over from it.
+private val COLLECTIONS_IMPORT_NAMES = listOf(COLLECTIONS_FILE_NAME, "nuvio-collections.json")
+
 enum class ImportMode { PASTE, FILE, URL }
 
 data class CollectionManagementUiState(
@@ -414,13 +419,14 @@ class CollectionManagementViewModel @Inject constructor(
         val uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
         val projection = arrayOf(android.provider.MediaStore.Downloads._ID)
         val selection = "${android.provider.MediaStore.Downloads.DISPLAY_NAME} = ?"
-        val selectionArgs = arrayOf("nuvio-collections.json")
-        return resolver.query(uri, projection, selection, selectionArgs, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val id = cursor.getLong(cursor.getColumnIndexOrThrow(android.provider.MediaStore.Downloads._ID))
-                val fileUri = android.content.ContentUris.withAppendedId(uri, id)
-                resolver.openInputStream(fileUri)?.bufferedReader()?.readText()
-            } else null
+        return COLLECTIONS_IMPORT_NAMES.firstNotNullOfOrNull { name ->
+            resolver.query(uri, projection, selection, arrayOf(name), null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val id = cursor.getLong(cursor.getColumnIndexOrThrow(android.provider.MediaStore.Downloads._ID))
+                    val fileUri = android.content.ContentUris.withAppendedId(uri, id)
+                    resolver.openInputStream(fileUri)?.bufferedReader()?.readText()
+                } else null
+            }
         }
     }
 
@@ -428,7 +434,9 @@ class CollectionManagementViewModel @Inject constructor(
         val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(
             android.os.Environment.DIRECTORY_DOWNLOADS
         )
-        val file = java.io.File(downloadsDir, "nuvio-collections.json")
-        return if (file.exists()) file.readText() else null
+        return COLLECTIONS_IMPORT_NAMES
+            .map { java.io.File(downloadsDir, it) }
+            .firstOrNull { it.exists() }
+            ?.readText()
     }
 }
