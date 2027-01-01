@@ -36,9 +36,16 @@ internal enum class PlaybackSection(
     P2P(R.string.settings_p2p_title, R.string.settings_p2p_subtitle, Icons.Default.Hub)
 }
 
-internal fun visiblePlaybackSections(settings: PlayerSettings): List<PlaybackSection> =
+internal fun visiblePlaybackSections(
+    settings: PlayerSettings,
+    p2pControlsVisible: Boolean = false
+): List<PlaybackSection> =
     PlaybackSection.entries.filter { section ->
-        section != PlaybackSection.BUFFER_NETWORK || settings.usesExoPlayerEngine
+        when (section) {
+            PlaybackSection.BUFFER_NETWORK -> settings.usesExoPlayerEngine
+            PlaybackSection.P2P -> p2pControlsVisible
+            else -> true
+        }
     }
 
 internal val PlayerSettings.usesExoPlayerEngine: Boolean

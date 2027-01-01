@@ -223,7 +223,6 @@ class StreamScreenViewModel @Inject constructor(
         .map { it.p2pEnabled }
         .distinctUntilChanged()
 
-    fun enableP2p() = torrentSettings.setP2pEnabled(true)
 
     private inline fun updateUiStateIfChanged(
         transform: (StreamScreenUiState) -> StreamScreenUiState

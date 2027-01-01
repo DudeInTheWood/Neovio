@@ -44,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
+import com.nuvio.tv.core.network.CredentialRedirectGuard
 import com.nuvio.tv.core.network.IPv4FirstDns
 import com.nuvio.tv.core.network.NoDelaySocketFactory
 import com.nuvio.tv.data.local.PlayerSettings
@@ -297,7 +298,8 @@ internal class PlayerMediaSourceFactory(private val context: Context) {
                     sessionChunkBytes
                 ),
                 shouldAllowBackgroundPrefetch = { parallelStartupPrefetchUnlocked.get() },
-                onResolvedUri = { resolved -> currentVodCacheResolvedUrl = resolved?.toString() }
+                onResolvedUri = { resolved -> currentVodCacheResolvedUrl = resolved?.toString() },
+                reuseResolvedUri = sanitizedHeaders.keys.none(CredentialRedirectGuard::isCredential)
             )
         } else if (directLoopback) {
             PlayerPlaybackNetworking.createHttpDataSourceFactory(sanitizedHeaders, useLongReadTimeout = true)

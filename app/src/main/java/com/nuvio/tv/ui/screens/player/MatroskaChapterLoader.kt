@@ -62,6 +62,7 @@ internal object MatroskaChapterLoader {
         .followRedirects(true)
         .followSslRedirects(true)
         .retryOnConnectionFailure(true)
+        .addNetworkInterceptor(com.nuvio.tv.core.network.CredentialRedirectGuard)
         .addInterceptor(PlayerPlaybackNetworking.userAgentFallbackInterceptor)
         .build()
 

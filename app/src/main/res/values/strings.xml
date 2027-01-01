@@ -1939,7 +1939,7 @@
     <string name="stream_type_torrent">Torrent</string>
     <string name="stream_type_youtube">YouTube</string>
     <string name="p2p_consent_title">P2P Streaming</string>
-    <string name="p2p_consent_body">This stream uses peer-to-peer (P2P) technology. By enabling P2P, you acknowledge and agree that:\n\n\u2022 Your IP address will be visible to other peers in the network\n\u2022 You are solely responsible for the content you access\n\u2022 You confirm you have the legal right to stream this content in your jurisdiction\n\u2022 Neovio does not host, distribute, or control any P2P content\n\u2022 Neovio bears no liability for any legal consequences arising from your use of P2P streaming\n\nYou use this feature entirely at your own risk. P2P can be disabled anytime in Settings.</string>
+    <string name="p2p_consent_body">This stream uses peer-to-peer (P2P) technology. By enabling P2P, you acknowledge and agree that:\n\n\u2022 Your IP address will be visible to other peers in the network\n\u2022 You are solely responsible for the content you access\n\u2022 You confirm you have the legal right to stream this content in your jurisdiction\n\u2022 Neovio does not host, distribute, or control any P2P content\n\u2022 Neovio bears no liability for any legal consequences arising from your use of P2P streaming\n\nYou use this feature entirely at your own risk. P2P turns off when you close Neovio.</string>
     <string name="p2p_consent_enable">Enable P2P</string>
     <string name="p2p_consent_cancel">Cancel</string>
     <string name="settings_p2p_title">P2P Streaming</string>
@@ -3655,4 +3655,20 @@
         <item quantity="one">%d clip</item>
         <item quantity="other">%d clips</item>
     </plurals>
+    <string name="services_title">Outside services</string>
+    <string name="services_subtitle">Turn one off and Neovio stops contacting it, without signing you out.</string>
+    <string name="services_off">Off. Neovio does not contact it.</string>
+    <string name="services_off_debrid">Off. A video link you already opened can still play.</string>
+    <string name="services_sees_addon">Sees the titles you ask it for</string>
+    <string name="services_sees_server">Sees what you browse and play from it</string>
+    <string name="services_sees_debrid">Sees your account and the files you ask for</string>
+    <string name="services_sees_tracker">Sees what you watch and your lists</string>
+    <string name="services_sees_details">Sees the titles you open</string>
+    <string name="services_sees_youtube">Sees the trailers you play</string>
+    <string name="services_sees_github">Sees update checks only</string>
+    <string name="services_sees_playing">Sees which title you are playing</string>
+    <string name="p2p_off_message">P2P is off. Choose a Torbox or direct source.</string>
+    <string name="p2p_until_close">Plays torrents without Torbox. Others can see your IP address. Turns off when you close Neovio.</string>
+    <string name="p2p_controls_shown">P2P is now in Settings, Playback, until you close Neovio</string>
+    <string name="p2p_on_badge">P2P on</string>
 </resources>

@@ -58,6 +58,9 @@ import javax.inject.Inject
 @HiltAndroidApp
 class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
+    @Inject
+    lateinit var torrentSettings: com.nuvio.tv.core.torrent.TorrentSettings
+
     @Inject lateinit var androidTvChannelSyncService: Lazy<AndroidTvChannelSyncService>
     @Inject lateinit var imagePerformancePreferences: ImagePerformancePreferences
     @Inject lateinit var simklAnimeIdPreferenceHolder: SimklAnimeIdPreferenceHolder
@@ -114,11 +117,13 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         // Before super.onCreate(): Hilt creates injected services there, and the budget is read once.
         MemoryBudget.init(this)
+        com.nuvio.tv.core.network.ServiceSwitches.init(this)
         super.onCreate()
         registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 if (activity is MainActivity) {
+                    if (savedInstanceState == null) torrentSettings.p2pSession.reset()
                     appStartupScope.launch { homeCatalogPrefetcher.get().startIfNeeded() }
                     appStartupScope.launch { serverUserStateProjection.get().start() }
                 }
@@ -128,7 +133,9 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             override fun onActivityPaused(activity: Activity) = Unit
             override fun onActivityStopped(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-            override fun onActivityDestroyed(activity: Activity) = Unit
+            override fun onActivityDestroyed(activity: Activity) {
+                if (activity is MainActivity && activity.isFinishing) torrentSettings.p2pSession.reset()
+            }
         })
         PluginRuntimeHooks.onApplicationCreate(this)
         // Load locale synchronously so it's available before Activity.attachBaseContext.
@@ -166,6 +173,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 }
                 .followRedirects(true)
                 .followSslRedirects(true)
+                .addNetworkInterceptor(com.nuvio.tv.core.network.ServiceSwitchInterceptor)
                 .build()
         }
 

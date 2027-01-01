@@ -5,6 +5,7 @@ package com.nuvio.tv.ui.screens.settings
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -126,12 +127,7 @@ fun AboutSettingsContent(
                                 textAlign = TextAlign.Center
                             )
 
-                            Text(
-                                text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = NuvioTheme.colors.TextSecondary,
-                                textAlign = TextAlign.Center
-                            )
+                            VersionLabel()
 
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
 
@@ -169,4 +165,33 @@ fun AboutSettingsContent(
             }
         }
     }
+}
+
+private const val VERSION_PRESSES_FOR_P2P = 7
+
+/** Pressing OK on the version several times shows the P2P controls until the app is closed. */
+@Composable
+private fun VersionLabel(viewModel: PlaybackSettingsViewModel = androidx.hilt.navigation.compose.hiltViewModel()) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var presses by remember { mutableStateOf(0) }
+    var focused by remember { mutableStateOf(false) }
+    Text(
+        text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+        style = MaterialTheme.typography.labelSmall,
+        color = if (focused) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .clickable {
+                presses += 1
+                if (presses == VERSION_PRESSES_FOR_P2P) {
+                    viewModel.showP2pControls()
+                    android.widget.Toast.makeText(
+                        context,
+                        context.getString(R.string.p2p_controls_shown),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+    )
 }

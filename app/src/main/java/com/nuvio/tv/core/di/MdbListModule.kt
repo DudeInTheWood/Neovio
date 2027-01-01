@@ -59,6 +59,7 @@ object MdbListModule {
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .callTimeout(45, TimeUnit.SECONDS)
+                .addInterceptor(com.nuvio.tv.core.network.ServiceSwitchInterceptor)
                 .build(),
             configuration
         )

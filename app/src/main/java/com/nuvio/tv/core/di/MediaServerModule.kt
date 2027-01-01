@@ -42,25 +42,20 @@ object MediaServerModule {
             .readTimeout(30, TimeUnit.SECONDS)
             .callTimeout(45, TimeUnit.SECONDS)
             .build()
-        val clientIdentity = ServerClientIdentity(
+        fun clientIdentity(service: String, deviceId: (String) -> String = { it }) = ServerClientIdentity(
             device = Build.MODEL.orEmpty().ifBlank { "Android TV" },
             version = BuildConfig.VERSION_NAME,
-            deviceId = identity::currentClientId
+            deviceId = { deviceId(identity.clientIdFor(service)) }
         )
         lateinit var repository: ServerRepository
-        val profileClientIdentity = ServerClientIdentity(
-            device = clientIdentity.device,
-            version = clientIdentity.version,
-            deviceId = { repository.profileDeviceId(identity.currentClientId()) }
-        )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         repository = ServerRepository(
             persistence = persistence,
             providers = listOf(
-                JellyfinProvider(http, profileClientIdentity),
-                EmbyProvider(http, profileClientIdentity),
-                PlexProvider(http, clientIdentity),
-                SiloProvider(http, clientIdentity)
+                JellyfinProvider(http, clientIdentity("jellyfin") { repository.profileDeviceId(it) }),
+                EmbyProvider(http, clientIdentity("emby") { repository.profileDeviceId(it) }),
+                PlexProvider(http, clientIdentity("plex")),
+                SiloProvider(http, clientIdentity("silo"))
             ),
             scope = scope
         )

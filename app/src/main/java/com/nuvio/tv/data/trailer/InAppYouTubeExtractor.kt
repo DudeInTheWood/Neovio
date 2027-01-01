@@ -205,6 +205,7 @@ class InAppYouTubeExtractor internal constructor(
             .writeTimeout(20, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .addNetworkInterceptor(com.nuvio.tv.core.network.ServiceSwitchInterceptor)
             .build()
     }
 
@@ -1019,6 +1020,7 @@ class InAppYouTubeExtractor internal constructor(
             .readTimeout(2, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .addNetworkInterceptor(com.nuvio.tv.core.network.ServiceSwitchInterceptor)
             .build()
     }
 

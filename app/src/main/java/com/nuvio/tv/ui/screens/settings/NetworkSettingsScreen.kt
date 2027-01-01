@@ -576,6 +576,10 @@ fun AdvancedSettingsContent(
             }
         }
 
+        item(key = "services") {
+            ServicePrivacyCard()
+        }
+
         item(key = "diagnostics") {
             SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),

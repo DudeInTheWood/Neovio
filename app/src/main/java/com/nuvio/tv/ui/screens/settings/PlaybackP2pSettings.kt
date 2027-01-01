@@ -12,6 +12,7 @@ import com.nuvio.tv.core.torrent.TorrentCacheState
 import com.nuvio.tv.core.torrent.TorrentProfile
 
 internal data class P2pSettingsUi(
+    val controlsVisible: Boolean = false,
     val enabled: Boolean = false,
     val hideStats: Boolean = false,
     val profile: TorrentProfile = TorrentProfile.BALANCED,
@@ -29,7 +30,7 @@ internal fun PlaybackP2pSection(
 ) {
     SettingsToggleRow(
         title = stringResource(R.string.p2p_consent_enable),
-        subtitle = null,
+        subtitle = stringResource(R.string.p2p_until_close),
         checked = p2p.enabled,
         onToggle = {
             if (p2p.enabled) {

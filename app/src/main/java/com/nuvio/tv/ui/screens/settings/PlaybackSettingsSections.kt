@@ -38,7 +38,7 @@ internal fun PlaybackSettingsSections(
     onClearTorrentCache: () -> Unit,
     initialFocusRequester: FocusRequester? = null
 ) {
-    val sections = visiblePlaybackSections(playerSettings)
+    val sections = visiblePlaybackSections(playerSettings, p2p.controlsVisible)
     var expandedSections by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val listState = rememberLazyListState()
 
