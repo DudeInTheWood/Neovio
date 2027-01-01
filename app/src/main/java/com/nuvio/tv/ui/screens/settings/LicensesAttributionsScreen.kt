@@ -67,6 +67,7 @@ import com.nuvio.tv.core.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.tv.ui.util.rememberRawSvgPainter
 
 private const val NuvioRepositoryUrl = "https://github.com/NuvioMedia/NuvioTV"
+private const val NeovioRepositoryUrl = "https://github.com/DudeInTheWood/Neovio"
 private const val TmdbUrl = "https://www.themoviedb.org"
 private const val TraktUrl = "https://trakt.tv"
 private const val SimklUrl = "https://simkl.com"
@@ -180,6 +181,7 @@ private fun LicensesAttributionsDetailsPanel(
                         item = appLicenseItem(),
                         modifier = Modifier.focusRequester(firstFocusRequester)
                     )
+                    AttributionDetailRow(item = upstreamLicenseItem())
                 }
 
                 AttributionSection(
@@ -354,6 +356,13 @@ private fun rememberUrlSvgPainter(url: String): Painter {
 private fun appLicenseItem() = LicenseAttributionItem(
     title = stringResource(R.string.licenses_attributions_nuvio_title),
     body = stringResource(R.string.licenses_attributions_nuvio_body),
+    url = NeovioRepositoryUrl
+)
+
+@Composable
+private fun upstreamLicenseItem() = LicenseAttributionItem(
+    title = stringResource(R.string.licenses_attributions_upstream_title),
+    body = stringResource(R.string.licenses_attributions_upstream_body),
     url = NuvioRepositoryUrl
 )
 

@@ -244,11 +244,11 @@ fun CollectionManagementScreen(
                                         resolver.delete(
                                             existingUri,
                                             "${android.provider.MediaStore.Downloads.DISPLAY_NAME} = ?",
-                                            arrayOf("nuvio-collections.json")
+                                            arrayOf(COLLECTIONS_FILE_NAME)
                                         )
                                         // Write new file
                                         val values = android.content.ContentValues().apply {
-                                            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "nuvio-collections.json")
+                                            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, COLLECTIONS_FILE_NAME)
                                             put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
                                         }
                                         val uri = resolver.insert(existingUri, values)

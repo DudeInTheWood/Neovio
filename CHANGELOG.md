@@ -10,6 +10,18 @@ Based on NuvioTV 1.2.0 ([`0c6704a`](https://github.com/NuvioMedia/NuvioTV/commit
 
 - **Connect Torbox with an API key.** The Torbox dialog has a new **Use API key** button next to the device sign-in. The key is checked with Torbox before it is saved.
 
+### Changed
+
+- **Neovio has its own look.** New icon, TV banner, logo, and launch animation, in all six icon colors.
+- The app, its web pages, and the names it gives to Plex, Jellyfin, Emby, and MDBList now say Neovio.
+- The app ID is now `com.neovio.tv`. Neovio installs next to NuvioTV and next to older Neovio builds, and its settings start empty.
+- The built-in updater looks for Neovio releases.
+- Collections are exported as `neovio-collections.json`. Files exported from NuvioTV can still be imported.
+
+### Removed
+
+- The Nuvio donation page and privacy policy link in **About**. NuvioTV is credited there and under **Licenses & Attribution**.
+
 ### Improved
 
 **Opening the app**

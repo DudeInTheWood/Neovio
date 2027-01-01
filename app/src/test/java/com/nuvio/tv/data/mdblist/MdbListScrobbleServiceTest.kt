@@ -40,7 +40,7 @@ class MdbListScrobbleServiceTest {
 
                 val request = harness.http.engine.requests.last()
                 assertEquals("/v2/scrobble/${action.wireValue}", request.path)
-                assertTrue(request.body.contains(""""app_name":"NuvioTV""""))
+                assertTrue(request.body.contains(""""app_name":"Neovio""""))
                 assertEquals(expected, mdbListResponseElement(request.body).objectValue().text("progress")!!.toDouble(), 0.0)
                 assertTrue(harness.repository.currentSnapshot()!!.watched.isEmpty())
                 if (start) assertTrue(harness.repository.currentSnapshot()!!.playback.isEmpty())

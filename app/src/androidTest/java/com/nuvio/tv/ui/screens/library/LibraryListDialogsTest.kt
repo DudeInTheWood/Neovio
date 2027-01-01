@@ -97,7 +97,7 @@ class LibraryListDialogsTest {
         composeRule.onNode(hasText(context.getString(R.string.library_status_watching)) and isToggleable()).assertIsFocused()
         composeRule.onAllNodes(isToggleable()).assertCountEquals(localLibraryStatusTabs.size)
         composeRule.onNodeWithText(context.getString(R.string.library_title)).assertDoesNotExist()
-        composeRule.onNode(hasText("Nuvio", substring = true)).assertDoesNotExist()
+        composeRule.onNode(hasText("Neovio", substring = true)).assertDoesNotExist()
     }
 
     @Test
